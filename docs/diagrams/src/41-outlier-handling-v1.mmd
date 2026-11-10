@@ -1,0 +1,15 @@
+---
+title: "Outlier handling v1 (A021, D052 proposed): every Evans signal gets checked three ways"
+---
+flowchart LR
+  S["Evans signal<br/>not in label<br/>a, b, c, d"] --> Q1{"c ≤ 2?<br/>few other drugs<br/>report it"}
+  Q1 -->|yes| F1["Badge: PRR unstable<br/>(blank PRR = only this drug)"]
+  Q1 -->|no| Q2
+  F1 --> Q2{"a ≤ 4?<br/>few reports"}
+  Q2 -->|yes| F2["Tag: low evidence"]
+  Q2 -->|no| Q3
+  F2 --> Q3{"one sender ≥ 80%<br/>≥ 10 reports<br/>≥ 3× its usual share?"}
+  Q3 -->|yes| C["Caution: single-source cluster<br/>shown, NOT ranked<br/>e.g. 244/244 from MYLAN"]
+  Q3 -->|no| R["Ranked by IC025<br/>(shrunk score)<br/>ties: χ², then key"]
+  R --> W["Officer sees rank + badges<br/>+ 'why this number' panel<br/>a·b·c·d · formula · top sender"]
+  C --> W

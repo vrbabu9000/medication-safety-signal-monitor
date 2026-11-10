@@ -3,10 +3,10 @@
 ## ⏩ Pick up here (always current)
 | | |
 |---|---|
-| **Last session** | 2026-11-09 — Demo 1 debrief logged; Demo 2 plan v1 made (Compass v42) |
+| **Last session** | 2026-11-09 — Demo 2 plan + branch `demo2`; M1 built in Foundry; M3 research; M2 cost first pass (Compass v45) |
 | **Where we are** | Demo 1 done. Boss feedback in the [meeting note](docs/03-meetings/2026-11-09-demo1-boss-feedback.md). Demo 2 = 6 gates in [demo2-plan-v1](docs/10-delivery/demo2-plan-v1.md) ([diagram](docs/diagrams/png/40-demo2-plan-v1.png)) |
-| **Next 3 actions** | 1. (you) Confirm the Demo 1 date and add any missing boss points to the meeting note · 2. (you) Commit on `demo2` (branch created 2026-11-09, D051) · 3. (Claude) Start M1: trace the top-PRR outlier in Foundry (read-only SQL) and, in parallel, M3 officer-workflow research |
-| **Waiting on** | D050 OK after the T5.0 OSDK spike · pharmacist reviewer |
+| **Next 3 actions** | 1. (you) Choose levers: L1 DailyMed write-only-on-change, L2 one FAERS path ([A022](docs/05-approaches/A022-compute-cost-observability.md)) · 2. (Claude) Build L1 + the run log in Foundry and measure (O4) · 3. (you) 2-minute teach-back on the outlier (A021) |
+| **Waiting on** | D050 OK after the T5.0 OSDK spike · pharmacist reviewer · DailyMed new GLP-1 labels (NAION should flip to in label) |
 | **Say this to Claude to restart** | _"Read ACTIVITY-LOG and the Demo 2 plan; start M1: find and trace the top-PRR outlier."_ |
 
 ---
@@ -30,6 +30,23 @@
 ---
 
 ## Log (newest first)
+
+### 2026-11-09 (4) — M2 Cost first pass (Compass v45)
+- **Found the compute log** (read-only, Claude in Chrome): Resource Management → Analysis (project filter) and each dataset's History. Project: 18,430 compute-s in 30 days (transforms 42%, indexing 16%, LLM 13%, screen queries 18%, Contour 10%). No dollars on Developer Tier.
+- **Ripple cost** ([lineage_cost.py](tools/m2_cost/lineage_cost.py) + [measured CSV](tools/m2_cost/foundry_usage_2026-11-09.csv)): FAERS quarter ≈ 1,340, DailyMed ≈ 1,275, recalls ≈ 480 compute-s per change. Monthly ≈ 43K, 89% daily DailyMed. Write-up [A022](docs/05-approaches/A022-compute-cost-observability.md), diagram [42 v1](docs/diagrams/png/42-ripple-cost-v1.png), optimization log O4–O6 candidates.
+- **Not changed:** Foundry pipelines.
+
+### 2026-11-09 (3) — D052 built in Foundry (Compass v44)
+- **You approved D052.** Built via Claude in Chrome in repo `pipelines_clean` (one Foundry commit, 2 files): new [clean_faers_senders.py](foundry/pipelines/clean/clean_faers_senders.py) → `clean_faers_case_senders`; [ontology_signals.py](foundry/pipelines/ontology/ontology_signals.py) with IC025 rank, outlier flags, cluster caution. Both builds passed.
+- **Foundry SQL:** 1,952 signals, ranked 1,073 → **1,070**, 12 single-source clusters, NAION semaglutide #2, Mylan fentanyl row unranked. Rule key unchanged, so triage decisions stay linked.
+- **Not rebuilt:** change feed + monitoring (next build logs ~15 rule-caused signal changes). numbers.json (hand-in) left frozen.
+
+### 2026-11-09 (2) — M1: the PRR outlier traced and prototyped (Compass v43)
+- **Outlier:** Fentanyl · Anaesthetic complication neurological, PRR 89,943 (a = 244, c = 1; CI low 12,624). All 244 reports from **Mylan EU**, 5 batches, children, same 3 anaesthesia drugs, no age or event date. Not a formulary risk; our person-key fold can't see it (DQ44).
+- **Prototype** ([outlier_prototype.py](tools/m1_outliers/outlier_prototype.py), local outputs, syn_v3): IC025 rank + flags + single-source cluster rule. ≤4-report signals in per-drug top-10s **20 → 2**; 4 clusters leave the ranking (1,072 → 1,068); NAION ranked #1 → #2. Write-up [A021](docs/05-approaches/A021-outlier-handling-robust-ranking.md), diagram [41 v1](docs/diagrams/png/41-outlier-handling-v1.png), **D052 proposed**, DQ44, 2 learnings.
+- **M3 T4.1 done:** [officer-workflow-research-v1.md](docs/02-design-thinking/officer-workflow-research-v1.md) (recall = 7-step worklist; Class I + formulary = critical; triage Dismiss / Monitor / Escalate with reason; audit every click; ~15–25 min/morning saved, an estimate).
+- **FDA, 9 Nov 2026:** class-wide NAION warning required for GLP-1 RAs; our pilot already ranks NAION as not in label (learning logged).
+- **Not changed:** Foundry, numbers.json.
 
 ### 2026-11-09 — Demo 1 debrief + Demo 2 plan v1 (Compass v42)
 - **Logged:** boss feedback ([meeting note](docs/03-meetings/2026-11-09-demo1-boss-feedback.md)): incremental setup + compute cost per change; ontology in depth + cost refactor; PRR outlier (sorted by PRR) and how we know metrics are right; data-engineering cost; officer workflow UI (colours, "X of Y reviewed", critical flags, "?" help, outlier/cost/lineage reachable, React linked to Palantir).

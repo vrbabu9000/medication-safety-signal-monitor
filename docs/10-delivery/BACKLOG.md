@@ -20,9 +20,9 @@ Full plan with gates: [demo2-plan-v1.md](demo2-plan-v1.md). No fixed date; done 
 
 | ID | Task | Owner | You h | Claude h | Gate | Status |
 |---|---|---|---|---|---|---|
-| T3.1–T3.L | **M1 Trust:** trace the top-PRR outlier, PV note on outlier types, robust ranking (lower CI / shrinkage / small-count flag), A021 + new decision, push to Foundry, teach-back | Claude (you approve) | 2.25 | 10.25 | M1 | ⚪ |
-| T1.1–T1.L | **M2 Cost:** what Developer Tier shows, run-log dataset, ripple-cost table, incremental crossover at 4–8 quarters, cost model pilot vs scale, teach-back | Claude | 2.25 | 14.75 | M2 | ⚪ |
-| T4.1–T4.L | **M3 Workflow:** officer workflow research (ISMP, ASHP, recalls), journey map, feature list scored by clicks and minutes saved, persona test, teach-back | Claude (researcher, design lead) | 2 | 8.25 | M3 | ⚪ |
+| T3.1–T3.L | **M1 Trust:** trace the top-PRR outlier, PV note on outlier types, robust ranking (lower CI / shrinkage / small-count flag), A021 + new decision, push to Foundry, teach-back | Claude (you approve) | 2.25 | 10.25 | M1 | 🟡 T3.1–T3.5 done 2026-11-09 (D052 accepted, built in Foundry: ranked 1,070, 12 clusters, NAION #2; [A021](../05-approaches/A021-outlier-handling-robust-ranking.md)); left: T3.L teach-back (you) |
+| T1.1–T1.L | **M2 Cost:** what Developer Tier shows, run-log dataset, ripple-cost table, incremental crossover at 4–8 quarters, cost model pilot vs scale, teach-back | Claude | 2.25 | 14.75 | M2 | 🟡 T1.1, T1.3, T1.5 done 2026-11-09 ([A022](../05-approaches/A022-compute-cost-observability.md)); T1.2 run log designed (build after OK); T1.4 crossover planned; levers L1/L2 need your call |
+| T4.1–T4.L | **M3 Workflow:** officer workflow research (ISMP, ASHP, recalls), journey map, feature list scored by clicks and minutes saved, persona test, teach-back | Claude (researcher, design lead) | 2 | 8.25 | M3 | 🟡 T4.1 done 2026-11-09 ([research](../02-design-thinking/officer-workflow-research-v1.md)); next T4.2 journey map, T4.3 scored features |
 | T2.1–T2.L | **M4 Ontology:** decision walk-through + diagram v2, cost per object type, 1–2 refactors measured, teach-back | Claude (architect) | 1.75 | 9.25 | M4 | ⚪ |
 | T5.0 | **M5 UI feasibility spike:** OSDK app on Developer Tier (go = React, no-go = Workshop v2) | Claude + you | 1 | 2 | M5 | ⚪ |
 | T5.1–T5.L | **M5 UI build:** design system, 4 worklist pages, outlier / lineage / cost panels, recall review Action, click + stopwatch test, teach-back | Claude | 4.5 | 26.25 | M5 | ⚪ |

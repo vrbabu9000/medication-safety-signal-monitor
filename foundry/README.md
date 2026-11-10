@@ -77,6 +77,7 @@ Checked in Foundry SQL: **0 duplicate keys in each**; every count equals the loc
 |---|---|---|---|
 | `clean_faers_cases_current` | 792,346 (1,530 `dup_suppressed`) | `caseid` | `ri.foundry.main.dataset.cf4d8b32-006e-42ab-8a4b-8b02b5a9fe56` |
 | `clean_faers_case_reactions` | 2,554,017 | `caseid` + `pt` | `ri.foundry.main.dataset.e2bbab66-b5ce-4a85-a5b4-e095731da488` |
+| `clean_faers_case_senders` (D052, 2026-11-09) | 792,346 (local) | `caseid` | built 2026-11-09; RID: see dataset page |
 | `clean_faers_drug_reaction` | 373,522 for 13 drugs (step 9; oxycodone unchanged 4,464 → 3,408 cases; semaglutide 21,034 = Oct 20 walkthrough) | `caseid` + `ingredient_rxcui` + `pt` | `ri.foundry.main.dataset.ee3b0d07-4751-4402-80db-2c6d9b3d8667` |
 | `clean_label_versions` | 1,321 (2 without usable XML, DQ42) | `setid` + `spl_version` | `ri.foundry.main.dataset.e87ac84a-8b77-4c8f-938d-9e0d3559c1ce` |
 | `clean_label_sections` | 5,431 | `setid` + `spl_version` + `section_code` | `ri.foundry.main.dataset.11d2cc25-d4c8-4f24-b5de-0ac4cdfddd22` |

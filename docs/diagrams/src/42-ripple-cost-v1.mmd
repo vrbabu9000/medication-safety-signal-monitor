@@ -1,0 +1,30 @@
+---
+title: "Ripple cost v1 (A022): what one source change reruns, in Foundry compute-seconds per build (measured 9 Nov 2026)"
+---
+flowchart LR
+  subgraph L1["DailyMed labels · pulled daily · ≈ 1,275 per change · 30×/month = 89% of monthly cost"]
+    direction LR
+    DM["raw DailyMed<br/>350"] --> CL["clean labels<br/>62"] --> AI["AI label reader<br/>480 · LLM ≈ 0 (cache)"]
+    DM --> LPM["label↔product map<br/>27"] --> OL["ontology labels<br/>+ products · 27"]
+  end
+  subgraph L2["FAERS · quarterly · ≈ 1,340 per new quarter"]
+    direction LR
+    F["raw FAERS files<br/>796"] --> CF["clean FAERS<br/>169"] --> SND["senders<br/>(new, 20 s)"]
+    F -.-> INC["incremental FAERS<br/>≈ 446 per 30 days<br/>output unused (L2)"]
+  end
+  subgraph L3["openFDA recalls · weekly · ≈ 480 per update"]
+    direction LR
+    R["raw recalls<br/>146"] --> CR["clean recalls<br/>48"] --> OR["ontology recalls<br/>24"]
+  end
+  subgraph SH["Shared tail · runs after any change"]
+    direction LR
+    SIG["signals<br/>114"] --> CH["what changed<br/>117"] --> MON["monitoring<br/>98"]
+  end
+  AI --> SIG
+  OL --> SIG
+  CF --> SIG
+  SND --> SIG
+  OR --> CH
+  LEV["Lever L1: write raw DailyMed only when the index changed<br/>30 → ≈ 10 cascades / month · −66% on the biggest item"]:::note
+  L1 -.- LEV
+  classDef note fill:#fff7e0,stroke:#c99a2e

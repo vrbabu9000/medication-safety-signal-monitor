@@ -1,0 +1,39 @@
+dataset,compute_s_30d,jobs,median_job_s,note
+raw_openfda_enforcement,438.60,3,53,
+raw_openfda_drugsfda,442.15,2,56,
+raw_openfda_ndc,476.15,2,62,
+raw_dailymed_spl_index,496.40,3,113,same job as raw_dailymed_spl_xml
+raw_dailymed_spl_xml,554.98,3,113,
+raw_faers_quarter_files,397.80,1,254,same job as manifest
+raw_faers_quarter_manifest,397.80,1,254,
+raw_rxnorm_lookup,164.90,,,jobs not read
+raw_rxnorm_related,164.90,,,jobs not read
+raw_openfda_enforcement_access_test,234.60,,,access test only (step 1)
+clean_drug_identity,,2,16,not in the 50-resource usage list
+clean_faers_cases_current,169.47,3,29,
+clean_faers_case_reactions,169.47,3,29,
+clean_faers_drug_reaction,169.47,3,29,
+clean_faers_case_senders,,1,20,built 2026-11-09; usage not yet reported
+clean_label_sections,190.03,5,23,
+clean_label_versions,119.20,5,23,jobs assumed same as sections
+clean_label_product_map,81.25,3,18,
+clean_recalls_current,,2,22,not in the 50-resource usage list
+clean_recall_product_match,96.28,2,22,jobs assumed same as recalls_current
+clean_faers_inc_cases_current,118.47,,,incremental (A015)
+clean_faers_inc_case_reactions,118.47,,,
+clean_faers_inc_drug_reaction,118.47,,,
+clean_faers_inc_log,90.52,,,
+ai_label_section_extractions,1910,8,45,LLM time billed separately (Anthropic Claude 5.5 Sonnet: 2310 compute-s)
+ontology_labeled_reactions,1930,8,45,
+ontology_drug_drugs,139.58,3,33,
+ontology_label_labels,79.38,3,33,jobs assumed
+ontology_recall_recalls,72.78,3,33,jobs assumed
+ontology_signal_signals,417.56,8,32,
+ontology_ae_stats,322.36,8,32,
+ontology_label_synonyms,171.53,8,32,
+ontology_change_events,227.92,5,26,
+ontology_change_snapshot,149.17,5,26,
+ontology_source_status,208.33,5,26,jobs assumed
+ontology_triage_decisions,172.92,,,write-back dataset
+monitoring_checks,160.00,3,37,
+monitoring_drift,133.75,3,37,

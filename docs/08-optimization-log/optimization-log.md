@@ -18,6 +18,23 @@ Rule: **measured, not asserted.** Every entry has a baseline, a change and an af
 | O3a | 2026-11-05 | FAERS clean (full rebuild) | Parse every column of DEMO/DRUG/REAC, then keep 4–13 | Parse only the needed columns (`read_csv(columns=…)`) | DRUG file parse 0.17–0.27 s → 0.07–0.09 s locally, outputs identical (sorted hashes); whole local run 12.3–13.0 s → 12.2 s | **No** (not worth it) | Parsing is not the bottleneck; reverted so Foundry and local stay identical |
 | O1b | 2026-11-06 | AI label extraction widened (D041 v2: 5 labels, 21 sections) | Without a cache, every build would send all 21 sections to the model (21 calls) | Same cache (D005) | Widening build: **12 model calls** (only the new sections; 44,869 + 26,226 tokens), 9 sections reused. Forced rebuild with unchanged text: **0 model calls, 21/21 from cache** | Yes | Measured in Foundry SQL (`from_cache`, `called_at`). Confirms O1 at 2.3× the size |
 
+## Foundry compute view (added 2026-11-09, [A022](../05-approaches/A022-compute-cost-observability.md))
+Source: Resource Management → Analysis, project filter, last 30 days (4–9 Nov build days). Unit: Foundry compute-seconds (no dollar rate on Developer Tier).
+
+| Item | Compute-s |
+|---|---|
+| Project total | 18,430 |
+| Transforms · Ontology indexing · LLM (Claude 5.5 Sonnet) · ontology queries (screen) · Contour | 7,700 · 3,030 · 2,310 · 3,400 · 1,840 |
+| Per change, end to end (measured parts): FAERS quarter · DailyMed · recalls | ≈ 1,340 · ≈ 1,275 · ≈ 480 |
+| Monthly estimate at the planned schedule | ≈ 43,000 (89% = daily DailyMed cascade) |
+
+### Candidate levers (to measure; not yet built)
+| # | Lever | Expected | Measure as |
+|---|---|---|---|
+| O4 | Write raw DailyMed only when its index changed (L1) | ≈ −66% on the biggest monthly item | Compute-s per month before/after, same schedule |
+| O5 | Retire the unused FAERS path (L2), or keep only incremental once it wins (T1.4) | ≈ −446 compute-s per 30 days | Resource Management, 30 days |
+| O6 | Delete `raw_openfda_enforcement_access_test` (L3) | −235 compute-s spent so far | Gone from the build graph |
+
 ## Levers looked at and deliberately not used
 | Lever | Decision | Evidence | Revisit when |
 |---|---|---|---|

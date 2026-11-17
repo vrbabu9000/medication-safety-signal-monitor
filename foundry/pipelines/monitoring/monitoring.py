@@ -12,6 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 import polars as pl
 from transforms.api import Input, Output, incremental, transform
 
+RAW = "/kestrel-01f4ab/Medication Safety Signal Monitor/Data/raw/"
 CLEAN = "/kestrel-01f4ab/Medication Safety Signal Monitor/Data/clean/"
 CURATED = "/kestrel-01f4ab/Medication Safety Signal Monitor/Data/curated/"
 MONITOR = "/kestrel-01f4ab/Medication Safety Signal Monitor/Data/monitoring/"
@@ -85,13 +86,14 @@ def quarterly(cases, run_at):
     return out
 
 
-@incremental(semantic_version=1, snapshot_inputs=["signals", "recalls", "labels", "changes", "extractions", "cases", "faers_log"])
+@incremental(semantic_version=1, snapshot_inputs=["signals", "recalls", "labels", "changes", "extractions", "cases", "faers_log", "dailymed_log"])
 @transform.using(checks_out=Output(MONITOR + "monitoring_checks"), drift_out=Output(MONITOR + "monitoring_drift"),
                  signals=Input(CURATED + "ontology_signal_signals"), recalls=Input(CURATED + "ontology_recall_recalls"),
                  labels=Input(CURATED + "ontology_label_labels"), changes=Input(CURATED + "ontology_change_events"),
                  extractions=Input(CURATED + "ai_label_section_extractions"), cases=Input(CLEAN + "clean_faers_cases_current"),
-                 faers_log=Input(CLEAN + "clean_faers_inc_log"))
-def compute(checks_out, drift_out, signals, recalls, labels, changes, extractions, cases, faers_log):
+                 faers_log=Input(CLEAN + "clean_faers_inc_log"),
+                 dailymed_log=Input(RAW + "raw_dailymed_pull_log"))
+def compute(checks_out, drift_out, signals, recalls, labels, changes, extractions, cases, faers_log, dailymed_log):
     now = datetime.now(timezone.utc)
     run_at, today = now.isoformat(), now.date()
     old = previous(checks_out)
@@ -112,17 +114,23 @@ def compute(checks_out, drift_out, signals, recalls, labels, changes, extraction
     age = days_since(rec["source_last_updated"].max(), today)
     check(rows, run_at, "openfda.freshness", "freshness", "ontology_recall_recalls", "days since openFDA update", age, "<= 14",
           "pass" if age is not None and age <= 14 else "warn", f"source_last_updated {rec['source_last_updated'].max()}")
-    age = days_since(lab["retrieved_at"].max(), today)
-    check(rows, run_at, "dailymed.freshness", "freshness", "ontology_label_labels", "days since DailyMed pull", age, "<= 7",
-          "pass" if age is not None and age <= 7 else "warn", f"retrieved_at {lab['retrieved_at'].max()}")
+    # L1 (A022): the pull may skip writing when no label changed, so freshness = the last time DailyMed was checked (pull log).
+    last_check = dailymed_log.polars()["checked_at"].max()
+    age = days_since(last_check, today)
+    check(rows, run_at, "dailymed.freshness", "freshness", "raw_dailymed_pull_log", "days since DailyMed was checked", age, "<= 7",
+          "pass" if age is not None and age <= 7 else "warn", f"checked_at {last_check}; labels retrieved_at {lab['retrieved_at'].max()}")
     latest_q = cas["quarter"].max()
     q_end = date(int(latest_q[:4]), int(latest_q[-1]) * 3, 28)
     age = (today - q_end).days
     check(rows, run_at, "faers.freshness", "freshness", "clean_faers_cases_current", "days since end of latest FAERS quarter", age,
           "<= 200 (FDA publishes ~2-3 months after a quarter)", "pass" if age <= 200 else "warn", f"latest quarter {latest_q}")
+    # D054: the full rebuild is the only FAERS path built; the incremental path (A015) is parked, so its log is shown as info only.
+    # faers_log stays an input on purpose: removing an input from this incremental transform could reset the check history.
     log = faers_log.polars()
-    check(rows, run_at, "faers.incremental_quarters", "pipeline", "clean_faers_inc_log", "quarters in incremental state",
-          log.filter(pl.col("generation") == log["generation"].max()).height, "= quarters in raw files", "pass", "A015 / D044")
+    inc_q = log.filter(pl.col("generation") == log["generation"].max()).height
+    prod_q = cas["quarter"].n_unique()
+    check(rows, run_at, "faers.quarters_loaded", "pipeline", "clean_faers_cases_current", "FAERS quarters in the production path",
+          prod_q, "info (grows by 1 each FAERS release)", "pass", f"D054: full rebuild only; parked incremental state holds {inc_q} quarters")
 
     # AI: is the extraction still grounded, and is the cache doing its job (D041, O1)?
     ok = ext.filter(pl.col("status").is_in(["ok", "empty"]))  # the extraction's cacheable statuses

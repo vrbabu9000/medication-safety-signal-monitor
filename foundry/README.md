@@ -53,6 +53,7 @@ All in `Data/raw`, full snapshot each build, **13-drug formulary since step 9** 
 | `raw_dailymed_spl_xml` | 1,321 | 0 HTTP errors, 0 version mismatches; **2 replies are the text "None" with HTTP 200** (tramadol repackager labels, DQ42) | `ri.foundry.main.dataset.72097730-4717-4853-a711-4be8e27efb13` |
 | `raw_rxnorm_lookup` | 13 ingredients + 1 salt string | widened at step 9; not re-counted row by row | (see `Data/raw`) |
 | `raw_rxnorm_related` | (13 ingredients) | widened at step 9; identity result checked downstream (39 lookup strings) | (see `Data/raw`) |
+| `raw_dailymed_pull_log` (D053, 2026-11-09) | 1 row per DailyMed run | checked_at, changed, reason, counts | written even when index/XML are aborted |
 | `raw_faers_quarter_files` | 37 files | files dataset (not a table) | `ri.foundry.main.dataset.de0e0c09-28ee-480c-9296-e96f127f9532` |
 | `raw_faers_quarter_manifest` | 37 | Q1 352,984,542 B / Q2 337,724,653 B; sha256 = local copies | `ri.foundry.main.dataset.539ccd4c-55b3-48cc-924e-baf55d5da0ce` |
 | `raw_openfda_enforcement_access_test` | 1 | access test only; can be deleted later | `ri.foundry.main.dataset.b1b1999d-7d65-4010-b2ff-28449a50cf1e` |

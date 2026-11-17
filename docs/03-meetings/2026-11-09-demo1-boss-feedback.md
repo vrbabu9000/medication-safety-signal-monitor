@@ -52,3 +52,17 @@ _Point 6 was not given (numbering kept as you sent it)._
 | W2 | Ontology decision walk-through and cost refactor | 2 | 4 |
 | W5 | New UI (React + OSDK) | 5 | 5 |
 | W6 | Demo 2 story and cue card | 7 | 6 |
+
+## Status of each point (as of 2026-11-17)
+Point 3 is recorded as Etter's (he flagged the outlier). The other points are recorded as "the boss"; if Etter raised them too, nothing below changes.
+
+| # | Feedback | Status | What is done (evidence) | What is still open |
+|---|---|---|---|---|
+| 3 | PRR outlier: how it's computed, how outliers are handled, how we know metrics are right | 🟢 Fixed in the data; 🟡 not yet on screen | Outlier traced: Fentanyl · Anaesthetic complication neurological, PRR 89,943 = 244 reports from one sender (Mylan EU). D052 built: rank by IC025, small-count flags, single-source cluster rule. Foundry: ranked 1,073 → 1,070, 12 clusters shown but not ranked, NAION #2. Change feed now carries these 15 signal changes ([A021](../05-approaches/A021-outlier-handling-robust-ranking.md)) | "Why is this number big" trace and outlier badges on the screen (M5) · your teach-back T3.L |
+| 1 | Incremental setup, compute logs, cost when one dataset changes | 🟢 Answered with measurements | Logs found (Resource Management + dataset History). Cost per change: FAERS ≈ 1,340 compute-s, DailyMed ≈ 1,275, recalls ≈ 480. Incremental measured at 2–6 quarters (O5): less data work, but Foundry is 96–99% fixed cost → D054, full rebuild stays. Run log `monitoring_run_log` (D055) records what changed and why every build ([A022](../05-approaches/A022-compute-cost-observability.md), [A023](../05-approaches/A023-run-log-observer.md)) | No dollar figures (Developer Tier shows compute-seconds only) · cost/lineage not reachable from the screen yet (M5) · your teach-back T1.L |
+| 4 | More data-engineering cost thinking | 🟡 Mostly done | Monthly model ≈ 43K → ≈ 24.5K compute-s after L1 (D053: DailyMed writes only on change; no-change run 59 s, 0 reruns). L2 settled (D054). Lesson: cost is set by builds and datasets, not rows | L3 delete the step-1 access-test dataset · L4 stop indexing object types the screen doesn't use · cost at 500 drugs as numbers, not words |
+| 2 | Ontology in depth, every decision; refactor to cut cost | 🔴 Not started (M4) | Inputs ready: L4 idea (AE Stat indexing 418 compute-s, not on screen); learning that dataset count drives cost | Decision walk-through + diagram v2 · cost per object type · 1–2 refactors measured before/after |
+| 5 | Workflow-first UI: colours, progress counters, critical flags, "?" help, few clicks, time saved, outlier/cost/lineage reachable; React linked to Palantir | 🟡 Research only | Officer workflow research done (T4.1, [research](../02-design-thinking/officer-workflow-research-v1.md)). D050 React + OSDK proposed | Journey map (T4.2) · scored feature list (T4.3) · OSDK feasibility spike (T5.0) · the UI itself (M5) |
+| 7 | Much stronger Demo 2 | 🔴 Not started (M6) | Material is building up: outlier story, cost story, FDA NAION warning (9 Nov) that our tool already ranked | Narrative, cue card, deck, red-team drill, 2 rehearsals |
+
+**Parked for later (your call, 2026-11-17):** the M2 teach-back (T1.L) and the M1 teach-back (T3.L). Script for M2: [A022 → Teach-back](../05-approaches/A022-compute-cost-observability.md). Restart with: _"Quiz me for the M2 teach-back."_

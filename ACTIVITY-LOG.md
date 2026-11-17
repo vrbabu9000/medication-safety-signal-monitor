@@ -3,9 +3,20 @@
 ## ⏩ Pick up here (always current)
 | | |
 |---|---|
-| **Last session** | 2026-11-09 — Demo 2 plan + branch `demo2`; M1 built in Foundry; M3 research; M2 cost first pass (Compass v45) |
+| **Last session** | 2026-11-10 — T1.4 crossover, D054, T1.2 run log, new label sent downstream (Compass v50) |
+| **Where we are** | Demo 2, M2 Cost: L1 built (D053), crossover measured (O5). Plan: [demo2-plan-v1](docs/10-delivery/demo2-plan-v1.md) |
+| **Next 3 actions** | 1. (Claude) M4 Ontology walk-through + cost refactor (Etter/boss point 2) · 2. (Claude) M3 journey map + scored features, then T5.0 OSDK spike (point 5) · 3. (later, you) teach-backs T1.L + T3.L, parked · (you) 2-minute teach-back on the outlier (A021) |
+| **Waiting on** | D050 OK after the T5.0 OSDK spike · pharmacist reviewer |
+| **Say this to Claude to restart** | _"Read ACTIVITY-LOG; quiz me for the M2 teach-back, then start M4."_ |
+
+---
+
+### Previous pick-up box (2026-11-09)
+| | |
+|---|---|
+| **Last session** | 2026-11-09 — Demo 2 plan + branch `demo2`; M1 built; M3 research; M2 cost + lever L1 built (Compass v46) |
 | **Where we are** | Demo 1 done. Boss feedback in the [meeting note](docs/03-meetings/2026-11-09-demo1-boss-feedback.md). Demo 2 = 6 gates in [demo2-plan-v1](docs/10-delivery/demo2-plan-v1.md) ([diagram](docs/diagrams/png/40-demo2-plan-v1.png)) |
-| **Next 3 actions** | 1. (you) Choose levers: L1 DailyMed write-only-on-change, L2 one FAERS path ([A022](docs/05-approaches/A022-compute-cost-observability.md)) · 2. (Claude) Build L1 + the run log in Foundry and measure (O4) · 3. (you) 2-minute teach-back on the outlier (A021) |
+| **Next 3 actions** | 1. (you) Choose how to settle L2 (one FAERS path) · 2. (Claude) T1.4 crossover: time full vs incremental FAERS at 2/4/6 quarters · 3. (you) 2-minute teach-back on the outlier (A021) |
 | **Waiting on** | D050 OK after the T5.0 OSDK spike · pharmacist reviewer · DailyMed new GLP-1 labels (NAION should flip to in label) |
 | **Say this to Claude to restart** | _"Read ACTIVITY-LOG and the Demo 2 plan; start M1: find and trace the top-PRR outlier."_ |
 
@@ -30,6 +41,32 @@
 ---
 
 ## Log (newest first)
+
+### 2026-11-17 — Feedback status check; teach-backs parked
+- You asked for Etter's feedback and what is fixed. Status table added to the [Demo 1 feedback note](docs/03-meetings/2026-11-09-demo1-boss-feedback.md#status-of-each-point-as-of-2026-11-17): point 3 (outlier) and point 1 (compute logs) fixed with evidence; point 4 mostly; points 2, 5, 7 open.
+- M2 and M1 teach-backs parked at your request (scripts in A022 and A021).
+- Git: nothing committed since v45 (32 changed files waiting).
+
+### 2026-11-10 (3) — New DailyMed label sent downstream (Compass v50)
+- Foundry sign-in had expired; you signed in. Rebuilt by hand, in order: clean_labels → label_product_map → AI extraction → ontology_objects → signals → changes → monitoring + run log. Raw pulls not rerun.
+- **Result:** labels 1,321 → 1,322 (new **tramadol hydrochloride** label); change feed +17 (2 label + 15 D052 ranking events); signals unchanged; AI 0 model calls; monitoring all pass except DQ38. Run log build 3 shows exactly these changes ([A023](docs/05-approaches/A023-run-log-observer.md)).
+
+### 2026-11-10 (2) — T1.2 run log (Compass v49)
+- **Design changed while building (D055):** a Foundry dataset has one producer, so "every transform appends to one log" is impossible. Built one observer transform instead: [monitoring_run_log.py](foundry/pipelines/monitoring/monitoring_run_log.py) → `monitoring_run_log`. Unit tests 6/6 ([test_run_log.py](tools/m2_cost/tests/test_run_log.py)).
+- **Foundry:** new file in `pipelines_clean`, committed, built twice: build 1 = 10 rows all "first run"; build 2 = 10 more, all unchanged; AI 21/21 from cache; DailyMed no change. History kept (20 rows). [A023](docs/05-approaches/A023-run-log-observer.md).
+- **Seen:** `clean_label_versions` still 1,321 → the new label is not downstream yet.
+
+### 2026-11-10 — T1.4 FAERS crossover (Compass v47)
+- **Downloaded** 4 public FAERS quarters (2025q1–q4, 276 MB zips) to `prototypes/data/_faers_bench/` (git-ignored); with 2026q1–q2 = 6 quarters.
+- **Built** [faers_crossover.py](tools/m2_cost/faers_crossover.py): runs the real full and incremental transform functions, parquet I/O, median of 2.
+- **Measured (O5):** data work full 1.94 → 5.74 s, incremental 1.44 → 3.35 s (2 → 6 quarters); outputs identical at 6 quarters. Foundry calibration: 96–99% of build time is fixed cost.
+- **Decision:** D054 proposed, then **approved by you** — full rebuild stays, incremental no longer built. Foundry: monitoring check `faers.incremental_quarters` (hard-coded pass) replaced by `faers.quarters_loaded` (2, pass); history 105 rows kept. No schedules exist in the pilot. Chart [43](docs/diagrams/png/43-faers-crossover-v1.png). A022, A015, DECISIONS (2 learnings), BACKLOG updated.
+
+### 2026-11-09 (5) — Lever L1 built in Foundry (Compass v46)
+- **You chose L1 + L2.** L1 built (D053): [raw_dailymed_spl.py](foundry/pipelines/raw/raw_dailymed_spl.py) skips writing when nothing changed and logs every run to `raw_dailymed_pull_log`; [monitoring.py](foundry/pipelines/monitoring/monitoring.py) reads freshness from the log. Unit test 6/6. Two Foundry commits (raw ingest, clean repos).
+- **Measured (O4):** build 1 found 1 new label (1,321 → 1,322) and wrote; forced build 2 → index + XML **Aborted**, 59 s (was 1 m 25 s), 0 downstream reruns. Monitoring: freshness pass, history kept (84 rows).
+- **Corrected:** saving is ≈ −48% on the DailyMed item (not −66%). Diagram [42 v2](docs/diagrams/png/42-ripple-cost-v2.png).
+- **Not done:** L2 (needs the T1.4 crossover first); new label not yet propagated downstream.
 
 ### 2026-11-09 (4) — M2 Cost first pass (Compass v45)
 - **Found the compute log** (read-only, Claude in Chrome): Resource Management → Analysis (project filter) and each dataset's History. Project: 18,430 compute-s in 30 days (transforms 42%, indexing 16%, LLM 13%, screen queries 18%, Contour 10%). No dollars on Developer Tier.

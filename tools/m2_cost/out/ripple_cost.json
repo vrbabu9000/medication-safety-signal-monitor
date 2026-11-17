@@ -278,7 +278,8 @@
     "ontology_change_events",
     "ai_label_section_extractions",
     "clean_faers_cases_current",
-    "clean_faers_inc_log"
+    "clean_faers_inc_log",
+    "raw_dailymed_pull_log"
    ],
    "outputs": [
     "monitoring_checks",
@@ -295,7 +296,43 @@
     "ontology_changes.compute_changes",
     "ontology_objects.compute_labels",
     "ontology_objects.compute_recalls",
-    "ontology_signals.compute"
+    "ontology_signals.compute",
+    "raw_dailymed_spl.compute"
+   ]
+  },
+  {
+   "transform": "monitoring_run_log.compute",
+   "file": "foundry/pipelines/monitoring/monitoring_run_log.py",
+   "inputs": [
+    "raw_dailymed_pull_log",
+    "raw_openfda_enforcement",
+    "clean_faers_cases_current",
+    "clean_label_versions",
+    "clean_recalls_current",
+    "ai_label_section_extractions",
+    "ontology_signal_signals",
+    "ontology_change_events",
+    "ontology_recall_recalls",
+    "ontology_label_labels"
+   ],
+   "outputs": [
+    "monitoring_run_log"
+   ],
+   "compute_s_30d": null,
+   "jobs": null,
+   "median_job_s": null,
+   "compute_s_per_build": null,
+   "upstream": [
+    "ai_label_extraction.compute",
+    "clean_faers.compute_faers",
+    "clean_labels.compute_label_versions",
+    "clean_recalls.compute_recalls_current",
+    "ontology_changes.compute_changes",
+    "ontology_objects.compute_labels",
+    "ontology_objects.compute_recalls",
+    "ontology_signals.compute",
+    "raw_dailymed_spl.compute",
+    "raw_openfda_enforcement.compute"
    ]
   },
   {
@@ -489,7 +526,8 @@
    "inputs": [],
    "outputs": [
     "raw_dailymed_spl_index",
-    "raw_dailymed_spl_xml"
+    "raw_dailymed_spl_xml",
+    "raw_dailymed_pull_log"
    ],
    "compute_s_30d": 1051.4,
    "jobs": 3,
@@ -575,13 +613,14 @@
     "clean_labels.compute_label_sections",
     "clean_labels.compute_label_versions",
     "monitoring.compute",
+    "monitoring_run_log.compute",
     "ontology_changes.compute_changes",
     "ontology_changes.compute_source_status",
     "ontology_objects.compute_labels",
     "ontology_objects.compute_products",
     "ontology_signals.compute"
    ],
-   "n_transforms": 11,
+   "n_transforms": 12,
    "n_with_cost": 10,
    "compute_s_per_change": 1275,
    "sum_median_job_s": 376
@@ -595,12 +634,13 @@
     "clean_faers_incremental.compute_state",
     "clean_faers_senders.compute_senders",
     "monitoring.compute",
+    "monitoring_run_log.compute",
     "ontology_changes.compute_changes",
     "ontology_changes.compute_source_status",
     "ontology_objects.compute_drugs",
     "ontology_signals.compute"
    ],
-   "n_transforms": 10,
+   "n_transforms": 11,
    "n_with_cost": 7,
    "compute_s_per_change": 1341,
    "sum_median_job_s": 457
@@ -612,12 +652,13 @@
     "clean_recalls.compute_recall_product_match",
     "clean_recalls.compute_recalls_current",
     "monitoring.compute",
+    "monitoring_run_log.compute",
     "ontology_changes.compute_changes",
     "ontology_changes.compute_source_status",
     "ontology_objects.compute_drugs",
     "ontology_objects.compute_recalls"
    ],
-   "n_transforms": 8,
+   "n_transforms": 9,
    "n_with_cost": 7,
    "compute_s_per_change": 480,
    "sum_median_job_s": 252
@@ -634,6 +675,7 @@
     "clean_faers_senders.compute_senders",
     "clean_label_product_map.compute",
     "monitoring.compute",
+    "monitoring_run_log.compute",
     "ontology_changes.compute_changes",
     "ontology_changes.compute_source_status",
     "ontology_objects.compute_drugs",
@@ -641,7 +683,7 @@
     "ontology_objects.compute_products",
     "ontology_signals.compute"
    ],
-   "n_transforms": 15,
+   "n_transforms": 16,
    "n_with_cost": 9,
    "compute_s_per_change": 820,
    "sum_median_job_s": 326
@@ -658,13 +700,14 @@
     "clean_faers_senders.compute_senders",
     "clean_recalls.compute_recall_product_match",
     "monitoring.compute",
+    "monitoring_run_log.compute",
     "ontology_changes.compute_changes",
     "ontology_changes.compute_source_status",
     "ontology_objects.compute_drugs",
     "ontology_objects.compute_recalls",
     "ontology_signals.compute"
    ],
-   "n_transforms": 14,
+   "n_transforms": 15,
    "n_with_cost": 9,
    "compute_s_per_change": 855,
    "sum_median_job_s": 336
@@ -682,6 +725,7 @@
     "clean_faers_senders.compute_senders",
     "clean_recalls.compute_recall_product_match",
     "monitoring.compute",
+    "monitoring_run_log.compute",
     "ontology_changes.compute_changes",
     "ontology_changes.compute_source_status",
     "ontology_objects.compute_drugs",
@@ -690,7 +734,7 @@
     "ontology_objects.compute_recalls",
     "ontology_signals.compute"
    ],
-   "n_transforms": 17,
+   "n_transforms": 18,
    "n_with_cost": 9,
    "compute_s_per_change": 644,
    "sum_median_job_s": 307

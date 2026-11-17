@@ -59,6 +59,9 @@ Ideas to lower the fixed cost, not tried: write the outputs in the same build as
 ## Diagram (if structure changed)
 No new diagram: two datasets-in-a-row steps beside the existing FAERS step; the lineage graph in Foundry shows it.
 
+## Update 2026-11-10 — crossover measured (T1.4, O5)
+At 2–6 quarters the incremental path does **26–42% less data work** locally and stays identical at 6 quarters. In Foundry it still loses, because 96–99% of each build is fixed cost and this design pays it twice. D054 (accepted 10 Nov): this path is no longer built; keep it as the correctness proof; a single-build design is parked for scale. Details: [A022 T1.4](A022-compute-cost-observability.md#incremental-crossover-t14--measured-2026-11-10).
+
 ## Persona check
 - 🔧 Data Engineer: Correctness first was the right order. The honest result is that incremental costs more than it saves on a 2-quarter pilot. Do not claim a speed-up.
 - 🩺 PV SME: The log makes FAERS's quirks visible: 26,681 Q1 cases were updated by Q2 follow-ups, and 655 were deleted. That is 6.9% of Q1 cases changing in one quarter, which supports D022 (upsert, never append).

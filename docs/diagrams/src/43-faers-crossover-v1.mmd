@@ -1,0 +1,15 @@
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#dc2626, #2563eb"
+  xyChart:
+    width: 1400
+    height: 520
+---
+xychart-beta
+  title "FAERS data work in local seconds (T1.4): red = full rebuild, blue = incremental"
+  x-axis "quarters of FAERS held" [2, 3, 4, 5, 6]
+  y-axis "seconds of data work" 0 --> 7
+  line [1.94, 2.72, 3.80, 4.79, 5.74]
+  line [1.44, 1.99, 2.26, 2.75, 3.35]

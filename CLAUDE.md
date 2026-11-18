@@ -38,6 +38,10 @@ Rules:
 - Update it whenever the phase, step, a key decision, a blocker or the next milestone changes.
 - End every substantive reply with the one-line **Compass** footer drawn from it.
 
+`DEMO2-TRACKER.md` (repo root) is the one-glance view of milestones M1–M6: what each means, which feedback point it answers, status, and the codes used in replies.
+- Every substantive reply ends with a link to it, after the Compass footer: `🗺️ [Demo 2 tracker](DEMO2-TRACKER.md)`.
+- Update it in the same turn whenever a milestone's status, a key result, a parked item or a commit state changes.
+
 ## 0. GROUND RULE: Git and GitHub are manual. Claude never commits.
 
 - Claude **never** runs git or GitHub commands that change anything: no `add`, `commit`, `push`, `pull`, `merge`, `rebase`, `reset`, `tag`, `branch`, `checkout`, `remote`, `config`, and no `gh`. This is also enforced by deny rules in `.claude/settings.json`.

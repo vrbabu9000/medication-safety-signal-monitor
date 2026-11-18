@@ -3,13 +3,14 @@
 ## ⏩ Pick up here (always current)
 | | |
 |---|---|
-| **Last session** | 2026-11-10 — T1.4 crossover, D054, T1.2 run log, new label sent downstream (Compass v50) |
-| **Where we are** | Demo 2, M2 Cost: L1 built (D053), crossover measured (O5). Plan: [demo2-plan-v1](docs/10-delivery/demo2-plan-v1.md) |
-| **Next 3 actions** | 1. (Claude) M4 Ontology walk-through + cost refactor (Etter/boss point 2) · 2. (Claude) M3 journey map + scored features, then T5.0 OSDK spike (point 5) · 3. (later, you) teach-backs T1.L + T3.L, parked · (you) 2-minute teach-back on the outlier (A021) |
+| **Last session** | 2026-11-18 — D056 approved (gate M3 passed); T5.0 passed: React + OSDK works (Compass v55) |
+| **Where we are** | Demo 2, M3 passed: Morning Run is the design. M5 T5.0 step 1 done ([A025](docs/05-approaches/A025-osdk-feasibility-spike.md)). Plan: [demo2-plan-v1](docs/10-delivery/demo2-plan-v1.md) |
+| **Next 3 actions** | 1. (you) Approve D050 (React) · 2. (Claude) M4 ontology walk-through + cost refactor · 3. (later, you) teach-backs T1.L + T3.L, parked · (you) 2-minute teach-back on the outlier (A021) |
 | **Waiting on** | D050 OK after the T5.0 OSDK spike · pharmacist reviewer |
 | **Say this to Claude to restart** | _"Read ACTIVITY-LOG; quiz me for the M2 teach-back, then start M4."_ |
 
 ---
+
 
 ### Previous pick-up box (2026-11-09)
 | | |
@@ -42,10 +43,34 @@
 
 ## Log (newest first)
 
+### 2026-11-18 (2) — T5.0 hands-on: React + OSDK works (Compass v55)
+- Developer Console on; app **MSSM Morning Run** (public client) + SDK `@mssm-morning-run/sdk` 0.1.0 (9 object types + triage Action). Local app [apps/morning-run](apps/morning-run): live data, 6 calls ≈ 1.7 s; triage Action validated (no write) for a signal and a recall.
+- Cost data: Resource Management gives compute per resource per day (Export); automatic dataset sync is excluded from our plan; the officer's Workshop screen = 3.95K of 23.02K compute-s in 30 days.
+- You generated your own token; Claude never handled it.
+
+### 2026-11-18 — D056 approved; T5.0 docs check (Compass v54)
+- You approved the Morning Run (D056 Proposed → Accepted). Gate M3 passed.
+- T5.0 step 1 (researcher, public docs): React + OSDK fully supported in Foundry; Developer Tier unverified (one forum report of hosting "Page Not Found"); Actions + aggregations confirmed; **no public compute-usage API** (Orchestration API gives build times only); Workshop custom widgets are the fallback.
+- Files: [A025](docs/05-approaches/A025-osdk-feasibility-spike.md), COMPASS v54 (history v53).
+
+### 2026-11-17 (4) — Morning Run redesign (Compass v53)
+- You rejected layout v1: "multiple pages is not a workflow… be more innovative", asked for a cost tab (incl. the cost of loading it) and a view of data left out and why.
+- New design [Morning Run v2](docs/02-design-thinking/screen-layout-v2-morning-run.md): one guided run + Under the hood (cost, left out, health). Pushed back: live per-load cost is not available from Resource Management (daily, lagging) → measure queries in the app and calibrate; and "minimal clicks" = zero navigation clicks, decisions stay deliberate.
+- 💊 Dana test 2: "a mix, net better" → v2.1 (red never capped, scan first, batch stop rules, richer cards, lookup). Data: 25 of 126 active recalls match our products; 45 of the other 101 unreadable. D056 proposed; A024 updated; wireframe [46](docs/diagrams/png/46-morning-run-v1.png).
+
+### 2026-11-17 (3) — Persona test of the layout (Compass v52)
+- Ran the 💊 safety-officer persona (Dana) as a subagent on layout draft v0 (she wrote her own arrangement first). Top changes: rows not counts on Today; evidence before decision; "new since yesterday" + "changed after you reviewed"; counters only on real work; health as one line.
+- Wrote [layout v1](docs/02-design-thinking/screen-layout-v1.md), [A024](docs/05-approaches/A024-worklist-screen-today-page.md), wireframe [45](docs/diagrams/png/45-today-wireframe-v1.png). Checked her questions in our data: 126 recalls = our 13 ingredients (some match no product); change feed separates new / changed; label check records versions and sections searched.
+
+### 2026-11-17 (2) — UI track first: M3 journey map + scored features (Compass v51)
+- You chose the UI track before M4. Drafted [journey map + scored feature list](docs/02-design-thinking/officer-journey-and-features-v1.md) (T4.2, T4.3) and diagram [44](docs/diagrams/png/44-officer-journey-v1.png).
+- Must list F1–F9 (~16 h): queue home, progress counters, critical colours, recall review Action, triage, outlier badges, "why this number", "?" help, health/cost strip. Waiting on your approval.
+
 ### 2026-11-17 — Feedback status check; teach-backs parked
 - You asked for Etter's feedback and what is fixed. Status table added to the [Demo 1 feedback note](docs/03-meetings/2026-11-09-demo1-boss-feedback.md#status-of-each-point-as-of-2026-11-17): point 3 (outlier) and point 1 (compute logs) fixed with evidence; point 4 mostly; points 2, 5, 7 open.
 - M2 and M1 teach-backs parked at your request (scripts in A022 and A021).
 - Git: nothing committed since v45 (32 changed files waiting).
+- New [DEMO2-TRACKER.md](DEMO2-TRACKER.md): one-glance view of M1–M6 and the codes; CLAUDE.md now links it at the end of every reply and keeps it current.
 
 ### 2026-11-10 (3) — New DailyMed label sent downstream (Compass v50)
 - Foundry sign-in had expired; you signed in. Rebuilt by hand, in order: clean_labels → label_product_map → AI extraction → ontology_objects → signals → changes → monitoring + run log. Raw pulls not rerun.

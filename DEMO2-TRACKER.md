@@ -1,0 +1,48 @@
+# 🗺️ Demo 2 tracker — one glance
+
+_Updated: 2026-11-18 · Compass v55 · Full plan: [demo2-plan-v1](docs/10-delivery/demo2-plan-v1.md) · Feedback: [Demo 1 note](docs/03-meetings/2026-11-09-demo1-boss-feedback.md) · Hours: [BACKLOG](docs/10-delivery/BACKLOG.md)_
+
+**Goal:** at Demo 2 you can answer, from the screen and from memory, *what it costs, why each number is right, and how the officer works through her morning.*
+
+## The 6 milestones (M = milestone, done when its gate passes)
+| M | Name | In plain words | Answers feedback point | Status |
+|---|---|---|---|---|
+| **M1** | Trust | Make every number defensible. Find the weird PRR, explain it, rank so small counts can't top the list | 3 · PRR outlier (Etter) | 🟢 Built · teach-back parked |
+| **M2** | Cost | Find the compute logs, cost what one data change reruns, cut waste | 1 · logs & cost per change · 4 · DE cost thinking | 🟢 Built · teach-back parked |
+| **M3** | Workflow | Research how a pharmacy safety officer really works, before designing the screen | 5 · workflow-first UI | 🟢 Design approved: **Morning Run** v2.1 (D056 accepted 2026-11-18) · teach-back optional |
+| **M4** | Ontology | Walk through every ontology choice; try 1–2 refactors that cut cost, measured | 2 · ontology in depth + refactor | 🔴 Not started |
+| **M5** | UI | New worklist screen (React + OSDK, or Workshop v2): colours, "2 of 126 reviewed", critical flags, "?" help, outlier / cost / lineage panels | 5 · workflow-first UI (+ shows 1 and 3 on screen) | 🟡 **T5.0 passed: React + OSDK works** on our tier (live data, validated Action, ~1.7 s for 6 calls); D050 waits on your OK · app in `apps/morning-run` |
+| **M6** | Demo | New story, cue card, deck, red-team drill, 2 rehearsals | 7 · much stronger Demo 2 | 🔴 Not started |
+
+Order (changed by you, 17 Nov): M1 → M2 → **M3 → M5 design + OSDK check** → M4 → M5 wiring → M6. Each M ends with a **teach-back** (you explain it in 2 minutes).
+
+## What each M has produced so far
+| M | Key results | Decisions |
+|---|---|---|
+| M1 | Outlier = Fentanyl · Anaesthetic complication neurological, PRR 89,943, 244 reports from one sender. Now ranked by IC025; 12 single-source clusters shown, not ranked; NAION still #2 | D052 |
+| M2 | Logs: Resource Management + dataset History + our run log. Per change: FAERS ≈ 1,340 compute-s, DailyMed ≈ 1,275. Monthly ≈ 43K → 24.5K. Incremental measured: Foundry is 96–99% fixed cost, so full rebuild stays | D053 (L1), D054 (L2), D055 (run log) |
+| M3 | Research + [journey map and scored features](docs/02-design-thinking/officer-journey-and-features-v1.md): her morning is a queue; Must F1–F10 ≈ 18.5 h. **Now:** [Morning Run v2.1](docs/02-design-thinking/screen-layout-v2-morning-run.md): scan list → one card at a time → decide → finish (P&T packet) + **Under the hood** (cost incl. this session, left-out ledger, health) ([wireframe 46](docs/diagrams/png/46-morning-run-v1.png)). Superseded: persona test 1 → [layout v1](docs/02-design-thinking/screen-layout-v1.md): **Today page shows rows, not counts**; drawer = source → why this number → decision; counters only on real work; one freshness line; cost on its own page ([wireframe](docs/diagrams/png/45-today-wireframe-v1.png)) | D050, **D056 accepted** · A024 |
+
+## Open "on-screen" debts (Etter / boss will look at the screen)
+- Outlier badges and "why is this number big" trace → M5
+- Cost and lineage panel (data from the run log) → M5
+- Progress counters, colours, critical flags, "?" help → M5
+
+## Facts that shaped the design
+- Only 25 of 126 active recalls match our products; 45 of the other 101 had no readable NDC; 4 are Class I (local)
+- 883 of 1,952 signals are not ranked: 596 not clinical, 184 mostly mass reports, 98 maybe in label, 5 one company
+
+## Parked for you
+- Teach-back M1 (T3.L): script in [A021](docs/05-approaches/A021-outlier-handling-robust-ranking.md#teach-back-2-minutes) — say _"Quiz me for the M1 teach-back"_
+- Teach-back M2 (T1.L): script in [A022](docs/05-approaches/A022-compute-cost-observability.md#teach-back-2-minutes-t1l) — say _"Quiz me for the M2 teach-back"_
+- Commit: nothing committed since v45
+
+## Codes you'll see in replies
+| Code | Means |
+|---|---|
+| M1–M6 | Milestones above |
+| T1.x · T2.x · T3.x · T4.x · T5.x · T6.x | Tasks inside M2 · M4 · M1 · M3 · M5 · M6 (numbering from the old workstreams W1–W6) |
+| T#.L | That milestone's teach-back |
+| F1–F15 | Screen features in the [scored list](docs/02-design-thinking/officer-journey-and-features-v1.md#part-2--scored-feature-list-t43) (Must F1–F10) |
+| L1–L5 | Cost levers in [A022](docs/05-approaches/A022-compute-cost-observability.md) (L1 DailyMed write-on-change ✅, L2 one FAERS path ✅, L3 delete access test, L4 index fewer object types, L5 AI cache ✅) |
+| D### | Decision ([DECISIONS](docs/06-decisions/DECISIONS.md)) · A### approach file · O# optimization-log entry · DQ## data-quality issue |

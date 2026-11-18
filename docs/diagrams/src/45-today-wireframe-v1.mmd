@@ -1,0 +1,22 @@
+---
+title: "Today page + row drawer (wireframe v1, after persona test) - boxes are screen regions, not final styling"
+---
+flowchart LR
+  subgraph TODAY["TODAY (home, 0 clicks)"]
+    direction TB
+    FRESH["Data current as of 06:10 - all sources OK  (turns RED if stale)  (?)"]
+    REC["CRITICAL RECALLS - 2 of 126 reviewed  (?)<br/>RED  D-0040-2027 Class I (serious harm possible) tirzepatide - Houston Rx - Oct 21<br/>RED  ... Class I ... semaglutide ...<br/>AMBER  ... Class II ..."]
+    NEW["NEW SINCE YESTERDAY  (?)<br/>New label: tramadol HCl (New FDA data)<br/>3 signals re-ranked (We changed how we score)"]
+    CHG["CHANGED AFTER YOU REVIEWED - 1  (?)<br/>Recall reclassified II to I"]
+    SIG["TOP 5 STRONG SIGNALS - 12 of 31 reviewed  (?)<br/>Semaglutide - NAION - strength high - FDA communication<br/>... Only 4 reports badge ...<br/>12 grouped by one sender, not ranked (collapsed)"]
+    FOOT["footer: Recalls | Signals | Health and cost"]
+    FRESH --- REC --- NEW --- CHG --- SIG --- FOOT
+  end
+  subgraph DRAWER["ROW DRAWER (1 click)"]
+    direction TB
+    S1["1 SOURCE<br/>recall no, class, lots, reason, FDA link<br/>or: label set ID, version date, sections searched, closest terms, not found"]
+    S2["2 WHY THIS NUMBER<br/>244 reports with this drug and reaction<br/>Reported 12x more often than expected<br/>90% of reports came from one company"]
+    S3["3 DECISION BAR (sticky)<br/>Recall: Affects us | Not us<br/>Signal: Dismiss | Monitor | Escalate<br/>Reason required"]
+    S1 --> S2 --> S3
+  end
+  TODAY -. click any row .-> DRAWER

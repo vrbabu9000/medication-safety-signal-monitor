@@ -1,0 +1,21 @@
+---
+title: "Morning Run v1.1 (design v2.1, after persona test 2): one guided workflow + one Under-the-hood view"
+---
+flowchart LR
+  subgraph RUN["1 · MORNING RUN (the officer's only screen)"]
+    direction LR
+    START["START = SCAN LIST (0 clicks)<br/>today's 7 rows: drug · type · why<br/>Since yesterday: 1 new recall · new tramadol label<br/>Data current 06:10 · all OK · drug lookup box<br/>Enter runs them in order"]
+    BUILD["RUN BUILDER (rule shown under ?)<br/>1 recalls matched to our products, Class I first<br/>2 reviewed items that changed<br/>3 new signals: RED always today, AMBER paced 5 a day<br/>batch: ~50 different-NDC recalls<br/>never batched: Class I, NDC unreadable (45), our suppliers"]
+    CARD["ITEM CARD (one at a time, evidence open)<br/>Why you're seeing this<br/>Evidence + FDA record / label searched and not found<br/>How sure · Left out for this item<br/>DECIDE: A Affects us · N Not us · D/M/E for signals<br/>reason chip confirms · 10 s undo · no snooze on Class I<br/>+ outcomes, trend, label version and sections searched<br/>1 click decides, next card loads by itself"]
+    FIN["FINISH<br/>Done in 8 min<br/>1 escalated: P&T packet with sources<br/>audit saved · backlog left for tomorrow"]
+    START --> BUILD --> CARD
+    CARD -- "after the last item" --> FIN
+  end
+  subgraph HOOD["2 · UNDER THE HOOD (you, boss, Etter, auditor)"]
+    direction TB
+    COST["COST<br/>this session: queries, objects, load time, est. compute-s<br/>pipeline: run log, cost per change, monthly<br/>links: Resource Management, dataset History"]
+    LEFT["LEFT OUT (every omission traces to its rule)<br/>FAERS: old versions, mass reports 8,018, duplicates 1,530<br/>signals: 883 of 1,952 not ranked, by reason<br/>recalls: 101 match no product · labels: 2 not a label"]
+    HEALTH["HEALTH<br/>per source: last checked, last changed, checks"]
+    COST --- LEFT --- HEALTH
+  end
+  RUN -. "how was this made?" .-> HOOD

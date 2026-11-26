@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Answer Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Concept A: "The 90-second morning". Static prototype, mock data from live counts of 2026-11-18. */
+:root{
+  --paper:#EEF2F2; --surface:#FFFFFF; --ink:#14232A; --muted:#45565D; --line:#CBD5D8;
+  --red:#9E1A1A; --red-bg:#FBE8E6; --amber:#6E4500; --amber-bg:#FFF0D2;
+  --green:#1C623F; --green-bg:#E1F1E7; --blue:#1C4A86; --blue-bg:#E4ECF7; --grey-bg:#E7ECED;
+  --focus:#1C4A86; --sel:#F3F7FC;
+  --font:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.45 var(--font);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+kbd{font:700 14px var(--font);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface);color:var(--muted)}
+
+.app{display:grid;grid-template-rows:auto auto 1fr auto;height:100vh;max-width:1440px;margin:0 auto}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:16px;padding:10px 24px;border-bottom:1px solid var(--line);background:var(--surface)}
+.top h1{font-size:16px;margin:0;font-weight:700;white-space:nowrap}
+.top .lookup{flex:1;max-width:420px;font:inherit;font-size:15px;padding:6px 10px;border:1px solid var(--line);border-radius:6px}
+.top .fresh{color:var(--muted);font-size:14px;white-space:nowrap}
+.top .fresh b{color:var(--green)}
+.scen{margin-left:auto;display:flex;gap:4px;align-items:center;font-size:14px;color:var(--muted)}
+.scen button{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:4px 8px;font-size:14px}
+.scen button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* verdict band: the one memorable element */
+.verdict{display:flex;align-items:stretch;gap:0;padding:14px 24px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+.verdict .flag{width:10px;border-radius:3px;margin-right:16px}
+.verdict.act .flag{background:var(--red)} .verdict.watch .flag{background:#B07A12} .verdict.quiet .flag{background:var(--green)}
+.verdict .word{font-size:34px;line-height:1.05;font-weight:700;letter-spacing:-.01em;margin:0}
+.verdict.act .word{color:var(--red)} .verdict.watch .word{color:var(--amber)} .verdict.quiet .word{color:var(--green)}
+.verdict .sub{font-size:17px;margin:4px 0 0}
+.verdict .meter{margin-left:auto;text-align:right;font-size:15px;color:var(--muted);align-self:center}
+.verdict .meter b{color:var(--ink);font-size:20px}
+
+/* resume banner */
+.resume{display:none;margin:0;padding:8px 24px;background:var(--blue-bg);color:var(--ink);font-size:15px;border-bottom:1px solid var(--line)}
+.resume.on{display:block}
+
+.main{display:grid;grid-template-columns:minmax(420px,500px) 1fr;min-height:0}
+.sheet{overflow:auto;border-right:1px solid var(--line);padding:12px 0 24px}
+.ev{overflow:auto;padding:18px 28px 28px;background:var(--surface)}
+
+/* answer rows */
+.q{padding:10px 24px 12px;border-bottom:1px solid var(--line)}
+.q .ask{font-size:14px;color:var(--muted);margin:0 0 2px}
+.q .ans{display:flex;gap:10px;align-items:baseline;margin:0}
+.q .ans p{margin:0;font-size:17px;font-weight:700;line-height:1.3}
+.q .src{font-size:14px;color:var(--muted);margin:3px 0 0}
+.tag{flex:none;display:inline-block;font-size:14px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.tag.red{color:var(--red);background:var(--red-bg)} .tag.amber{color:var(--amber);background:var(--amber-bg)}
+.tag.green{color:var(--green);background:var(--green-bg)} .tag.grey{color:var(--muted);background:var(--grey-bg)}
+.tag.blue{color:var(--blue);background:var(--blue-bg)}
+.items{list-style:none;margin:8px 0 0;padding:0}
+.items li button{display:flex;width:100%;gap:8px;align-items:center;text-align:left;border:1px solid transparent;background:none;border-radius:6px;padding:5px 8px;font-size:15px}
+.items li button:hover{background:var(--sel)}
+.items li button[aria-current="true"]{background:var(--sel);border-color:var(--blue)}
+.items .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.items .done{color:var(--green);font-weight:700;font-size:14px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;background:var(--surface)}
+
+.catch{margin:14px 24px 0;padding:12px 14px;border:1px dashed var(--line);border-radius:8px;background:transparent}
+.catch h2{font-size:15px;margin:0 0 4px}
+.catch p{margin:0;font-size:15px;color:var(--muted)}
+.catch table{border-collapse:collapse;margin:6px 0 8px;font-size:15px}
+.catch td{padding:1px 12px 1px 0}
+.catch td:first-child{text-align:right;font-weight:700}
+.catch button{border:1px solid var(--ink);background:var(--surface);border-radius:6px;padding:4px 10px;font-size:15px}
+
+/* evidence */
+.why{font-size:15px;margin:0 0 6px}
+.ev h2{font-size:24px;line-height:1.2;margin:0 0 12px}
+.facts{display:grid;grid-template-columns:120px 1fr;gap:6px 16px;margin:0 0 16px;font-size:15px}
+.facts dt{color:var(--muted)} .facts dd{margin:0}
+.mock{font-size:14px;color:var(--amber);background:var(--amber-bg);padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:10px}
+.decide{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 0 0;margin-top:8px}
+.decide .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.decide .lbl{font-weight:700;margin-right:4px}
+.btn{border:1px solid var(--ink);background:var(--surface);border-radius:6px;padding:6px 12px;font-size:15px}
+.btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+.btn.reason{border-color:var(--blue);color:var(--blue)}
+.note{font-size:14px;color:var(--muted)}
+.empty{max-width:560px}
+.empty h2{font-size:22px}
+
+/* footer: sign-off */
+.foot{display:flex;align-items:center;gap:16px;padding:10px 24px;background:var(--surface);border-top:1px solid var(--line);font-size:15px}
+.foot .cost{margin-left:auto;color:var(--muted);font-size:14px}
+.sign{border:2px solid var(--green);background:var(--green);color:#fff;border-radius:6px;padding:7px 14px;font-weight:700}
+.sign:disabled{background:var(--grey-bg);border-color:var(--line);color:var(--muted);cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:6px;font-size:15px;display:none}
+.toast.on{display:block}
+
+/* the one moment of motion: signed stamp */
+.stamp{display:none;border:2px solid var(--green);color:var(--green);border-radius:8px;padding:12px 16px;max-width:620px;background:var(--green-bg)}
+.stamp.on{display:block;animation:settle .5s ease-out}
+@keyframes settle{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.stamp.on{animation:none}}
+
+.help{position:fixed;inset:0;background:rgba(20,35,42,.45);display:none;align-items:center;justify-content:center}
+.help.on{display:flex}
+.help div{background:var(--surface);border-radius:10px;padding:20px 24px;max-width:520px}
+.help table{font-size:15px;border-collapse:collapse}
+.help td{padding:3px 12px 3px 0}
+
+@media (max-width:900px){
+  .app{height:auto}
+  .main{grid-template-columns:1fr}
+  .verdict{flex-wrap:wrap} .verdict .meter{margin-left:26px;text-align:left}
+  .top{flex-wrap:wrap} .scen{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>Morning answer sheet</h1>
+    <input class="lookup" id="lookup" placeholder="Look up a drug (press /)" aria-label="Look up a drug">
+    <span class="fresh" id="fresh"></span>
+    <span class="scen" role="group" aria-label="Demo scenario">Demo day:
+      <button data-s="quiet">Quiet</button><button data-s="classi">Class I</button><button data-s="dayone">Day one (live)</button>
+    </span>
+  </header>
+
+  <section class="verdict" id="verdict" aria-live="polite">
+    <div class="flag" aria-hidden="true"></div>
+    <div>
+      <p class="word" id="vword"></p>
+      <p class="sub" id="vsub"></p>
+    </div>
+    <div class="meter" id="meter"></div>
+  </section>
+  <p class="resume" id="resume"></p>
+
+  <div class="main">
+    <nav class="sheet" id="sheet" aria-label="Your three questions"></nav>
+    <section class="ev" id="ev" aria-live="polite"></section>
+  </div>
+
+  <footer class="foot">
+    <button class="sign" id="sign" disabled>Sign off morning <kbd>S</kbd></button>
+    <span id="signnote" class="note"></span>
+    <span class="note"><kbd>?</kbd> keys</span>
+    <span class="cost">This page: 7 calls, 194 objects, 3.5 s · <a href="#" id="hood">How this was made</a></span>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="help" id="help" role="dialog" aria-label="Keyboard"><div>
+  <h2 style="margin-top:0">Keys</h2>
+  <table>
+    <tr><td><kbd>J</kbd> <kbd>K</kbd></td><td>Next / previous item</td></tr>
+    <tr><td><kbd>A</kbd> <kbd>N</kbd></td><td>Recall: affects us / not us</td></tr>
+    <tr><td><kbd>M</kbd> <kbd>D</kbd> <kbd>E</kbd></td><td>Signal: monitor / dismiss / escalate</td></tr>
+    <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Pick the reason (this confirms)</td></tr>
+    <tr><td><kbd>U</kbd></td><td>Undo the last decision (10 s)</td></tr>
+    <tr><td><kbd>C</kbd></td><td>Open catch-up (not urgent)</td></tr>
+    <tr><td><kbd>S</kbd></td><td>Sign off the morning</td></tr>
+    <tr><td><kbd>R</kbd></td><td>Resume where you stopped</td></tr>
+    <tr><td><kbd>/</kbd></td><td>Look up a drug</td></tr>
+  </table>
+  <p class="note">Press any key to close.</p>
+</div></div>
+
+<script>
+/* ---------- mock data (live counts 2026-11-18; "simulated" days reuse real items) ---------- */
+const FENTANYL = {kind:"recall",key:"D-0245-2025",sev:"red",name:"Fentanyl Transdermal System CII",
+  why:"Class I (serious harm possible) recall on a product we hold, not reviewed",
+  facts:[["Recall","D-0245-2025, Class I, ongoing, Alvogen, Inc, reported 2025-02-26"],
+    ["Reason","Defective delivery system: patches could be multi-stacked, adhered one on top of the other, in a single product pouch."],
+    ["Product","Fentanyl Transdermal System CII, 25 mcg/h, 5-count carton, NDC 47781-424-47"],
+    ["Lots","Lot 108319, exp 04/30/2027"],
+    ["Source",'<a href="#">openFDA enforcement record</a>, as of 2026-10-28'],
+    ["How sure","Matches 1 of our products by NDC in the recall text. Stock not checked (we have no inventory data)."],
+    ["Left out","Nothing for this item"]]};
+const MORPHINE = {kind:"recall",key:"D-0788-2026",sev:"red",name:"Morphine Sulfate Injection",
+  why:"Class I (serious harm possible) recall on a product we hold, not reviewed",
+  facts:[["Recall","D-0788-2026, Class I"],["Reason","Shown from the openFDA record in the app (not copied into this mock)"],
+    ["Source",'<a href="#">openFDA enforcement record</a>, as of 2026-10-28'],
+    ["How sure","Matches our product by NDC in the recall text. Stock not checked."],["Left out","Nothing for this item"]]};
+const NAION = {kind:"signal",key:"semaglutide|NAION",sev:"amber",name:"Semaglutide, NAION (an eye nerve condition)",
+  why:"You chose Monitor on Nov 3. It changed since: +12 reports",
+  facts:[["Strength","Reported more often than expected with semaglutide. Cautious estimate (PRR 95% CI low) and IC025 shown here in the app."],
+    ["Cases","N and the quarter trend come from FAERS (the FDA adverse event database)"],
+    ["Label",'Searched the current semaglutide label (DailyMed): not found in Warnings, Adverse Reactions. <a href="#">Show label passage</a>'],
+    ["Flags","No small-count flag. No single sender dominates."],
+    ["Source",'<a href="#">FAERS case list</a>, <a href="#">DailyMed label version</a>'],
+    ["Left out","Mass reports (30+ drugs) not counted, rule D023"]]};
+const SIG = (n,i)=>({kind:"signal",key:"sig"+i,sev:"amber",name:n,why:"Strong signal, not in the label (from catch-up, 5 a day)",
+  facts:[["Strength","PRR, its 95% CI low (the cautious estimate) and IC025 (safe at small counts) come from the Signal object"],
+    ["Label","Searched the current label: not found. Label version and sections searched shown here"],
+    ["Source",'<a href="#">FAERS cases</a>, <a href="#">DailyMed label</a>']]});
+const SIGNALS5 = ["Morphine, Ewing's sarcoma","Oxycodone, shrinking lung syndrome","Semaglutide, cyclic vomiting syndrome","Buprenorphine, cardio-respiratory distress","Methadone, EEG abnormal"].map(SIG);
+const CLASS23 = ["Tirzepatide Inj","Oxycodone and Acetaminophen CII","Liraglutide Injection","Tramadol HCl Tablets","Wegovy (semaglutide) Injection","Oxaydo (oxycodone HCl)","Tramadol HCl Tablets","Semaglutide Inj.","Tirzepatide Inj","Infumorph (morphine)","Wegovy (semaglutide) Injection","Buprenorphine HCl","Exenatide Injection","Morphine Sulfate ER Tablets","Morphine Sulfate Oral Solution","Oxycodone and Acetaminophen CII","Semaglutide Inj","Buprenorphine HCl","Wegovy (semaglutide) injection","Buprenorphine HCl","Methadone HCl Tablets","Buprenorphine Sublingual (C-III)"];
+
+const SOURCES = 'Sources checked 06:10, <b>all OK</b>';
+const SCEN = {
+  quiet:{label:"A quiet morning (simulated)",
+    today:[],
+    q1:{tag:["green","None new"],ans:"No new drug-reaction pairs outside the label since yesterday.",src:"FAERS updates once a quarter; latest 2026Q2. 36 strong ones wait in catch-up.",chips:false},
+    q2:{tag:["green","None new"],ans:"No new recall touches a product we hold. No open Class I.",src:"openFDA recalls, checked 06:10."},
+    q3:{tag:["grey","No change"],ans:"Nothing you reviewed has changed. No new label versions.",src:"Change feed, last 24 h."},
+    verdict:["quiet","Quiet. Nothing new needs you.","Sign off and go. Catch-up is there if you have spare minutes."]},
+  classi:{label:"A Class I morning (simulated from real items)",
+    today:[FENTANYL,NAION],
+    q1:{tag:["amber","1 changed"],ans:"Semaglutide, NAION: +12 reports since you chose Monitor.",src:"FAERS 2026Q2, DailyMed label effective 2026-11-03."},
+    q2:{tag:["red","1 Class I"],ans:"Yes. A fentanyl patch we hold is on a Class I recall.",src:"openFDA recall D-0245-2025, as of 2026-10-28."},
+    q3:{tag:["amber","2 changes"],ans:"1 new recall on our products, 1 signal you watch grew.",src:"Change feed, last 24 h."},
+    verdict:["act","Act: 1 Class I recall, then 1 change.","2 decisions. Everything else can wait."]},
+  dayone:{label:"Day one (live counts, 2026-11-18)",
+    today:[FENTANYL,MORPHINE],
+    q1:{tag:["amber","36 waiting"],ans:"36 strong signals are not in the label. None new since yesterday.",src:"1,952 pairs found, 1,070 ranked. Today's 5 from catch-up:",chips:true},
+    q2:{tag:["red","2 Class I"],ans:"Yes. 2 Class I recalls on products we hold, incl. a fentanyl patch.",src:"126 active recalls. 22 older Class II/III ones on our products are in catch-up."},
+    q3:{tag:["grey","No change"],ans:"Nothing changed since yesterday: no recall, label or signal changes.",src:"No builds since 10 Nov. This is a first-time review."},
+    verdict:["act","Act: 2 Class I recalls. The rest is catch-up.","First morning. 24 recall cards are a backlog, not today's work."]},
+};
+const CATCH = {recalls:22, signals:36, batch:52, cant:49};
+
+/* ---------- state (kept in localStorage so an interruption loses nothing) ---------- */
+const LS = "mssm-90s";
+let st = load() || {scen:"classi", sel:0, decided:{}, signed:{}, left:null, mode:"today"};
+function load(){try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}}
+function save(){try{st.left=Date.now();localStorage.setItem(LS,JSON.stringify(st))}catch(e){}}
+let pending=null, undoTimer=null, choice=null;
+const REASONS={"recall:A":["Lot in stock","Product on formulary","Needs pharmacy check"],"recall:N":["Not our NDC","Not stocked","Different lot"],
+ "signal:D":["Known effect, other wording","Too few reports","One sender"],"signal:M":["Watch next quarter","Rising","Check with prescribers"],
+ "signal:E":["Take to P&T","Serious outcomes","FDA communication"]};
+const WORD={A:"Affects us",N:"Not us",M:"Monitor",D:"Dismiss",E:"Escalate"};
+
+const $=id=>document.getElementById(id);
+const S=()=>SCEN[st.scen];
+const list=()=> st.mode==="catch" ? SIGNALS5 : S().today;
+const dkey=(it)=>st.scen+":"+it.key;
+const openCount=()=>S().today.filter(i=>!st.decided[dkey(i)]).length;
+
+function tag(t){return `<span class="tag ${t[0]}">${t[1]}</span>`}
+function itemRow(it,idx){
+  const d=st.decided[dkey(it)];
+  const cur = idx===st.sel;
+  return `<li><button data-i="${idx}" aria-current="${cur}">${tag(it.sev==="red"?["red","Class I"]:it.kind==="recall"?["amber","Recall"]:["amber","Signal"])}
+   <span class="nm">${it.name}</span>${d?`<span class="done">Done: ${WORD[d.c]}</span>`:""}</button></li>`;
+}
+
+function render(){
+  const s=S();
+  document.querySelectorAll(".scen button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===st.scen));
+  $("fresh").innerHTML=SOURCES;
+  const signed = st.signed[st.scen];
+  // verdict
+  const v=$("verdict"); v.className="verdict "+(signed?"quiet":s.verdict[0]);
+  const open=openCount();
+  $("vword").textContent = signed ? "Signed off. You're done." : (open===0 && s.today.length ? "All decided. Sign off." : s.verdict[1]);
+  $("vsub").textContent = signed ? `Signed ${signed.at}. ${signed.summary}` : s.verdict[2];
+  $("meter").innerHTML = s.today.length ? `<b>${s.today.length-open} of ${s.today.length}</b> decided<br>${open?`about ${open} min left (guess)`:"ready to sign off"}` : `<b>0</b> to decide`;
+  // sheet
+  const items = s.today;
+  const byQ = {q1:items.map((it,i)=>[it,i]).filter(([it])=>it.kind==="signal"), q2:items.map((it,i)=>[it,i]).filter(([it])=>it.kind==="recall")};
+  const q=(id,ask,o,rows)=>`<section class="q"><p class="ask">${ask}</p><div class="ans">${tag(o.tag)}<p>${o.ans}</p></div><p class="src">${o.src}</p>
+     ${o.chips?`<div class="chips">${SIGNALS5.map(x=>`<span class="chip">${x.name}</span>`).join("")}</div>`:""}
+     ${rows&&rows.length&&st.mode==="today"?`<ul class="items">${rows.map(([it,i])=>itemRow(it,i)).join("")}</ul>`:""}</section>`;
+  let html = q("q2","Which of our drugs have an active recall?",s.q2,byQ.q2)
+    + q("q1","Which drugs have reactions reported that the label does not mention?",s.q1,byQ.q1)
+    + q("q3","What changed since yesterday?",s.q3,null);
+  html += st.mode==="catch"
+    ? `<section class="catch"><h2>Catch-up: today's 5 signals</h2><p>Not urgent. 5 a day keeps the 36 moving.</p><ul class="items">${SIGNALS5.map((it,i)=>itemRow(it,i)).join("")}</ul><p style="margin-top:8px"><button id="back">Back to today <kbd>C</kbd></button></p></section>`
+    : `<section class="catch"><h2>Catch-up, not urgent</h2><p>Never reviewed. Kept out of the verdict on purpose.</p>
+      <table><tr><td>${CATCH.recalls}</td><td>Class II/III recalls on our products</td></tr><tr><td>${CATCH.signals}</td><td>strong signals (5 a day, about 8 days)</td></tr>
+      <tr><td>${CATCH.batch}</td><td>recalls match none of our NDCs (one batch)</td></tr><tr><td>${CATCH.cant}</td><td>couldn't tell (never batched)</td></tr></table>
+      <button id="catchbtn">Do 10 minutes of catch-up <kbd>C</kbd></button></section>`;
+  $("sheet").innerHTML=html;
+  // evidence
+  renderEv();
+  // footer
+  const canSign = !signed && (st.mode==="today") && open===0;
+  $("sign").disabled=!canSign;
+  $("signnote").textContent = signed ? "" : open ? `Decide ${open} more to sign off` : "Ready: signing records what you checked and when";
+}
+
+function renderEv(){
+  const s=S(), L=list(), it=L[st.sel], ev=$("ev");
+  const signed=st.signed[st.scen];
+  if(signed){ ev.innerHTML=`<div class="stamp on"><h2 style="margin:0 0 6px">Morning signed off, ${signed.at}</h2><p style="margin:0">${signed.summary}</p><p style="margin:6px 0 0">${signed.packet}</p></div>
+      <p class="note" style="margin-top:14px">Saved to the audit trail with the source dates you saw. Catch-up is still open if you have time (<kbd>C</kbd>).</p>`; return; }
+  if(!it){ ev.innerHTML=`<div class="empty"><h2>Nothing needs a decision today.</h2><p>All three answers are on the left, each with its source and date. Press <kbd>S</kbd> to sign off, or <kbd>C</kbd> for 10 minutes of catch-up.</p></div>`; return; }
+  const d=st.decided[dkey(it)];
+  const keys = it.kind==="recall" ? (it.sev==="red"?["A","N"]:["A","N"]) : ["M","D","E"];
+  ev.innerHTML = `<p class="why">${tag(it.sev==="red"?["red","Class I"]:["amber",it.kind==="recall"?"Recall":"Signal"])} <b>Why you're seeing this:</b> ${it.why}</p>
+    <h2>${it.name}</h2>
+    ${it.kind==="signal"?'<span class="mock">Mock card: metric values come from the Signal object in the app</span>':""}
+    <dl class="facts">${it.facts.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join("")}</dl>
+    <div class="decide">${d?`<p style="margin:0"><b>Decided:</b> ${WORD[d.c]}, ${d.r}. <span class="note">Press <kbd>J</kbd> for the next item.</span></p>`:
+     `<div class="row"><span class="lbl">Decide</span>${keys.map(k=>`<button class="btn" data-c="${k}" aria-pressed="${choice===k}">${WORD[k]} <kbd>${k}</kbd></button>`).join("")}
+      ${it.sev==="red"?'<span class="note">No snooze on Class I</span>':""}</div>
+      ${choice?`<div class="row" style="margin-top:8px"><span class="lbl">Reason</span>${REASONS[it.kind+":"+choice].map((r,i)=>`<button class="btn reason" data-r="${i}">${r} <kbd>${i+1}</kbd></button>`).join("")}</div>`:'<p class="note" style="margin:6px 0 0">A decision needs a reason. The reason confirms it.</p>'}`}
+    </div>`;
+}
+
+function decide(r){
+  const L=list(), it=L[st.sel]; if(!it||!choice) return;
+  const reason=REASONS[it.kind+":"+choice][r]; if(!reason) return;
+  st.decided[dkey(it)]={c:choice,r:reason,at:now()}; pending=dkey(it); choice=null;
+  toast(`${WORD[st.decided[pending].c]}: ${reason}. Saves in 10 s. U to undo`);
+  clearTimeout(undoTimer); undoTimer=setTimeout(()=>{pending=null;hideToast()},10000);
+  // move to next open item
+  const nx=L.findIndex((x,i)=>i>st.sel && !st.decided[dkey(x)]);
+  if(nx>=0) st.sel=nx;
+  save(); render();
+}
+function undo(){ if(!pending) return; delete st.decided[pending]; pending=null; clearTimeout(undoTimer); toast("Undone"); setTimeout(hideToast,1500); save(); render(); }
+function sign(){
+  const s=S(); if($("sign").disabled) return;
+  const ds=s.today.map(i=>st.decided[dkey(i)]).filter(Boolean);
+  const esc=ds.filter(d=>d.c==="A"||d.c==="E").length;
+  st.signed[st.scen]={at:now(), summary: s.today.length ? `${ds.length} decided (${esc} escalated). Sources as of 06:10, all OK.` : "Nothing new needed you. Sources as of 06:10, all OK.",
+    packet: esc ? `P&T packet ready: ${esc} item${esc>1?"s":""}, each with its source links. <a href="#">Open packet</a>` : "No P&T packet needed today."};
+  pending=null; clearTimeout(undoTimer); hideToast();
+  save(); render();
+}
+function now(){return new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on")}
+function hideToast(){$("toast").classList.remove("on")}
+function move(dl){const L=list(); if(!L.length) return; st.sel=(st.sel+dl+L.length)%L.length; choice=null; save(); render();}
+function setScen(sc){st.scen=sc; st.sel=0; st.mode="today"; choice=null; save(); render();}
+function toggleCatch(){st.mode = st.mode==="catch"?"today":"catch"; st.sel=0; choice=null; save(); render();}
+
+/* resume banner after an interruption */
+(function(){
+  const it=list()[st.sel];
+  if(st.left && it && !st.signed[st.scen] && openCount()>0){
+    const mins=Math.round((Date.now()-st.left)/60000);
+    $("resume").innerHTML=`You stopped ${mins<1?"just now":mins+" min ago"} on <b>${it.name}</b>. ${openCount()} left. Press <kbd>R</kbd> to carry on, nothing was lost.`;
+    $("resume").classList.add("on");
+  }
+})();
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.s) return setScen(b.dataset.s);
+  if(b.dataset.i!==undefined){st.sel=+b.dataset.i;choice=null;save();return render();}
+  if(b.dataset.c){choice=b.dataset.c;return renderEv();}
+  if(b.dataset.r!==undefined) return decide(+b.dataset.r);
+  if(b.id==="sign") return sign();
+  if(b.id==="catchbtn"||b.id==="back") return toggleCatch();
+});
+$("hood").addEventListener("click",e=>{e.preventDefault();toast("Opens Under the hood: Cost, Left out, Health (unchanged from today's app)");setTimeout(hideToast,2500)});
+document.addEventListener("keydown",e=>{
+  if($("help").classList.contains("on")){ $("help").classList.remove("on"); e.preventDefault(); return; }
+  if(e.target.tagName==="INPUT"){ if(e.key==="Escape") e.target.blur(); return; }
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  const k=e.key.toUpperCase();
+  const it=list()[st.sel];
+  if(k==="J"||e.key==="ArrowDown") return move(1);
+  if(k==="K"||e.key==="ArrowUp") return move(-1);
+  if(it && !st.decided[dkey(it)]){
+    if(it.kind==="recall" && (k==="A"||k==="N")){choice=k;return renderEv();}
+    if(it.kind==="signal" && (k==="M"||k==="D"||k==="E")){choice=k;return renderEv();}
+    if(choice && ["1","2","3"].includes(k)) return decide(+k-1);
+  }
+  if(k==="U") return undo();
+  if(k==="S") return sign();
+  if(k==="C") return toggleCatch();
+  if(k==="R"){ $("resume").classList.remove("on"); return; }
+  if(e.key==="/"){e.preventDefault(); $("lookup").focus(); return;}
+  if(e.key==="?"){ $("help").classList.add("on"); return; }
+  if(e.key==="Escape"){choice=null; renderEv();}
+});
+render();
+</script>
+</body>
+</html>

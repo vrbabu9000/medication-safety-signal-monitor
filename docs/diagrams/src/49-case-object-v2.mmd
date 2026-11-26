@@ -1,0 +1,36 @@
+erDiagram
+  MSSM_CASE {
+    string backing "none: edits-only object type"
+    string case_id PK "UUID, system"
+    string case_type "recall or signal"
+    string recall_number FK "nullable"
+    string signal_key FK "nullable"
+    string rxcui FK
+    string state "assessing, in_progress, watching, waiting_committee, closed"
+    string assessment "affects_us, not_us, cant_tell, dismissed, watch, to_committee"
+    timestamp pulled_at "checklist 3"
+    timestamp notified_at "checklist 4"
+    timestamp replaced_at "checklist 5"
+    timestamp returned_at "checklist 6"
+    string committee_outcome
+    string data_version "evidence seen"
+    timestamp opened_at
+    timestamp due_at "our rule"
+    timestamp closed_at
+  }
+  TRIAGE_DECISION {
+    string decision_id PK
+    string subject_key FK "case id when subject_type = case (D060 v2)"
+    string subject_type "signal, recall or case"
+    string decision
+    string rationale
+    string reviewer
+    timestamp decided_at
+  }
+  RECALL { string recall_number PK }
+  SIGNAL { string signal_key PK }
+  DRUG { string rxcui PK }
+  MSSM_CASE }o--o| RECALL : "recall case is about"
+  MSSM_CASE }o--o| SIGNAL : "signal case is about"
+  MSSM_CASE }o--|| DRUG : "for drug"
+  TRIAGE_DECISION }o--|| MSSM_CASE : "is a step of"

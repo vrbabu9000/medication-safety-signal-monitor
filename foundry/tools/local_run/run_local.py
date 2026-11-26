@@ -97,6 +97,9 @@ class Table:
 
 
 class Ctx:
+    def abort_job(self):
+        print("[ctx] JOB ABORTED (no change): every output keeps its previous version")
+
     class spark_session:
         @staticmethod
         def createDataFrame(rows, schema=None):
@@ -128,6 +131,9 @@ class FakeOutput:
 
     def set_mode(self, mode):
         pass  # local outputs are always replaced
+
+    def abort(self):
+        print(f"[{self.name}] ABORTED (no change): previous output kept")
 
     def polars(self, mode="current", lazy=False):
         # Incremental transforms read their own previous output; locally that is the last saved .jsonl.

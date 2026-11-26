@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Shelf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Concept C "Our shelf". Static prototype. Mock data drawn from live/local MSSM numbers (see concept.md).
+   Every state is coded three ways: fixed slot position + a word + colour/shape. */
+:root{
+  --page:#F5F7F9; --shelf:#E6EBEF; --lip:#C9D2DA; --label:#FFFFFF;
+  --ink:#14202B; --muted:#4A5868; --line:#D5DCE3;
+  --recall:#B42318; --recall-bg:#FEF3F2;
+  --signal:#93370D; --signal-mark:#DC6803; --signal-bg:#FFFAEB;
+  --change:#1849A9; --change-bg:#EFF4FF;
+  --clear:#067647; --clear-bg:#ECFDF3;
+  --focus:#1849A9;
+  --name: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --body: "Public Sans", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:15px/1.45 var(--body);min-width:320px}
+a{color:var(--change)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;gap:16px;padding:12px 24px;background:var(--label);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font:700 18px var(--name);letter-spacing:.01em}
+.lookup{flex:1;min-width:220px;max-width:420px;position:relative}
+.lookup input{width:100%;padding:8px 12px;border:1px solid var(--lip);border-radius:6px;font:15px var(--body);background:var(--page)}
+.fresh{font-size:14px;color:var(--muted)}
+.fresh b{color:var(--clear);font-weight:600}
+.hood{margin-left:auto;background:none;border:1px solid var(--line);border-radius:6px;padding:6px 12px;color:var(--muted);font-size:14px}
+
+/* ---------- answer strip: her three questions, each read from one slot column ---------- */
+.answers{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:0;margin:16px 24px 0;background:var(--label);border:1px solid var(--line);border-radius:8px}
+.ans{padding:12px 16px;border-right:1px solid var(--line)}
+.ans:last-child{border-right:0}
+.ans .q{font-size:14px;color:var(--muted)}
+.ans .a{font:700 20px/1.3 var(--name);margin-top:2px}
+.ans .a small{font:400 14px var(--body);color:var(--muted)}
+.ans.toggle{display:flex;align-items:center;gap:10px}
+.switch{display:flex;align-items:center;gap:10px;border:1px solid var(--change);background:var(--label);color:var(--change);border-radius:999px;padding:8px 14px;font-weight:600}
+.switch[aria-pressed="true"]{background:var(--change);color:#fff}
+.switch .knob{width:14px;height:14px;border-radius:50%;border:2px solid currentColor}
+.switch[aria-pressed="true"] .knob{background:#fff;border-color:#fff}
+
+/* ---------- layout ---------- */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;padding:16px 24px 32px;align-items:start}
+@media (max-width:1100px){.main{grid-template-columns:1fr}}
+
+/* ---------- shelf ---------- */
+.shelfhead{display:flex;align-items:baseline;gap:16px;margin:0 0 8px;flex-wrap:wrap}
+.shelfhead h1{font:700 22px var(--name);margin:0}
+.shelfhead .key{display:flex;gap:16px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.sort{margin-left:auto;display:flex;gap:4px}
+.sort button{border:1px solid var(--line);background:var(--label);padding:4px 10px;border-radius:6px;font-size:14px;color:var(--muted)}
+.sort button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);font-weight:600}
+
+.shelf{background:var(--shelf);border-radius:8px 8px 0 0;padding:10px 10px 0;margin-bottom:14px}
+.bays{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;padding-bottom:10px}
+.lip{background:var(--lip);margin:0 -10px;padding:6px 14px;border-radius:0 0 4px 4px;display:flex;justify-content:space-between;font-size:14px;color:var(--ink)}
+.lip b{font-family:var(--name)}
+
+/* shelf label = one drug */
+.tile{background:var(--label);border:1px solid var(--line);border-radius:4px;padding:8px 10px;text-align:left;display:flex;flex-direction:column;gap:6px;color:var(--ink);position:relative;width:100%}
+.tile:hover{border-color:var(--ink)}
+.tile.sel{border:2px solid var(--ink);padding:7px 9px}
+.tile .nm{font:700 20px/1.1 var(--name)}
+.tile .sub{font-size:14px;color:var(--muted)}
+.slots{display:grid;grid-template-columns:1fr;gap:3px}
+.slot{border-radius:3px;padding:3px 8px;min-height:28px;background:var(--page);display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:6px}
+.slot .w:last-child{text-align:right}
+.slot .w,.slot .v{white-space:nowrap}
+.slot .w{font-size:14px;color:var(--muted)}
+.slot .v{font:700 15px/1.2 var(--name);display:flex;align-items:center;gap:5px}
+.slot.none .v{color:var(--muted);font-weight:400}
+.slot.recall{background:var(--recall-bg)} .slot.recall .v{color:var(--recall)}
+.slot.signal{background:var(--signal-bg)} .slot.signal .v{color:var(--signal)}
+.slot.change{background:var(--change-bg)} .slot.change .v{color:var(--change)}
+.mk{flex:none;width:10px;height:10px;display:inline-block}
+.mk.r{background:var(--recall)}                                 /* square = recall */
+.mk.s{background:var(--signal-mark);border-radius:50%}           /* circle = signal */
+.mk.c{background:var(--change);transform:rotate(45deg);width:9px;height:9px} /* diamond = change */
+.tile .foot{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px}
+.tile .stamp{display:none;font:700 15px var(--name);color:var(--clear);align-items:center;gap:6px}
+.tile.cleared .slots{opacity:.55}
+.tile.cleared .stamp{display:flex}
+@media (prefers-reduced-motion:no-preference){.tile .slots{transition:opacity .25s ease}}
+.tile .crit{font:700 14px var(--name);color:#fff;background:var(--recall);border-radius:3px;padding:1px 6px;align-self:flex-start}
+
+/* quiet drugs fold into one line per shelf */
+.quiet{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 0 12px;font-size:14px;color:var(--muted)}
+.quiet button{border:1px solid var(--line);background:var(--label);border-radius:4px;padding:4px 10px;font:700 15px var(--name);color:var(--ink)}
+
+/* since-yesterday overlay */
+.diff .tile:not(.changed){opacity:.5}
+.diff .tile.crit-open{opacity:1} /* rule: an open Class I is never dimmed */
+.diff .tile:not(.changed) .slots{visibility:hidden;height:0;min-height:0;overflow:hidden}
+.diff .tile.changed{border:2px solid var(--change);padding:7px 9px}
+.delta{display:none;font-size:14px;color:var(--change);background:var(--change-bg);border-radius:3px;padding:6px 8px;line-height:1.35}
+.diff .tile.changed .delta{display:block}
+.diffnote{display:none;background:var(--change-bg);color:var(--ink);border:1px solid #B2CCFF;border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+.diff .diffnote{display:block}
+
+.offshelf{background:var(--label);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:14px}
+.offshelf h2{font:700 16px var(--name);margin:0 0 4px}
+.offshelf .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.offshelf button{border:1px solid var(--line);background:var(--page);border-radius:6px;padding:4px 10px;font-size:14px}
+
+/* ---------- right: work it down ---------- */
+.work{background:var(--label);border:1px solid var(--line);border-radius:8px;position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column}
+.work header{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.work h2{font:700 18px var(--name);margin:0}
+.prog{font-size:14px;color:var(--muted);margin-top:4px}
+.bar{height:8px;background:var(--shelf);border-radius:4px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--clear);width:0}
+.order{list-style:none;margin:0;padding:6px 8px;overflow:auto}
+.order li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:7px 8px;border-radius:6px;cursor:pointer}
+.order li:hover{background:var(--page)}
+.order li.cur{background:var(--shelf)}
+.order li .n{font:700 14px var(--name);color:var(--muted);text-align:right}
+.order li .d{font:700 16px var(--name)}
+.order li .why{font-size:14px;color:var(--muted);display:block;font-family:var(--body);font-weight:400}
+.order li .ct{font-size:14px;color:var(--muted)}
+.order li.done .d{text-decoration:line-through;color:var(--muted)}
+.order li.done .ct{color:var(--clear);font-weight:600}
+.rule{font-size:14px;color:var(--muted);padding:8px 16px;border-top:1px solid var(--line)}
+.rule summary{cursor:pointer;color:var(--ink)}
+.go{margin:10px 16px 14px;padding:10px 14px;border-radius:6px;border:0;background:var(--ink);color:#fff;font:700 16px var(--name);text-align:left}
+.go kbd{float:right;font:400 14px var(--body);opacity:.8}
+
+/* card (one item at a time, inside the work panel) */
+.card{padding:14px 16px;overflow:auto;display:none}
+.working .card{display:block}
+.working .order,.working .rule,.working .go.start{display:none}
+.card .crumb{font-size:14px;color:var(--muted);display:flex;justify-content:space-between}
+.card h3{font:700 20px/1.2 var(--name);margin:6px 0 2px}
+.card .kind{display:inline-flex;align-items:center;gap:6px;font:700 14px var(--name);padding:2px 8px;border-radius:3px}
+.kind.r{background:var(--recall-bg);color:var(--recall)} .kind.s{background:var(--signal-bg);color:var(--signal)}
+.card dl{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;margin:12px 0;font-size:14px}
+.card dt{color:var(--muted)} .card dd{margin:0}
+.card .src{display:flex;flex-direction:column;gap:4px;background:var(--page);border-radius:6px;padding:8px 10px;font-size:14px}
+.decide{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.decide button{border:1px solid var(--lip);background:var(--label);border-radius:6px;padding:7px 10px;font-weight:600}
+.decide button kbd{font:400 14px var(--body);color:var(--muted);margin-right:4px}
+.decide button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.decide button[aria-pressed="true"] kbd{color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;min-height:36px}
+.chips button{border:1px dashed var(--lip);background:var(--page);border-radius:999px;padding:5px 12px;font-size:14px}
+.cardnav{display:flex;gap:8px;margin-top:14px}
+.cardnav button{border:1px solid var(--line);background:none;border-radius:6px;padding:6px 10px;font-size:14px;color:var(--muted)}
+.toast{font-size:14px;color:var(--clear);min-height:20px;margin-top:8px}
+.vis{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <span class="brand">Our shelf</span>
+  <div class="lookup"><label class="vis" for="q">Find a drug on our shelf</label>
+    <input id="q" placeholder="Find a drug on our shelf (press /)" autocomplete="off"></div>
+  <span class="fresh">Data as of 06:10 today, <b>all 4 sources OK</b></span>
+  <button class="hood" title="Cost, left out, health">Under the hood</button>
+</div>
+
+<!-- Each answer is read off one slot column of the shelf. -->
+<section class="answers" aria-label="Your three morning questions">
+  <div class="ans"><div class="q">Active recalls on products we hold</div>
+    <div class="a" id="aR">24 on 10 drugs <small>2 Class I</small></div></div>
+  <div class="ans"><div class="q">Not on the label, strong, for today</div>
+    <div class="a" id="aS">5 on 4 drugs <small>36 waiting</small></div></div>
+  <div class="ans"><div class="q">Changed since yesterday</div>
+    <div class="a" id="aC">5 drugs <small>sample day</small></div></div>
+  <div class="ans toggle"><button class="switch" id="diffBtn" aria-pressed="false"><span class="knob"></span>Show only what changed <kbd style="font:400 14px var(--body);opacity:.8">Y</kbd></button></div>
+</section>
+
+<div class="main">
+  <section id="shelfArea" aria-label="Our shelf">
+    <div class="shelfhead">
+      <h1>13 drugs we hold</h1>
+      <div class="key" aria-label="Key">
+        <span><i class="mk r"></i> Recall</span><span><i class="mk s"></i> Signal</span><span><i class="mk c"></i> Changed</span>
+      </div>
+      <div class="sort" role="group" aria-label="Order shelf">
+        <button aria-pressed="true" data-sort="need">Needs me first</button>
+        <button aria-pressed="false" data-sort="az">A to Z</button>
+      </div>
+    </div>
+    <div class="diffnote"><b>Since yesterday.</b> Outlined labels changed overnight; the rest are dimmed, except an open Class I recall, which never dims. Sample day: these 5 events are real (DailyMed and FDA, 7 to 30 Oct), shown as if they arrived last night. The live feed is empty because no build has run since 10 Nov.</div>
+    <div id="shelves"></div>
+    <div class="offshelf">
+      <h2>Off our shelf: 101 active recalls name our drugs but match no product we hold</h2>
+      Not in the run. 52 list a different NDC (product code), so they can be cleared together. 49 we couldn't tell (no readable NDC, or Class I): never batched, reviewed as a list.
+      <div class="row"><button>Clear 52 as "not us" (shows list first)</button><button>Review 49 couldn't tell</button></div>
+    </div>
+  </section>
+
+  <aside class="work" id="work" aria-label="Work it down">
+    <header>
+      <h2 id="wTitle">Work it down: 11 drugs, 29 items</h2>
+      <div class="prog" id="prog">0 of 29 items decided. 0 of 11 drugs clear today.</div>
+      <div class="bar"><i id="barI"></i></div>
+    </header>
+    <ol class="order" id="order"></ol>
+    <details class="rule"><summary>Why this order?</summary>
+      Drug by drug. First drugs with a Class I recall on a product we hold. Then drugs with a red signal (never capped). Then drugs that changed since yesterday. Then the rest, by most serious open item. Inside a drug: recalls by class, then signals by strength. Signals are paced at 5 a day; 36 wait.
+    </details>
+    <button class="go start" id="startBtn">Start with fentaNYL <kbd>Enter</kbd></button>
+    <div class="card" id="card" aria-live="polite"></div>
+  </aside>
+</div>
+
+<script>
+/* ---------- mock data (sources: foundry/tools/local_run/out, live counts in A027) ---------- */
+const R = (n,c,firm,what,why,date,isNew)=>({t:'r',n,c,firm,what,why,date,isNew});
+const S = (pt,a,prr,lo,sender,share,labels)=>({t:'s',pt,a,prr,lo,sender,share,labels});
+const DRUGS = [
+ {id:'fentanyl',nm:'fentaNYL',cls:'Opioids',held:9,ranked:121,notOurs:21,
+  items:[R('D-0245-2025','Class I','Alvogen, Inc','Fentanyl transdermal system 25 mcg/h','Defective delivery system: patches could be multi-stacked','2025-02-26')],
+  change:'New label: Hikma fentanyl citrate injection, version 20 (DailyMed, 23 Oct). Re-checked: no signal moved.'},
+ {id:'morphine',nm:'morphine',cls:'Opioids',held:28,ranked:195,notOurs:3,
+  items:[R('D-0788-2026','Class I','Fresenius Kabi USA','Morphine 2 mg/mL Simplist prefilled syringe','Label mix-up: MicroVault labelled morphine 2 mg/1 mL','2026-08-26'),
+         R('D-0249-2025','Class II','Sun Pharmaceutical','Morphine sulfate tablets','Failed dissolution specifications','2025-03-12'),
+         R('D-0392-2024','Class II','Hikma Pharmaceuticals','Morphine sulfate injection','Filter in carton expires before the product','2024-03-27'),
+         R('D-0223-2026','Class III','Winder Laboratories','Morphine sulfate oral solution','Mispack: size on carton differs','2025-12-17')]},
+ {id:'hydromorphone',nm:'HYDROmorphone',cls:'Opioids',held:19,ranked:60,notOurs:3,items:[]},
+ {id:'oxycodone',nm:'oxyCODONE',cls:'Opioids',held:51,ranked:102,notOurs:1,
+  items:[R('D-0338-2026','Class II','Amerisource Health Services','Oxycodone tablets, unit dose','Defective container: weak card seal','2026-02-18'),
+         R('D-0254-2026','Class II','SpecGx, LLC','Oxycodone tablets','Failed tablet specification','2026-01-14'),
+         R('D-0255-2026','Class II','SpecGx, LLC','Oxycodone tablets','Failed tablet specification','2026-01-14')]},
+ {id:'hydrocodone',nm:'HYDROcodone',cls:'Opioids',held:39,ranked:34,notOurs:1,items:[]},
+ {id:'methadone',nm:'methadone',cls:'Opioids',held:26,ranked:63,notOurs:0,
+  items:[R('D-0183-2025','Class III','West-Ward Columbus','Methadone tablets','Illegible product imprint','2025-01-15'),
+         S('Hyperammonaemia',20,115.4,73.3,'ASCEND',0.05,23)]},
+ {id:'buprenorphine',nm:'buprenorphine',cls:'Opioids',held:41,ranked:65,notOurs:2,
+  items:[R('D-0876-2026','Class II','Par Health USA','Buprenorphine injection','Crystallization','2026-10-07',true),
+         R('D-0527-2026','Class II','ENDO USA','Buprenorphine injection','Crystallization (buprenorphine free base)','2026-05-20'),
+         R('D-0596-2026','Class II','Par Health USA','Buprenorphine injection','Crystallization (buprenorphine free base)','2026-06-24'),
+         R('D-0840-2026','Class III','American Health Packaging','Buprenorphine sublingual, unit dose','Label mix-up','2026-09-09')],
+  change:'New recall on a product we hold: D-0876-2026, Class II, Par Health, crystallization (FDA, 7 Oct).'},
+ {id:'tramadol',nm:'traMADol',cls:'Opioids',held:19,ranked:61,notOurs:0,
+  items:[R('D-0408-2026','Class II','Amneal Pharmaceuticals','Tramadol tablets','Nitrosamine impurity above limit','2026-04-08'),
+         R('D-0487-2024','Class II','Rubicon Research','Tramadol tablets','Foreign tablet found in bottle','2024-05-15')],
+  change:'New label: Rising Pharma tramadol tablet, version 5 (DailyMed, 14 Oct). Re-checked: no signal moved.'},
+ {id:'semaglutide',nm:'semaglutide',cls:'GLP-1 agonists',held:5,ranked:199,notOurs:45,
+  items:[S('Optic ischaemic neuropathy (NAION)',394,112.5,92.2,'NOVO NORDISK',0.68,3),
+         S('Cyclic vomiting syndrome',145,481.7,261.0,'NOVO NORDISK',0.74,3),
+         R('D-0245-2026','Class II','Novo Nordisk','Semaglutide prefilled pen','Particulate matter: hair in pen','2026-01-07'),
+         R('D-0244-2026','Class II','Novo Nordisk','Semaglutide prefilled pen','Particulate matter: hair in pen','2026-01-07'),
+         R('D-0393-2025','Class II','Cardinal Health','Wegovy pen','Temperature abuse in distribution','2025-05-07'),
+         R('D-0393-2026','Class II','New Life Pharma','Semaglutide vial (compounded)','Lack of assurance of sterility','2026-03-11'),
+         R('D-0392-2026','Class II','New Life Pharma','Semaglutide vial (compounded)','Lack of assurance of sterility','2026-03-11')]},
+ {id:'tirzepatide',nm:'tirzepatide',cls:'GLP-1 agonists',held:2,ranked:97,notOurs:26,
+  items:[R('D-0395-2026','Class II','New Life Pharma','Tirzepatide vial (compounded)','Lack of assurance of sterility','2026-03-11'),
+         R('D-0394-2026','Class II','New Life Pharma','Tirzepatide vial (compounded)','Lack of assurance of sterility','2026-03-11')],
+  change:'New recall, not on a product we hold: D-0040-2027, Class II (FDA, 21 Oct). Added to the off-shelf list.'},
+ {id:'liraglutide',nm:'liraglutide',cls:'GLP-1 agonists',held:14,ranked:25,notOurs:0,
+  items:[R('D-0541-2026','Class II','Lupin Pharmaceuticals','Liraglutide injection pen','Particulate matter: white thread-like structure','2026-05-27'),
+         S('Diabetic metabolic decompensation',17,275.7,154.4,'BAUSCH AND LOMB',0.12,10)],
+  change:'New label: Lupin liraglutide injection, version 11 (DailyMed, 30 Oct). Re-checked: signal still not found in label.'},
+ {id:'dulaglutide',nm:'dulaglutide',cls:'GLP-1 agonists',held:1,ranked:47,notOurs:0,
+  items:[S('Malnutrition',56,33.4,25.4,'ELI LILLY AND COMPANY',0.79,1)]},
+ {id:'exenatide',nm:'exenatide',cls:'GLP-1 agonists',held:0,ranked:0,notOurs:0,
+  items:[R('D-0868-2026','Class II','Amneal Pharmaceuticals','Exenatide pen','Defective delivery: pen may hold no medication','2026-09-30')]},
+];
+const CLASS_RANK={'Class I':0,'Class II':1,'Class III':2};
+const decided = {}; // key -> {verdict, reason}
+const keyOf=(d,i)=>d.id+'|'+(i.t==='r'?i.n:i.pt);
+
+/* ---------- derived ---------- */
+const open=d=>d.items.filter(i=>!decided[keyOf(d,i)]);
+const recalls=d=>d.items.filter(i=>i.t==='r');
+const signals=d=>d.items.filter(i=>i.t==='s');
+const hasClassI=d=>recalls(d).some(r=>r.c==='Class I');
+function sortItems(d){ return d.items.slice().sort((a,b)=>{
+  if(a.t!==b.t) return a.t==='r'?-1:1;
+  if(a.t==='r') return (b.isNew?1:0)-(a.isNew?1:0) || CLASS_RANK[a.c]-CLASS_RANK[b.c];
+  return b.lo-a.lo; });}
+function needScore(d){ // the work order rule, as a sortable tuple
+  const worst = recalls(d).reduce((m,r)=>Math.min(m,CLASS_RANK[r.c]),9);
+  return [hasClassI(d)?0:1, d.change&&d.items.length?0:1, worst, -d.items.length];
+}
+const cmp=(a,b)=>{const x=needScore(a),y=needScore(b);for(let i=0;i<x.length;i++) if(x[i]!==y[i]) return x[i]-y[i];return 0;};
+let sortMode='need';
+const workDrugs=()=>DRUGS.filter(d=>d.items.length).sort(cmp);
+
+/* ---------- shelf ---------- */
+function slot(kind, d){
+  if(kind==='r'){ const rs=recalls(d), o=rs.filter(r=>!decided[keyOf(d,r)]);
+    if(!rs.length) return `<div class="slot none"><span class="w">Recall</span><span class="v">none</span></div>`;
+    const worst=rs.slice().sort((a,b)=>CLASS_RANK[a.c]-CLASS_RANK[b.c])[0].c;
+    return `<div class="slot recall"><span class="w">Recall</span><span class="v"><i class="mk r"></i>${o.length?o.length+' open':'done'}</span><span class="w">${worst}</span></div>`;}
+  if(kind==='s'){ const ss=signals(d), o=ss.filter(s=>!decided[keyOf(d,s)]);
+    if(!ss.length) return `<div class="slot none"><span class="w">Signal</span><span class="v">none</span><span class="w">${d.ranked} ranked</span></div>`;
+    return `<div class="slot signal"><span class="w">Signal</span><span class="v"><i class="mk s"></i>${o.length?o.length+' strong':'done'}</span><span class="w">${d.ranked} ranked</span></div>`;}
+  if(!d.change) return `<div class="slot none"><span class="w">Changed</span><span class="v">no</span></div>`;
+  return `<div class="slot change"><span class="w">Changed</span><span class="v"><i class="mk c"></i>overnight</span></div>`;
+}
+function tile(d){
+  const done=d.items.length && !open(d).length;
+  return `<button class="tile ${d.change?'changed':''} ${done?'cleared':''} ${hasClassI(d)&&!done?'crit-open':''} ${cur&&cur.d.id===d.id?'sel':''}" data-id="${d.id}"
+    aria-label="${d.nm}: ${recalls(d).length} recalls, ${signals(d).length} signals${d.change?', changed overnight':''}">
+    ${hasClassI(d)&&!done?'<span class="crit">Critical: Class I</span>':''}
+    <span class="nm">${d.nm}</span>
+    <span class="sub">${d.held} products we hold${d.notOurs?', +'+d.notOurs+' recalls not ours':''}</span>
+    <span class="slots">${slot('r',d)}${slot('s',d)}${slot('c',d)}</span>
+    <span class="delta">${d.change||''}</span>
+    <span class="stamp">&#10003; Clear today</span>
+  </button>`;
+}
+function renderShelf(){
+  const classes=[...new Set(DRUGS.map(d=>d.cls))];
+  document.getElementById('shelves').innerHTML = classes.map(c=>{
+    let ds=DRUGS.filter(d=>d.cls===c);
+    ds = sortMode==='az' ? ds.sort((a,b)=>a.id.localeCompare(b.id)) : ds.sort(cmp);
+    const busy=ds.filter(d=>d.items.length||d.change), quiet=ds.filter(d=>!d.items.length&&!d.change);
+    const openN=ds.reduce((n,d)=>n+open(d).length,0);
+    return `<div class="shelf">
+      <div class="bays">${busy.map(tile).join('')}</div>
+      ${quiet.length?`<div class="quiet">Quiet today (nothing open, nothing changed): ${quiet.map(d=>`<button data-id="${d.id}">${d.nm}</button>`).join('')}</div>`:''}
+      <div class="lip"><b>${c}</b><span>${ds.length} drugs, ${openN} items open</span></div>
+    </div>`;}).join('');
+}
+
+/* ---------- work it down ---------- */
+let cur=null; // {d, idx}
+function renderOrder(){
+  const ws=workDrugs();
+  document.getElementById('order').innerHTML = ws.map((d,i)=>{
+    const o=open(d).length, why = hasClassI(d)?'Class I recall':(d.change?'changed overnight':(signals(d).length&&!recalls(d).length?'signal':'recalls'+(signals(d).length?' + signal':'')));
+    return `<li data-id="${d.id}" class="${o?'':'done'}"><span class="n">${i+1}</span>
+      <span><span class="d">${d.nm}</span><span class="why">${why}</span></span>
+      <span class="ct">${o?o+' of '+d.items.length:'clear'}</span></li>`;}).join('');
+  const total=DRUGS.reduce((n,d)=>n+d.items.length,0), dec=Object.keys(decided).length;
+  const clear=ws.filter(d=>!open(d).length).length;
+  document.getElementById('prog').textContent=`${dec} of ${total} items decided. ${clear} of ${ws.length} drugs clear today.`;
+  document.getElementById('barI').style.width=(100*dec/total)+'%';
+  const next=ws.find(d=>open(d).length);
+  document.getElementById('startBtn').innerHTML = next?`Start with ${next.nm} <kbd>Enter</kbd>`:'Morning done. Build P&amp;T packet';
+}
+function openDrug(id){
+  const d=DRUGS.find(x=>x.id===id); if(!d) return;
+  const items=sortItems(d); let idx=items.findIndex(i=>!decided[keyOf(d,i)]); if(idx<0) idx=0;
+  cur={d,items,idx,pick:null};
+  document.getElementById('work').classList.add('working');
+  renderCard(); renderShelf();
+}
+function src(i,d){
+  if(i.t==='r') return `<a href="https://api.fda.gov/drug/enforcement.json?search=recall_number:%22${i.n}%22" target="_blank" rel="noopener">FDA enforcement record ${i.n}</a>
+    <span>Matched to our product by NDC in the recall text. Stock and lot not checked.</span>`;
+  return `<a href="https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name:%22${d.id}%22+AND+patient.reaction.reactionmeddrapt.exact:%22${encodeURIComponent(i.pt.replace(/ \(.*\)/,'').toUpperCase())}%22&limit=5" target="_blank" rel="noopener">FAERS reports (openFDA), 2026 Q1 to Q2</a>
+    <a href="https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=${d.id}" target="_blank" rel="noopener">Our label on DailyMed: searched ${i.labels} label${i.labels>1?'s':''}, term not found</a>`;
+}
+function renderCard(){
+  const {d,items,idx}=cur, i=items[idx], k=keyOf(d,i), dec=decided[k];
+  const isR=i.t==='r', opts=isR?[['A','Affects us'],['N','Not us']]:[['D','Dismiss'],['M','Monitor'],['E','Escalate']];
+  const reasons=isR?{A:['We stock this lot','Lot not checked yet','Other'],N:['Not our NDC','Not stocked','Lot not ours','Other']}
+                   :{D:['Already known clinically','Reporting artefact','Other'],M:['Watch next quarter','Ask clinical team','Other'],E:['To P&T','Needs label review','Other']};
+  const body = isR?`<dl><dt>Recall</dt><dd>${i.n}, ${i.c}${i.c==='Class I'?' (serious harm possible)':''}</dd>
+      <dt>Product</dt><dd>${i.what}</dd><dt>Firm</dt><dd>${i.firm}</dd><dt>Reason</dt><dd>${i.why}</dd><dt>Reported</dt><dd>${i.date}${i.isNew?' (new overnight)':''}</dd></dl>`
+    : `<dl><dt>Reaction</dt><dd>${i.pt}</dd><dt>Reports</dt><dd>${i.a} reports for ${d.id}</dd>
+      <dt>Strength</dt><dd>Reported about ${Math.round(i.prr)} times more than expected. Cautious estimate: at least ${Math.round(i.lo)} times.</dd>
+      <dt>One sender</dt><dd>${i.sender} sent ${Math.round(i.share*100)}% of reports${i.share>0.5?' (check: mostly one company)':''}</dd>
+      <dt>Label</dt><dd>Not found in the label sections we searched.</dd></dl>`;
+  document.getElementById('card').innerHTML = `
+    <div class="crumb"><span>${d.nm}: item ${idx+1} of ${items.length}</span><button class="cardnav-close" style="border:0;background:none;color:var(--change);font-size:14px" id="backBtn">Back to order (Esc)</button></div>
+    <h3>${isR?i.what:d.nm+' and '+i.pt}</h3>
+    <span class="kind ${i.t}"><i class="mk ${i.t}"></i>${isR?'Recall on a product we hold':'Signal: not on our label'}</span>
+    ${body}
+    <div class="src">${src(i,d)}</div>
+    <div class="decide">${opts.map(([key,l])=>`<button data-v="${key}" aria-pressed="${dec&&dec.v===key||cur.pick===key}"><kbd>${key}</kbd>${l}</button>`).join('')}</div>
+    <div class="chips">${cur.pick?reasons[cur.pick].map(r=>`<button data-reason="${r}">${r}</button>`).join(''):'<span style="font-size:14px;color:var(--muted)">Pick a decision, then a reason. The reason saves it.</span>'}</div>
+    <div class="toast" id="toast">${dec?'Saved: '+dec.label+', '+dec.reason+'. Undo for 10 s.':''}</div>
+    <div class="cardnav"><button id="prevBtn">Previous</button><button id="nextBtn">Skip for now</button></div>`;
+  document.getElementById('wTitle').textContent='Working '+d.nm.replace(/<[^>]+>/g,'');
+}
+function decide(reason){
+  const {d,items,idx}=cur, i=items[idx];
+  const label={A:'Affects us',N:'Not us',D:'Dismissed',M:'Monitor',E:'Escalated'}[cur.pick];
+  decided[keyOf(d,i)]={v:cur.pick,reason,label}; cur.pick=null;
+  renderOrder(); renderShelf();
+  const nextIdx=items.findIndex((x,j)=>j>idx&&!decided[keyOf(d,x)]);
+  if(nextIdx>=0){cur.idx=nextIdx; renderCard(); return;}
+  // drug cleared: hand off to next drug in the order
+  const next=workDrugs().find(x=>open(x).length);
+  document.getElementById('card').innerHTML=`<h3>${d.nm} is clear today.</h3>
+    <p style="font-size:15px">${d.items.length} item${d.items.length>1?'s':''} decided, each with its reason and source saved.</p>
+    ${next?`<button class="go" id="nextDrug" data-id="${next.id}" style="margin:8px 0;width:100%">Next: ${next.nm}, ${open(next).length} item${open(next).length>1?'s':''} <kbd>Enter</kbd></button>`:'<button class="go" style="margin:8px 0;width:100%">Morning done. Build P&amp;T packet</button>'}
+    <button class="cardnav-close" id="backBtn" style="border:0;background:none;color:var(--change);font-size:14px">Back to the order</button>`;
+}
+function closeWork(){cur=null;document.getElementById('work').classList.remove('working');document.getElementById('wTitle').textContent='Work it down: 11 drugs, 29 items';renderShelf();}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-id]'); const v=e.target.closest('[data-v]'); const r=e.target.closest('[data-reason]');
+  if(e.target.closest('#backBtn')) return closeWork();
+  if(e.target.closest('#startBtn')){const n=workDrugs().find(x=>open(x).length); if(n) openDrug(n.id); return;}
+  if(v){cur.pick=v.dataset.v; renderCard(); return;}
+  if(r){decide(r.dataset.reason); return;}
+  if(e.target.closest('#nextBtn')){cur.idx=(cur.idx+1)%cur.items.length; cur.pick=null; renderCard(); return;}
+  if(e.target.closest('#prevBtn')){cur.idx=(cur.idx-1+cur.items.length)%cur.items.length; cur.pick=null; renderCard(); return;}
+  if(t){ const d=DRUGS.find(x=>x.id===t.dataset.id); if(d&&d.items.length) openDrug(d.id); else if(d) alert(d.nm.replace(/<[^>]+>/g,'')+': nothing open, nothing changed. '+d.notOurs+' active recalls name it but match no product we hold (see off-shelf list).'); return;}
+  const sb=e.target.closest('[data-sort]'); if(sb){sortMode=sb.dataset.sort; document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b===sb)); renderShelf(); return;}
+  if(e.target.closest('#diffBtn')) toggleDiff();
+});
+function toggleDiff(){const on=document.getElementById('shelfArea').classList.toggle('diff');document.getElementById('diffBtn').setAttribute('aria-pressed',on);}
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'){ if(e.key==='Enter'){const q=e.target.value.toLowerCase().trim(); const d=DRUGS.find(x=>x.id.startsWith(q)); if(d){openDrug(d.id); e.target.blur();}} if(e.key==='Escape') e.target.blur(); return;}
+  if(e.key==='/'){e.preventDefault();document.getElementById('q').focus();return;}
+  if(e.key==='y'||e.key==='Y'){toggleDiff();return;}
+  if(e.key==='Escape'&&cur){closeWork();return;}
+  if(e.key==='Enter'){const nd=document.getElementById('nextDrug'); if(nd){openDrug(nd.dataset.id);return;} if(!cur){document.getElementById('startBtn').click();return;}}
+  if(cur){const k=e.key.toUpperCase(); const b=document.querySelector(`.decide [data-v="${k}"]`); if(b){cur.pick=k; renderCard(); return;}
+    const n=parseInt(e.key); const chips=document.querySelectorAll('.chips [data-reason]'); if(n&&chips[n-1]) decide(chips[n-1].dataset.reason);}
+});
+renderShelf(); renderOrder();
+</script>
+</body>
+</html>

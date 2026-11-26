@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Run · Trust you can defend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --surface:#E9EEF1; --paper:#FFFFFF; --line:#C9D3DA; --line-soft:#DEE5EA;
+  --ink:#14243B; --muted:#475668; --teal:#0A6464; --teal-bg:#E3F1F0;
+  --solid:#1D6638; --solid-bg:#E4F2E8;
+  --mod:#1F4E8C; --mod-bg:#E5EDF8;
+  --thin:#8A4F00; --thin-bg:#FBF0DC;
+  --held:#5B5F66; --held-bg:#ECEDEF;
+  --crit:#9E1C1C; --crit-bg:#FBE6E4;
+  --you:#4A3AA0; --you-bg:#ECE9FA;
+  --serif:"Source Serif 4", Georgia, serif;
+  --sans:"Public Sans", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--surface);color:var(--ink);font:15px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+a{color:var(--teal);text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #1F4E8C;outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* header */
+header{display:flex;align-items:center;gap:20px;padding:10px 20px;background:var(--paper);border-bottom:1px solid var(--line)}
+header h1{font:600 17px var(--sans);margin:0;white-space:nowrap}
+.asof{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--muted);flex:1}
+.asof b{color:var(--ink);font-weight:600}
+.hbtn{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:6px 12px;font-size:14px}
+.practice{font-size:14px;color:var(--thin);background:var(--thin-bg);padding:4px 10px;border-radius:4px;white-space:nowrap}
+
+/* since yesterday */
+.since{padding:8px 20px;background:#F6F8F9;border-bottom:1px solid var(--line);font-size:15px}
+.since b{font-weight:600}
+
+/* layout */
+.shell{display:grid;grid-template-columns:330px 1fr;min-height:calc(100vh - 100px)}
+nav.queue{border-right:1px solid var(--line);background:#F3F6F8;overflow:auto;padding:14px 0 30px}
+.qhead{padding:14px 18px 6px;font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.qhead span{font-weight:400;color:var(--muted)}
+.qitem{display:grid;grid-template-columns:22px 1fr;gap:8px;width:100%;text-align:left;border:0;background:none;padding:8px 18px;border-left:4px solid transparent}
+.qitem:hover{background:#E8EEF2}
+.qitem[aria-current="true"]{background:var(--paper);border-left-color:var(--ink)}
+.qitem .t{font-weight:600;font-size:15px;line-height:1.3}
+.qitem .s{font-size:14px;color:var(--muted)}
+.qmore{padding:4px 18px 4px 48px;font-size:14px;color:var(--muted)}
+.qnote{margin:6px 18px 0;font-size:14px;color:var(--muted)}
+
+/* sureness tags: shape + word + colour */
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:2px 9px;border-radius:4px;white-space:nowrap}
+.tag svg{width:12px;height:12px;flex:none}
+.t-solid{color:var(--solid);background:var(--solid-bg)}
+.t-mod{color:var(--mod);background:var(--mod-bg)}
+.t-thin{color:var(--thin);background:var(--thin-bg)}
+.t-held{color:var(--held);background:var(--held-bg)}
+.t-crit{color:var(--crit);background:var(--crit-bg)}
+.t-you{color:var(--you);background:var(--you-bg)}
+.qmark{width:14px;height:14px;margin-top:4px}
+
+/* card */
+main{padding:22px 28px 120px;overflow:auto}
+.crumb{font-size:14px;color:var(--muted);margin-bottom:6px}
+.claim{font:600 26px/1.3 var(--serif);margin:0 0 18px;max-width:46ch;letter-spacing:-.005em}
+.cardgrid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.panel + .panel{margin-top:16px}
+.panel h2{font:600 16px var(--sans);margin:0 0 4px}
+.panel .sub{font-size:14px;color:var(--muted);margin:0 0 12px}
+
+/* sureness */
+.sure-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.sure-word{font:600 22px var(--serif)}
+.sure-line{margin:6px 0 14px;max-width:64ch}
+.strip{position:relative;height:88px;margin:6px 4px 4px}
+.strip .axis{position:absolute;left:0;right:0;top:44px;height:2px;background:var(--line)}
+.strip .tick{position:absolute;top:38px;width:1px;height:14px;background:#9AA8B4}
+.strip .tick span{position:absolute;top:16px;left:-20px;width:40px;text-align:center;font-size:14px;color:var(--muted)}
+.strip .ref{position:absolute;top:0;bottom:44px;width:0;border-left:2px dashed var(--muted)}
+.strip .ref span{position:absolute;top:-2px;left:6px;font-size:14px;color:var(--muted);white-space:nowrap}
+.strip .bar{position:absolute;top:38px;height:14px;border-radius:7px;transform-origin:left center}
+.strip .dot{position:absolute;top:35px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--paper);border:3px solid currentColor}
+.strip .hatch{background:repeating-linear-gradient(45deg,currentColor 0 4px,transparent 4px 8px);border:2px solid currentColor}
+.legend{font-size:14px;color:var(--muted);margin-top:14px}
+details.why{margin-top:10px;font-size:14px}
+details.why summary{cursor:pointer;color:var(--teal);font-weight:600}
+details.why table{border-collapse:collapse;margin-top:8px}
+details.why td,details.why th{border-bottom:1px solid var(--line-soft);padding:4px 10px 4px 0;text-align:left;vertical-align:top}
+
+/* case against: the signature element */
+.against{border-left:5px solid var(--ink)}
+.chk{display:grid;grid-template-columns:196px 1fr;gap:6px 14px;padding:12px 0;border-top:1px solid var(--line-soft)}
+.chk:first-of-type{border-top:0}
+.chk .q{font-weight:600}
+.chk .a{color:var(--ink);max-width:62ch}
+.chk .src{font-size:14px;margin-top:2px}
+.chk .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 12px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tally{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+
+/* provenance chain */
+.chain{list-style:none;margin:0;padding:0}
+.chain li{position:relative;padding:0 0 14px 22px;font-size:14px}
+.chain li::before{content:"";position:absolute;left:5px;top:7px;width:9px;height:9px;border:2px solid var(--teal);border-radius:50%;background:var(--paper)}
+.chain li::after{content:"";position:absolute;left:10px;top:18px;bottom:0;border-left:2px solid var(--line)}
+.chain li:last-child::after{display:none}
+.chain b{display:block;font-size:15px}
+.left{margin:6px 0 0;padding:0;list-style:none}
+.left li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dotted var(--line);font-size:14px}
+
+/* decision bar */
+.decide{position:fixed;left:330px;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:12px 28px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;z-index:5}
+.decide .lbl{font-size:14px;color:var(--muted);margin-right:4px}
+.dbtn{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:8px 14px;font-weight:600}
+.dbtn kbd{font:600 14px var(--sans);border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-left:6px;color:var(--muted)}
+.dbtn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dbtn.primary kbd{color:#fff;border-color:#6A7A8E}
+.dbtn[disabled] kbd{color:#5E6B78}
+.dbtn[disabled]{background:#EEF1F3;color:#5E6B78;border-color:var(--line);cursor:not-allowed}
+.gate{font-size:14px;color:var(--you);font-weight:600}
+
+/* packet overlay */
+.overlay{position:fixed;inset:0;background:rgba(20,36,59,.55);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 16px;z-index:20}
+.overlay.open{display:flex}
+.packet{background:var(--paper);width:min(820px,100%);border-radius:6px;padding:36px 44px;font:16px/1.6 var(--serif)}
+.packet h2{font:600 24px var(--serif);margin:0 0 4px}
+.packet h3{font:600 16px var(--sans);margin:22px 0 6px;padding-top:10px;border-top:1px solid var(--line)}
+.packet table{border-collapse:collapse;width:100%;font:14px/1.45 var(--sans)}
+.packet td,.packet th{border-bottom:1px solid var(--line-soft);padding:6px 8px 6px 0;text-align:left;vertical-align:top}
+.packet .meta{font:14px var(--sans);color:var(--muted)}
+.packet .tools{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;font-family:var(--sans)}
+.banner{font:600 15px var(--sans);padding:8px 12px;border-radius:4px;margin:12px 0}
+
+.since{display:flex;gap:16px;align-items:center;flex-wrap:wrap} .rule{margin-left:auto;font-size:14px}
+.illus{color:var(--muted);font-size:14px}
+
+@media (max-width:1180px){ .cardgrid{grid-template-columns:1fr} }
+@media (max-width:1300px){ .chk{grid-template-columns:1fr} .asof span:nth-child(4){display:none} }
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr} nav.queue{max-height:260px;border-right:0;border-bottom:1px solid var(--line)}
+  .decide{left:0} .chk{grid-template-columns:1fr} main{padding:18px 16px 160px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .strip .bar.grow{animation:grow .45s ease-out 1}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+@media print{
+  body *{visibility:hidden} .packet,.packet *{visibility:visible}
+  .overlay{position:absolute;inset:0;background:none;padding:0;display:block}
+  .packet{width:100%;padding:0} .packet .tools{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Morning Run</h1>
+  <div class="asof" aria-label="Data current as of">
+    <span>FAERS <b>2026 Q2</b> (receipts to 30 Jun)</span>
+    <span>openFDA recalls <b>28 Oct</b></span>
+    <span>DailyMed labels <b>3 Nov</b></span>
+    <span>RxNorm <b>2 Nov</b></span>
+  </div>
+  <span class="practice">Practice mode: decisions are checked, not saved</span>
+  <button class="hbtn" type="button">Under the hood</button>
+</header>
+<div class="since"><b>Since yesterday:</b> nothing changed (0 recalls, 0 labels, 0 signals). <a href="#">See the change feed</a><span class="rule" id="rulecheck" aria-live="polite"></span></div>
+
+<div class="shell">
+  <nav class="queue" aria-label="Today's run" id="queue"></nav>
+  <main id="card" tabindex="-1"></main>
+</div>
+
+<div class="decide" id="decide"></div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="P&T escalation packet">
+  <article class="packet" id="packet"></article>
+</div>
+
+<script>
+/* ---------- shapes: every colour also has a shape and a word ---------- */
+const SHAPE = {
+  solid:'<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5.5" fill="currentColor"/></svg>',
+  mod:'<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 1.5a4.5 4.5 0 0 1 0 9z" fill="currentColor"/></svg>',
+  thin:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11.5 11H.5z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+  held:'<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M1.5 10.5l9-9" stroke="currentColor" stroke-width="2"/></svg>',
+  crit:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .5 11.5 6 6 11.5.5 6z" fill="currentColor"/></svg>',
+  you:'<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="6" r="1.6" fill="currentColor"/></svg>',
+};
+const WORD = {solid:'Solid evidence', mod:'Moderate evidence', thin:'Thin evidence', held:'Held back', crit:'Class I recall', you:'Your call'};
+const tag = (k, w) => `<span class="tag t-${k}">${SHAPE[k]}${w || WORD[k]}</span>`;
+/* every number goes through n(): it must carry a source, which the trust-rule check counts */
+const n = (v, src) => `<span data-num data-src="${src||''}">${v}</span>`;
+
+/* status words for "the case against" */
+const ST = {
+  ok:  ['solid','Cleared'],
+  fail:['thin','Weak point'],
+  you: ['you','Your call'],
+  na:  ['held','Not checked by system'],
+};
+
+/* ---------- mock data. Live numbers from the brief/A021; † = illustrative ---------- */
+const FAERS = 'FAERS 2026 Q2, case list in Foundry';
+const items = [
+ { id:'r1', kind:'recall', sev:'crit', q:'D-0245-2025 · Fentanyl Transdermal System CII', qs:'Class I · on a product we hold · not reviewed',
+   crumb:'Recall 1 of 24 · critical · in today\'s run because Class I recalls on products we hold always come first',
+   claim:'A Class I recall covers a fentanyl patch product we hold.',
+   sure:{k:'crit', line:'Class I means the FDA judged that use could cause serious harm or death. The match to our stock is by NDC, not by drug name.'},
+   checks:[
+     ['ok','Is this really our product?','Matched by NDC: the NDC printed in the recall text is on our product list.','openFDA recall text + our product list'],
+     ['ok','Is the recall still active?','Status "Ongoing" in the openFDA record updated 28 Oct.','openFDA enforcement record'],
+     ['na','Is it the lot we stock?','We hold no lot data. Check the lot numbers in the recall against stock.','Recall text lists the lots'],
+   ],
+   chain:[
+     ['openFDA enforcement record','Recall D-0245-2025, Class I, status Ongoing.','https://api.fda.gov/drug/enforcement.json?search=recall_number:%22D-0245-2025%22','Open the openFDA record'],
+     ['Match to our products','NDC in recall text = NDC on our list (exact match).','#','See the matching line'],
+     ['Rule','Recalls matched by NDC; Class I first (D056).','#','Read the rule'],
+   ],
+   left:[['Recalls for fentanyl that match none of our NDCs','in batch card']],
+ },
+ { id:'r2', kind:'recall', sev:'crit', q:'D-0788-2026 · Morphine Sulfate Injection', qs:'Class I · on a product we hold · not reviewed'},
+ { id:'r3', kind:'recall', sev:'none', q:'D-0395-2026 · Tirzepatide Inj', qs:'Class II · on a product we hold'},
+ { id:'r4', kind:'recall', sev:'none', q:'D-0255-2026 · Oxycodone and Acetaminophen', qs:'Class II · on a product we hold'},
+
+ { id:'s1', kind:'signal', sure:'solid', q:'Semaglutide · Cyclic vomiting syndrome', qs:'145 reports · not in the label',
+   crumb:'Signal 1 of 5 · new · in today\'s run because it ranks #1 for semaglutide on the cautious score',
+   claim:'Cyclic vomiting syndrome is reported with semaglutide far more often than with other drugs, and the label does not name it.',
+   a:145, prr:38.2, lo:31.5, hi:46.3, ic025:4.9, c:'412†', ill:true,
+   line:'145 reports. At the cautious end of the range, it is still reported about <b>31 times</b> more often than with other drugs. The range is narrow, so more reports would not change the picture much.',
+   checks:[
+     ['ok','Enough reports?','145 reports after duplicates were removed. Our bar for “thin” is 4 or fewer.',FAERS],
+     ['ok','Is the number stable?','Many reports with other drugs mention this reaction too, so the ratio is not a divide-by-almost-zero.',FAERS],
+     ['ok','Did one sender file most of them?','Novo Nordisk sent 68% of these, but it also sends 68% of all semaglutide reports. Not unusual for this drug.','FAERS sender field (D052)'],
+     ['you','Is it in the label under another name?','The label lists nausea and vomiting (section 6.1). It does not name cyclic vomiting syndrome. Is this the same effect?','DailyMed Wegovy label, 6.1'],
+     ['na','Could the illness behind the prescription cause it?','The system does not check this. Say so in the packet, or add your note.','—'],
+     ['na','Was there a news-driven surge in reports?','The system does not check this yet (DQ04).','—'],
+   ],
+   chain:[
+     ['FAERS 2026 Q2','Reports received up to 30 Jun 2026.','https://www.fda.gov/drugs/questions-and-answers-fdas-adverse-event-reporting-system-faers/fda-adverse-event-reporting-system-faers-public-dashboard','Open FAERS public dashboard'],
+     ['145 cases kept','Each with its FAERS case ID.','#','Open the 145 case IDs'],
+     ['Label checked','DailyMed Wegovy, version of 3 Nov. Searched sections 5, 6.1, 6.2 for the term and 3 synonyms: not found.','https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=semaglutide','Open the DailyMed label'],
+     ['Rule','Signal rule prr_evans_v2; ranked by IC025 (D052).','#','Read the rule in plain words'],
+   ],
+   left:[['Duplicate versions folded','18†'],['Reports listing 30+ drugs','6†'],['Same person filed again','2†']],
+ },
+ { id:'s2', kind:'signal', sure:'thin', q:'Oxycodone · Shrinking lung syndrome', qs:'few reports · not in the label',
+   crumb:'Signal 2 of 5 · new · in today\'s run because it ranks #1 for oxycodone on the cautious score',
+   claim:'Shrinking lung syndrome is reported with oxycodone more often than with other drugs, but on very few reports.',
+   a:'4†', prr:410, lo:70, hi:2400, ic025:'2.1†', c:'2†', unstable:true, ill:true,
+   line:'Only <b>4 reports</b>. Only 2 reports for other drugs mention this reaction, so the raw ratio is <b>not meaningful</b>. A few more reports could change it a lot.',
+   checks:[
+     ['fail','Enough reports?','4 reports. That is at our “thin” bar. Treat as a lead, not a finding.',FAERS],
+     ['fail','Is the number stable?','No. Only 2 other-drug reports, so the ratio divides by almost zero.',FAERS],
+     ['ok','Did one sender file most of them?','No single sender over 80%.','FAERS sender field (D052)'],
+     ['ok','Is it in the label under another name?','No related term found in the oxycodone label.','DailyMed oxycodone label'],
+     ['na','Could the illness behind the prescription cause it?','The system does not check this.','—'],
+   ],
+   chain:[
+     ['FAERS 2026 Q2','Reports received up to 30 Jun 2026.','https://www.fda.gov/drugs/questions-and-answers-fdas-adverse-event-reporting-system-faers/fda-adverse-event-reporting-system-faers-public-dashboard','Open FAERS public dashboard'],
+     ['4 cases kept','Read all 4 before you act.','#','Open the 4 case IDs'],
+     ['Label checked','DailyMed oxycodone. Term and synonyms not found.','https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=oxycodone','Open the DailyMed label'],
+     ['Rule','prr_evans_v2; flags few_reports, prr_unstable_small_c.','#','Read the rule in plain words'],
+   ],
+   left:[['Reports listing 30+ drugs (oxycodone has a known cluster)','some†'],['Same person filed again','some†']],
+ },
+ { id:'s3', kind:'signal', sure:'mod', q:'Semaglutide · NAION (optic nerve)', qs:'known real signal · reference', ref:true,
+   crumb:'Reference signal · already known in the literature · ranks #2 for semaglutide',
+   claim:'NAION, a sudden loss of blood flow to the optic nerve, is reported with semaglutide more often than with other drugs.',
+   a:'—', prr:null, ic025:4.61, short:true },
+ { id:'s4', kind:'signal', sure:'mod', q:'Morphine · Ewing\'s sarcoma', qs:'not in the label'},
+ { id:'s5', kind:'signal', sure:'mod', q:'Buprenorphine · Cardio-respiratory distress', qs:'not in the label'},
+ { id:'s6', kind:'signal', sure:'mod', q:'Methadone · EEG abnormal', qs:'not in the label · #3 for methadone'},
+
+ { id:'h1', kind:'held', q:'Fentanyl · Anaesthetic complication, neurological', qs:'PRR 89,943 · one sender sent 100%',
+   crumb:'Held back · not in your run · shown so you know why a sort by PRR would put it first',
+   claim:'This row has the highest PRR in the whole data set. It is held back because one sender filed all of it.',
+   a:244, prr:89943, lo:12000, hi:99000, c:1, unstable:true,
+   line:'<b>244 reports</b>, all from one manufacturer, in 5 batches. All children, all with the same three anaesthesia drugs. The ratio is huge because only 1 other-drug report mentions this reaction. This is a study-style submission, not a new fentanyl risk.',
+   checks:[
+     ['fail','Did one sender file most of them?','Yes: MYLAN sent 100%. That is 80% or more, 10 or more reports, and far above Mylan\'s usual share. Rule D052.','FAERS sender field'],
+     ['fail','Is the number stable?','No. Only 1 other-drug report mentions the reaction.','FAERS 2026 Q1–Q2'],
+     ['ok','Enough reports?','244, but they are copies of one batch pattern (122 initial + 122 follow-ups).','FAERS 2026 Q1–Q2'],
+   ],
+   chain:[
+     ['FAERS 2026 Q1–Q2','244 reports, sender MYLAN.','https://www.fda.gov/drugs/questions-and-answers-fdas-adverse-event-reporting-system-faers/fda-adverse-event-reporting-system-faers-public-dashboard','Open FAERS public dashboard'],
+     ['Cluster rule','Top sender ≥ 80%, ≥ 10 reports, ≥ 3× the sender\'s usual share → shown, not ranked (D052).','#','Read the rule in plain words'],
+   ],
+   left:[['Other single-sender clusters held back','11']],
+ },
+];
+
+let current = 's1';
+const answers = {};   // itemId -> {checkIndex: 'keep'|'same'|'checked'}
+let decided = {};
+
+/* ---------- queue ---------- */
+function qrow(it){
+  let mark;
+  if(it.kind==='recall') mark = it.sev==='crit' ? `<span class="t-crit" style="background:none" title="Class I">${SHAPE.crit}</span>` : `<span style="color:var(--muted)">${SHAPE.held.replace('<path d="M1.5 10.5l9-9" stroke="currentColor" stroke-width="2"/>','')}</span>`;
+  else if(it.kind==='held') mark = `<span class="t-held" style="background:none">${SHAPE.held}</span>`;
+  else mark = `<span class="t-${it.sure}" style="background:none">${SHAPE[it.sure]}</span>`;
+  const word = it.kind==='signal' ? `${WORD[it.sure]} · ` : it.kind==='held' ? 'Held back · ' : (it.sev==='crit'?'Class I · ':'');
+  const done = decided[it.id] ? ` · <b>${decided[it.id]}</b>` : '';
+  return `<button class="qitem" data-id="${it.id}" aria-current="${it.id===current}"><span class="qmark">${mark}</span><span><span class="t">${it.q}</span><br><span class="s">${word}${it.qs.replace(/^Class I · /,'')}${done}</span></span></button>`;
+}
+function renderQueue(){
+  const R = items.filter(i=>i.kind==='recall'), S = items.filter(i=>i.kind==='signal'&&!i.ref), H = items.filter(i=>i.kind==='held'), REF=items.filter(i=>i.ref);
+  document.getElementById('queue').innerHTML = `
+   <div class="qhead">Recalls on products we hold <span>${n(24,'openFDA matched to our NDCs')}</span></div>
+   ${R.map(qrow).join('')}
+   <div class="qmore">+ ${n(20,'openFDA matched to our NDCs')} more Class II/III</div>
+   <div class="qhead">New signals not in the label <span>${n(5,'daily budget D056')} of ${n(36,'ranked backlog')}</span></div>
+   ${S.map(qrow).join('')}
+   <p class="qnote">Ranked by the cautious score, never by raw PRR. ${n('1,070','ontology signals, ranked')} ranked of ${n('1,952','ontology signals')} signals.</p>
+   <div class="qhead">Reference</div>${REF.map(qrow).join('')}
+   <div class="qhead">Not in today's run, and why</div>
+   ${H.map(qrow).join('')}
+   <button class="qitem" data-id="batch"><span class="qmark"><span style="color:var(--muted)">${SHAPE.held}</span></span><span><span class="t">${n(52,'openFDA vs our NDCs')} recalls match none of our products</span><br><span class="s">One batch card at the end of the run</span></span></button>
+   <button class="qitem" data-id="ct"><span class="qmark"><span class="t-thin" style="background:none">${SHAPE.thin}</span></span><span><span class="t">${n(49,'openFDA recall text')} recalls we couldn't read</span><br><span class="s">No NDC in the recall text · never batched</span></span></button>
+   <p class="qnote">${n(126,'openFDA, status Ongoing')} active recalls in all.</p>`;
+  document.querySelectorAll('.qitem').forEach(b=>b.onclick=()=>{current=b.dataset.id;render();document.getElementById('card').focus()});
+}
+
+/* ---------- confidence strip (log scale) ---------- */
+let LMIN=Math.log10(0.5), LMAX=Math.log10(1000);
+const X = v => ((Math.log10(v)-LMIN)/(LMAX-LMIN)*100).toFixed(2)+'%';
+function strip(it, colorVar){
+  LMAX=Math.log10(it.hi>800?200000:1000);
+  const ticks=[1,10,100,1000,10000,100000].filter(v=>Math.log10(v)<=LMAX).map(v=>`<div class="tick" style="left:${X(v)}"><span>${v>=1000?(v/1000)+'k':v}</span></div>`).join('');
+  const bar = `<div class="bar grow ${it.unstable?'hatch':''}" style="left:${X(it.lo)};width:calc(${X(it.hi)} - ${X(it.lo)});background-color:${it.unstable?'transparent':'currentColor'};color:var(${colorVar})"></div>`;
+  return `<div class="strip" style="color:var(${colorVar})" role="img" aria-label="Range from ${it.lo} to ${it.hi} times more often than other drugs. Middle estimate ${it.prr}.">
+    <div class="axis"></div>${ticks}
+    <div class="ref" style="left:${X(1)}"><span>1×</span></div>
+    <div class="ref" style="left:${X(2)}"><span style="top:18px">2×</span></div>
+    ${bar}<div class="dot" style="left:${X(it.prr)}"></div>
+  </div>
+  <div class="legend"><b>Range: ${it.lo.toLocaleString()} to ${it.hi.toLocaleString()} times.</b> How many times more often than with other drugs. Dashed lines: 1× = no difference, 2× = our flag bar. Bar = the range we are 95% sure of${it.unstable?'; striped = too wide to trust':''}. Ring = middle estimate.</div>`;
+}
+
+/* ---------- card ---------- */
+function checksHTML(it){
+  const a = answers[it.id]||{};
+  const counts={ok:0,fail:0,you:0,na:0};
+  it.checks.forEach((c,i)=>{counts[c[0]==='you'&&a[i]?'ok':c[0]]++});
+  const rows = it.checks.map((c,i)=>{
+    let st=c[0], extra='';
+    if(st==='you'){
+      const v=a[i];
+      extra=`<div class="act"><button class="chip" aria-pressed="${v==='keep'}" data-ans="${i}" data-v="keep">Different effect: keep the flag</button><button class="chip" aria-pressed="${v==='same'}" data-ans="${i}" data-v="same">Same as labelled: not new</button></div>`;
+      if(v) st='ok';
+    }
+    if(st==='na'){
+      extra=`<div class="act"><button class="chip" aria-pressed="${a[i]==='checked'}" data-ans="${i}" data-v="checked">I checked this myself</button></div>`;
+    }
+    const s = c[0]==='you' && a[i] ? ['you', a[i]==='keep'?'Answered: keep':'Answered: not new'] : ST[st];
+    return `<div class="chk"><div>${tag(s[0], s[1])}</div><div><div class="q">${c[1]}</div><div class="a">${c[2]}</div>${c[3]!=='—'?`<div class="src">Source: <a href="#">${c[3]}</a></div>`:''}${extra}</div></div>`;
+  }).join('');
+  return `<section class="panel against" aria-labelledby="ag"><h2 id="ag">The case against this flag</h2>
+   <p class="sub">The questions P&T will ask. The system answers what it can, and says plainly what it cannot.</p>
+   <div class="tally">${counts.ok?tag('solid',counts.ok+' cleared'):''}${counts.fail?tag('thin',counts.fail+' weak point'+(counts.fail>1?'s':'')):''}${counts.you?tag('you',counts.you+' your call'):''}${counts.na?tag('held',counts.na+' not checked by system'):''}</div>
+   ${rows}</section>`;
+}
+function sideHTML(it){
+  return `<section class="panel" aria-labelledby="wf"><h2 id="wf">Where this came from</h2><p class="sub">Each step opens the record.</p>
+   <ol class="chain">${it.chain.map(c=>`<li><b>${c[0]}</b>${c[1]}<br><a href="${c[2]}" target="_blank" rel="noopener">${c[3]}</a></li>`).join('')}</ol></section>
+   <section class="panel" aria-labelledby="lo"><h2 id="lo">Left out of this count</h2><p class="sub">Every removal has a rule.</p>
+   <ul class="left">${it.left.map(l=>`<li><span>${l[0]}</span><b>${n(l[1],'run log / D022–D023')}</b></li>`).join('')}</ul>
+   <p class="sub" style="margin-top:8px"><a href="#">See all left-out rows (Under the hood)</a></p></section>`;
+}
+function sureHTML(it){
+  if(it.kind==='recall') return `<section class="panel"><div class="sure-top">${tag('crit')}<span class="sure-word">Serious harm possible</span></div><p class="sure-line">${it.sure.line}</p></section>`;
+  const k = it.kind==='held'?'held':it.sure, cv = {solid:'--solid',mod:'--mod',thin:'--thin',held:'--held'}[k];
+  return `<section class="panel" aria-labelledby="hs"><h2 id="hs" class="sr">How sure is this</h2>
+   <div class="sure-top">${tag(k)}<span class="sure-word">${k==='held'?'Not ranked: one sender':WORD[k]}</span></div>
+   <p class="sure-line">${it.line}</p>
+   ${strip(it,cv)}
+   <details class="why"><summary>The numbers, for the statistician on P&T</summary>
+   <table><tr><th>Reports with this drug (a)</th><td>${n(it.a,FAERS)}</td></tr>
+   <tr><th>Other-drug reports with this reaction (c)</th><td>${n(it.c,FAERS)}</td></tr>
+   <tr><th>PRR, 95% range</th><td>${n(it.prr.toLocaleString(),FAERS)} (${n(it.lo.toLocaleString(),FAERS)} to ${n(it.hi.toLocaleString(),FAERS)})${it.unstable?' · <b>not meaningful: c too small</b>':''}</td></tr>
+   ${it.ic025?`<tr><th>IC025, the cautious score we rank by</th><td>${n(it.ic025,FAERS)}</td></tr>`:''}
+   <tr><th>How the word is picked</th><td>One sender ≥ 80% → Held back. 4 or fewer reports, or c ≤ 2 → Thin. 5–19 reports → Moderate. 20+ and no flags → Solid.</td></tr></table>
+   ${it.ill?'<p class="illus">† illustrative value in this mock; live value comes from the Ontology.</p>':''}</details></section>`;
+}
+function renderCard(){
+  const el=document.getElementById('card');
+  if(current==='batch'||current==='ct'){
+    el.innerHTML = current==='batch' ? `<p class="crumb">Batch card · end of the run</p><h2 class="claim">${n(52,'openFDA vs our NDCs')} active recalls are for our ingredients but match none of the products we hold.</h2>
+     <section class="panel"><h2>Why these are safe to clear together</h2><p class="sub">The batch stops and shows a recall on its own if any of these is true:</p>
+     <ul><li>It is Class I.</li><li>Its NDC could not be read.</li><li>The maker is one of our suppliers.</li><li>It is new since your last batch.</li></ul>
+     <p>None of the ${n(52,'openFDA vs our NDCs')} trips a stop rule. <a href="#">Show the list of ${n(52,'openFDA vs our NDCs')}</a></p></section>`
+     : `<p class="crumb">Not batched</p><h2 class="claim">${n(49,'openFDA recall text')} recalls have no NDC we can read, so the system cannot tell if they are ours.</h2><section class="panel"><p>These are never cleared in a batch. They are listed for a weekly look. <a href="#">Show the ${n(49,'openFDA recall text')}</a></p></section>`;
+    renderDecide(null); return;
+  }
+  const it=items.find(i=>i.id===current);
+  if(!it.checks){
+    el.innerHTML=`<p class="crumb">${it.crumb||it.qs}</p><h2 class="claim">${it.claim||it.q}</h2><section class="panel"><p>This card follows the same pattern: how sure, the case against, where it came from, and what was left out. Open <a href="#" data-go="s1">semaglutide · cyclic vomiting</a>, <a href="#" data-go="s2">oxycodone · shrinking lung</a>, <a href="#" data-go="h1">the held-back fentanyl row</a> or <a href="#" data-go="r1">the fentanyl patch recall</a> to see it filled in.</p>${it.ref?`<p>Live: NAION ranks #2 for semaglutide with IC025 ${n('4.61','ontology signals')}. We keep it as a known-true check: if it ever drops out of the ranking, something broke.</p>`:''}</section>`;
+    el.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();current=a.dataset.go;render()});
+    renderDecide(null); return;
+  }
+  el.innerHTML = `<p class="crumb">${it.crumb}</p><h2 class="claim">${it.claim}</h2>
+   <div class="cardgrid"><div>${sureHTML(it)}${checksHTML(it)}</div><div>${sideHTML(it)}</div></div>`;
+  el.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>{
+    const a=answers[it.id]=answers[it.id]||{}; const i=b.dataset.ans;
+    a[i] = a[i]===b.dataset.v ? undefined : b.dataset.v; renderCard();
+  });
+  renderDecide(it);
+}
+
+/* ---------- decision bar: escalation gated on "your call" ---------- */
+function openYourCalls(it){ const a=answers[it.id]||{}; return it.checks.filter((c,i)=>c[0]==='you'&&!a[i]).length; }
+function renderDecide(it){
+  const d=document.getElementById('decide');
+  if(!it){ d.innerHTML=`<span class="lbl">Decide</span><button class="dbtn primary" type="button">Mark all "not us"<kbd>N</kbd></button><button class="dbtn" type="button">Next<kbd>J</kbd></button>`; return; }
+  if(it.kind==='held'){ d.innerHTML=`<span class="lbl">This row</span><button class="dbtn primary" type="button" data-d="Kept held back">Agree, keep held back</button><button class="dbtn" type="button" data-d="Moved into run">Bring into my run</button>`; }
+  else {
+    const open = openYourCalls(it);
+    d.innerHTML=`<span class="lbl">Decide</span>
+     <button class="dbtn primary" type="button" id="esc" ${open?'disabled aria-describedby="gate"':''}>Escalate to P&T<kbd>E</kbd></button>
+     ${open?`<span class="gate" id="gate">${SHAPE.you.replace('aria-hidden="true"','aria-hidden="true" width="12" height="12"')} Answer ${open} “your call” question first</span>`:''}
+     <button class="dbtn" type="button" data-d="Monitor">Monitor<kbd>M</kbd></button>
+     <button class="dbtn" type="button" data-d="${it.kind==='recall'?'Not us':'Not a concern'}">${it.kind==='recall'?'Not us':'Not a concern'}<kbd>N</kbd></button>
+     <button class="dbtn" type="button" data-d="Snoozed">Snooze<kbd>S</kbd></button>`;
+    const e=document.getElementById('esc'); if(e&&!open) e.onclick=()=>openPacket(it);
+  }
+  d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{decided[it.id]=b.dataset.d; renderQueue();});
+}
+
+/* ---------- P&T packet: stands on its own ---------- */
+function openPacket(it){
+  const a=answers[it.id]||{};
+  const rows=it.checks.map((c,i)=>{
+    let who='System', st=ST[c[0]][1], ans=c[2];
+    if(c[0]==='you'){ who='Dana, PharmD'; st='Answered'; ans += a[i]==='keep' ? ' <b>Answer: a different effect from the labelled nausea/vomiting. Flag kept.</b>' : ' <b>Answer: same as labelled.</b>'; }
+    if(c[0]==='na'){ who = a[i]==='checked' ? 'Dana, PharmD' : '—'; st = a[i]==='checked' ? 'Checked by reviewer' : 'Not checked (stated openly)'; }
+    return `<tr><td>${c[1]}</td><td>${st}</td><td>${ans}</td><td>${who}</td></tr>`;}).join('');
+  const thinBanner = it.sure==='thin' ? `<div class="banner t-thin">${SHAPE.thin} Thin evidence: escalated as a lead to watch, not as a finding.</div>` : '';
+  document.getElementById('packet').innerHTML = `
+   <p class="meta">P&T escalation · prepared 19 Nov 2026 · reviewer Dana, PharmD · decision record #EX-2026-11-19-01</p>
+   <h2>${it.q.replace(' · ',': ')}</h2>
+   <p>${it.claim}</p>${thinBanner}
+   <h3>How sure</h3>
+   <p><b>${WORD[it.sure]}.</b> ${it.line.replace(/<\/?b>/g,'')}</p>
+   <table><tr><th>Reports (a)</th><th>Other-drug reports (c)</th><th>PRR (95% range)</th><th>IC025</th></tr>
+   <tr><td>${it.a}</td><td>${it.c}</td><td>${it.prr} (${it.lo}–${it.hi})</td><td>${it.ic025}</td></tr></table>
+   <h3>The case against, and the answers</h3>
+   <table><tr><th>Question</th><th>Status</th><th>Answer</th><th>By</th></tr>${rows}</table>
+   <h3>Sources (data as of)</h3>
+   <table>${it.chain.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2].startsWith('http')?c[2]:'Foundry link in live build'}</td></tr>`).join('')}</table>
+   <h3>Left out, with the rule</h3>
+   <table>${it.left.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td></tr>`).join('')}</table>
+   <h3>Reproduce it</h3>
+   <p class="meta">Signal rule prr_evans_v2 · rank ic025_v1 · FAERS 2026 Q2 · DailyMed version of 3 Nov 2026. The a, b, c, d counts are stored on the signal so anyone can recompute it. Public data only; no patient data.</p>
+   ${it.ill?'<p class="meta">† illustrative values in this mock.</p>':''}
+   <div class="tools"><button class="dbtn" type="button" id="pclose">Back to the card</button><button class="dbtn" type="button" onclick="window.print()">Print or save PDF</button><button class="dbtn primary" type="button" id="psend">Escalate with this packet</button></div>`;
+  const o=document.getElementById('overlay'); o.classList.add('open');
+  document.getElementById('pclose').onclick=()=>o.classList.remove('open');
+  document.getElementById('psend').onclick=()=>{decided[it.id]='Escalated';o.classList.remove('open');renderQueue();};
+  o.scrollTop=0; const h=o.querySelector('h2'); h.tabIndex=-1; h.focus();
+}
+
+/* ---------- the checkable rule, run live ---------- */
+function ruleCheck(){
+  const nums=[...document.querySelectorAll('#card [data-num], #queue [data-num]')];
+  const bad=nums.filter(x=>!x.dataset.src);
+  const it=items.find(i=>i.id===current);
+  const chainOK = !it || !it.chain || it.chain.every(c=>c[3]);
+  const leftOK = !it || !it.left || it.left.length>0;
+  document.getElementById('rulecheck').innerHTML = `Trust rule: ${bad.length===0&&chainOK&&leftOK?tag('solid','pass'):tag('thin','fail')} ${nums.length} numbers, ${bad.length} without a source${it&&it.chain?', left-out shown':''}`;
+}
+
+function render(){ renderQueue(); renderCard(); ruleCheck(); }
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea')||document.getElementById('overlay').classList.contains('open')){ if(e.key==='Escape') document.getElementById('overlay').classList.remove('open'); return; }
+  const ids=items.map(i=>i.id);
+  if(e.key==='j'||e.key==='k'){ const i=ids.indexOf(current); current=ids[Math.max(0,Math.min(ids.length-1,i+(e.key==='j'?1:-1)))]; render(); }
+  if(e.key==='e'){ const b=document.getElementById('esc'); if(b&&!b.disabled) b.click(); }
+});
+render();
+</script>
+</body>
+</html>

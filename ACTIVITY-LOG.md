@@ -3,11 +3,18 @@
 ## ⏩ Pick up here (always current)
 | | |
 |---|---|
-| **Last session** | 2026-11-18 — D056 approved (gate M3 passed); T5.0 passed: React + OSDK works (Compass v55) |
-| **Where we are** | Demo 2, M3 passed: Morning Run is the design. M5 T5.0 step 1 done ([A025](docs/05-approaches/A025-osdk-feasibility-spike.md)). Plan: [demo2-plan-v1](docs/10-delivery/demo2-plan-v1.md) |
-| **Next 3 actions** | 1. (you) Approve D050 (React) · 2. (Claude) M4 ontology walk-through + cost refactor · 3. (later, you) teach-backs T1.L + T3.L, parked · (you) 2-minute teach-back on the outlier (A021) |
-| **Waiting on** | D050 OK after the T5.0 OSDK spike · pharmacist reviewer |
-| **Say this to Claude to restart** | _"Read ACTIVITY-LOG; quiz me for the M2 teach-back, then start M4."_ |
+| **Last session** | 2026-11-26 — C3 + C4 done: 6 MSSM Case Actions saved; app on SDK 0.4.0 (Compass v68) |
+| **Where we are** | Demo 2, M5: MSSM Case object + 6 Actions live (open, assess, tick, committee outcome, close, re-open), each writing a Triage Decision step. The app can call them (SDK 0.4.0; Open = VALID in practice mode) |
+| **Next 3 actions** | 1. (Claude) C5: app data layer (cases, "no case yet" lists, re-open check, S7 roll-up) · 2. (Claude) C6: one recall and one signal lifecycle in practice mode, then one saved test case each · 3. (Claude) C7 cost check after 2 days |
+| **Waiting on** | a pharmacist reader (Q-G) · your commit |
+| **Say this to Claude to restart** | _"Read ACTIVITY-LOG; do C5: the app data layer for MSSM Case (D060)."_ |
+
+---|---|
+| **Last session** | 2026-11-25 — C0 passed, C1/C2 done: MSSM Case saved (D060 v2, Compass v66) |
+| **Where we are** | Demo 2, M5: workflow agreed (D059), [screen inventory](docs/02-design-thinking/screen-inventory-v1.md), MSSM Case object live in Foundry (edits-only, 23 props, links to Recall / Signal / Drug, Triage Decision → Case). No Actions on it yet except Delete |
+| **Next 3 actions** | 1. (Claude) C3: Actions open / assess / tick / committee outcome / close / re-open, each also creating a Triage Decision step (`subject_type = case`); you approve the save · 2. (Claude + you) C4: add MSSM Case + new Actions to the app's resources (remove the deleted spike entries), new SDK, fresh sign-in; `npm install` (you) · 3. (Claude) C5 app data layer · still: next-day R1 check, commit (you) |
+| **Waiting on** | Your approval of the C3 Ontology save · a pharmacist reader (Q-G) · your commit |
+| **Say this to Claude to restart** | _"Read ACTIVITY-LOG; build the Case Actions C3 (D060)."_ |
 
 ---
 
@@ -42,6 +49,68 @@
 ---
 
 ## Log (newest first)
+
+### 2026-11-26 — C4: app on SDK 0.4.0 with the Case Actions (Compass v68)
+- **Done:** Developer Console resources +11 / −3 (Case, 4 links, 6 Actions in; spike leftovers out); SDK 0.4.0 (generator 2.92.0); you ran `npm install` and signed in again; new check page `/case-check`: Open MSSM Case validate-only = VALID; Morning Run home still works.
+- **Learned:** restart Vite with `--force` after a new SDK, or the page goes blank (old cached SDK).
+
+### 2026-11-26 — C3: six MSSM Case Actions saved (Compass v67)
+- **Done:** built and saved, one at a time with your OK: `open-mssm-case`, `record-mssm-case-assessment`, `tick-mssm-case-checklist-step`, `record-mssm-case-committee-outcome`, `close-mssm-case`, `re-open-mssm-case`. Each = modify/create the Case + create a Triage Decision step (`subject_type = case`, `subject_key` = case id, `evaluation_id` = data version).
+- **Decided (within D060 v2):** only Close stamps `closed_at`; committee outcome moves to watching / in_progress; tick sends all 4 dates; state guards are app rules; Re-open keeps `closed_at` and records the new data version.
+- **Learned:** no if/then in rule-based Actions; a session expiry with staged edits is survivable (Log in ↗ in a new tab, no reload). See [DECISIONS](docs/06-decisions/DECISIONS.md) learnings, [A031](docs/05-approaches/A031-case-object.md).
+
+### 2026-11-25 — Generic project rules prompt
+- **Made:** [generic-project-rules-prompt.md](docs/13-reuse/generic-project-rules-prompt.md): paste-ready, zero-context version of this project's working rules (reply shape, Compass, activity log, decisions vN, approaches, diagrams, git). Not tied to a project type.
+- **Not changed:** Compass, decisions, hand-in set.
+
+### 2026-11-25 — C1/C2: MSSM Case saved, edits-only (Compass v66)
+- SQL (Object mode) reads Action edits without a dataset → **D060 v2**: Case is edits-only; step key = Triage Decision `subject_key` with `subject_type = case`. C1 seed transform dropped; local `compute_case_seed` + `case_id` column removed again (tests 7/7).
+- Ontology save (131 edits, you approved): MSSM Case (23 props, 7 timestamps), 4 links, Delete MSSM Case; generic Create/Modify not generated; spike type + 2 Actions removed. Near-miss: a noted RID was the real Create Triage Decision Action; caught before deleting.
+- Diagram [49 v2](docs/diagrams/png/49-case-object-v2.png). Learnings logged.
+
+### 2026-11-25 — Spike C0 passed; D060 accepted (Compass v65)
+- Spike type **MSSM Case Spike** (edits-only, no dataset) + Action with 2 rules saved in Ontology Manager (you approved).
+- From the React app: validate-only VALID; one real apply added Case Spike `0a03f2d9…` and Triage Decision `335472b9…` with `subject_key` = case id. Spike case deleted via its Action.
+- First call gave 404: the app needs the type in its resources, a new SDK version (0.3.0) and a fresh token. Learning logged.
+- The "3rd" Triage Decision explained: a real 2026-11-09 click ("too high PRR"). D060 → Accepted (change row, A031 result, INDEX, tracker, backlog).
+
+### 2026-11-25 — Workflow agreed; screen inventory v1; Case object sized (Compass v63–v64)
+- You agreed all 7 workflow questions (Q-A–Q-G) as recommended → **D059** (case-based workflow); D056 (daily Morning Run) superseded.
+- Workflow doc marked agreed; E16 (tasks for others) out for Demo 2; recall steps 3–6 = checklist with dates.
+- New [screen inventory v1](docs/02-design-thinking/screen-inventory-v1.md): 9 screens (Home, recall list + case, quarterly review + signal case, watch list, committee report, drug page, trust/audit), paths with click counts, reads/writes per screen. Finding: 7 of 9 screens need a **Case** object.
+- Learning logged: our daily-inbox rhythm came from us, not the research or data cadence.
+- **Case object sized** ([sizing](docs/04-architecture/case-object-sizing-v1.md), [A031](docs/05-approaches/A031-case-object.md), diagram 49): option C (she opens cases by Action) over A (grow Triage Decision) and B (pipeline-created); 22 properties, 4 links, 6 Actions; ≈ 13 h; D060 proposed, would replace D057 R3; spike C0 gates it.
+- Files: [tool-expectations-and-workflow-v1.md](docs/02-design-thinking/tool-expectations-and-workflow-v1.md) · [screen-inventory-v1.md](docs/02-design-thinking/screen-inventory-v1.md) · [DECISIONS](docs/06-decisions/DECISIONS.md) · COMPASS v63.
+
+### 2026-11-19 (later) — Design paused; workflow first
+- You: no current design proceeds; understand the workflow first. Re-read research v1 + journey map against the designs.
+- Wrote [tool expectations + workflow v1](docs/02-design-thinking/tool-expectations-and-workflow-v1.md): what we got wrong (recall = 7-step case; signals = quarterly review → committee; we are a cross-check, not the first alarm; monthly report; drill-down dropped), WF1–WF6, requirements E1–E17, review of every part, questions Q-A–Q-G. Diagram [48](docs/diagrams/png/48-officer-workflows-v1.png). Compass v62.
+- Waiting on: your answers to Q-A–Q-G.
+
+### 2026-11-19 — M5 slice 2 started + UI design sprint
+- Ontology Manager: mapped the 7 D052 columns on MSSM Signal (32/32); Developer Console: SDK **0.2.0** published; `package.json` → `^0.2.0`.
+- Cards: "Outlier check" row (Few reports / Ratio unstable / One sender, each with a reason; IC025 in words); fresh signals sort by IC025. Typecheck clean. After your `npm install`: **live on all 5 signal cards** (no flags today; Lilly 85% explained as its usual share).
+- 4 parallel design agents → [ui-concepts-v1](docs/02-design-thinking/ui-concepts-v1/) (A–D, prototype + concept each) → [A028](docs/05-approaches/A028-ui-concepts-v1-four-lenses.md); **D058 proposed** (answer sheet + trust card). Compass v60.
+- Your review: all 4 too crammed, not from her side → A028 **dropped**, D058 **withdrawn**. New [design rules v1](docs/02-design-thinking/design-rules-v1.md) + [wireframes v1](docs/02-design-thinking/wireframes-v1/gallery.html) (6 grey layouts, quiet day, 2 item screens) → [A029](docs/05-approaches/A029-wireframes-v1-calm.md). Compass v61.
+- Calm v1 (frontend-design skill): [design plan](docs/02-design-thinking/calm-v1/design-plan.md) + [prototype](docs/02-design-thinking/calm-v1/prototype.html), W1 + W3 in colour; auxiliary-label stickers, Atkinson Hyperlegible, 60-30-10; self-test passes (0-click answers, 0 red on a quiet day, phone OK) → [A030](docs/05-approaches/A030-calm-v1-morning-check.md).
+
+### 2026-11-18 (6) — M5 slice 1: Morning Run in React (Compass v59)
+- [apps/morning-run](apps/morning-run) `src/run/`: run builder, query log, cards, batch, finish, Under the hood. Tested live on localhost in practice mode; all decisions VALID, none saved. [A027](docs/05-approaches/A027-morning-run-react-v1.md) with 4 screenshots.
+- Live counts: 29 items (2 Class I first), batch 52, couldn't tell 49, signals 1,952 → 1,070 ranked; session 7 calls · 194 objects · 3.5 s.
+- Found: the Signal object type lacks the D052 columns (IC025, outlier flags) → slice 2.
+
+### 2026-11-18 (5) — D057 approved; R1 built and measured (Compass v58)
+- `ontology_objects.py`: `@incremental` + `write_all_if_changed` → `ctx.abort_job()` when every output is unchanged. Unit tests 7/7; local no-change run aborts 4/4 jobs.
+- Foundry: first build failed safely (lightweight outputs have no `abort()`); fixed; no-change rebuild → 5/5 jobs Aborted, 0 new versions on all 9 datasets, jobs 10–19 s vs 31–38 s. O7 logged. Next-day indexing check pending.
+- Foundry code repo: 2 commits on `pipelines_clean` master (paste verified by SHA-1 in the page).
+
+### 2026-11-18 (4) — M4: ontology walk-through + cost per object type (Compass v57)
+- [Walk-through](docs/04-architecture/ontology-walkthrough-v1.md): every object type, key, link and the Action, with the why and what we turned down; at-scale notes for the teach-back. Diagram [47](docs/diagrams/png/47-ontology-cost-v1.png).
+- Resource Management (30 days): Ontology indexing 3.91K + queries 4.95K ≈ transforms 9.14K. Indexing per type 165–504, not tied to size; Workshop module 3.95K of queries (mostly our build/test days).
+- Refactors proposed ([A026](docs/05-approaches/A026-ontology-write-on-change.md), D057): R1 write on change, R2 AE Stat dataset-only, R3 recall decision link. Open: why Triage Decision indexed 405.
+
+### 2026-11-18 (3) — D050 approved (Compass v56)
+- You approved D050: the Morning Run is built in React + OSDK. Hosting in Foundry is tried before M6; Workshop custom widget is the fallback.
 
 ### 2026-11-18 (2) — T5.0 hands-on: React + OSDK works (Compass v55)
 - Developer Console on; app **MSSM Morning Run** (public client) + SDK `@mssm-morning-run/sdk` 0.1.0 (9 object types + triage Action). Local app [apps/morning-run](apps/morning-run): live data, 6 calls ≈ 1.7 s; triage Action validated (no write) for a signal and a recall.

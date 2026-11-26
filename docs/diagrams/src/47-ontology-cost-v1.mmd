@@ -1,0 +1,52 @@
+---
+title: "Ontology cost v1: what each object type costs per 30 days (index + query compute-s), 2026-11-18"
+config:
+  flowchart:
+    wrappingWidth: 260
+---
+flowchart TB
+%% handin-theme
+  classDef ontology fill:#E1F5EE,stroke:#0F6E56,color:#085041
+  classDef ai fill:#EEEDFE,stroke:#534AB7,color:#3C3489
+  classDef app fill:#13324B,stroke:#13324B,color:#FFFFFF
+  classDef write fill:#E1F5EE,stroke:#0F6E56,stroke-width:3px,color:#085041
+  classDef hot fill:#FCEBEB,stroke:#A32D2D,color:#791F1F
+  classDef neutral fill:#F1EFE8,stroke:#5F5E5A,color:#444441
+
+  WS["<b>Workshop: MSSM Safety Officer</b><br/>queries 3,950<br/>(80% of all query compute;<br/>mostly our build and test days)"]:::hot
+  AC["<b>Action</b> Create Triage Decision<br/>create-only · values checked by Foundry"]:::app
+  TD["<b>Triage Decision</b> · 2 objects<br/>index 405 · query 244<br/>link only to Signal (R3: add Recall)"]:::write
+  SG["<b>Signal</b> · 1,952<br/>index 504 · query 90"]:::ontology
+  ST["<b>AE Stat</b> · 14,921<br/>index 492 · query 46<br/>not on any screen (R2: drop)"]:::hot
+  DR["<b>Drug</b> · 13<br/>index 228 + 189 · query 80"]:::ontology
+  PR["<b>Product</b> · 658<br/>index 201 + 198 · query 77"]:::ontology
+  RE["<b>Recall</b> · 900<br/>index 195 + 192 + 168 · query 73"]:::ontology
+  LA["<b>Label</b> · 1,322<br/>index 165 · query 120"]:::ontology
+  LR["<b>Labeled Reaction</b> · 745<br/>index 357 · query 45"]:::ai
+  CE["<b>Change Event</b> · 2,915<br/>index 252 · query 31"]:::ontology
+  SS["<b>Source Status</b> · 4 rows<br/>index 360 · query 30"]:::hot
+
+  WS -- "reads" --> SG
+  WS -- "reads" --> RE
+  WS -- "reads" --> CE
+  AC -- "creates" --> TD
+  TD --- SG
+  ST --- SG
+  SG --- DR
+  ST --- DR
+  RE --- DR
+  RE --- PR
+  PR --- DR
+  LA --- PR
+  LR --- LA
+
+  subgraph TOT["30-day totals (project 23.02K)"]
+    direction LR
+    T1["Transforms<br/>9,140"]:::neutral ~~~ T2["Ontology queries<br/>4,950"]:::neutral ~~~ T3["Ontology indexing<br/>3,910"]:::neutral
+  end
+  subgraph KEY["Read this"]
+    direction LR
+    K1["Indexing follows build count,<br/>not size: 4 rows ≈ 1,952 rows"]:::hot ~~~ K2["R1 write on change:<br/>no new version, no re-index"]:::neutral
+  end
+  SS ~~~ TOT
+  TOT ~~~ KEY

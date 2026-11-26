@@ -8,7 +8,11 @@ Mirrors of [ontology_objects.py](ontology_objects.py) (step 6), [ontology_signal
 | `compute_products` | `ontology_product_products` (+ reference label per product, LD1) · `ontology_link_drug_product` | `product_key` · `link_key` |
 | `compute_labels` | `ontology_label_labels` (+ DailyMed URL, safety section list) · `ontology_link_product_label` | `label_key` · `link_key` |
 | `compute_recalls` | `ontology_recall_recalls` · `ontology_link_recall_product` (high/medium matches) · `ontology_link_recall_drug` | `recall_number` · `link_key` |
-| `compute_triage_seed` | `ontology_triage_decisions`: empty, the schema only; rows come from the Action | `decision_id` |
+| `compute_triage_seed` | `ontology_triage_decisions`: empty, the schema only; rows come from the Action. Case steps (D060 v2) put the case id in `subject_key` with `subject_type = case` | `decision_id` |
+
+MSSM Case (D060 v2) has **no backing dataset**: an edits-only object type created in Ontology Manager; objects come only from Actions.
+
+**Write on change (D057 R1, 2026-11-18):** every transform in `ontology_objects.py` is `@incremental` (all snapshot inputs) only to read its previous outputs; if all outputs are unchanged it calls `ctx.abort_job()` (no new versions, no re-index), else it replaces all of them. Lightweight outputs have no per-output `abort()`. Tests: `tools/m4_ontology/tests/test_write_on_change.py`.
 
 | `ontology_signals.compute` (step 8; buckets D016 v3, [A012](../../../docs/05-approaches/A012-signal-statistics-and-workshop.md)) | `ontology_ae_stats`: per drug × reaction a/b/c/d, PRR, 95% CI, Yates χ², Evans flag (D006), label status + match evidence (D037 text + AI terms) · `ontology_signal_signals`: Evans **and** not in label, bucket (D016 v2), `is_ranked`, `rank_in_bucket`, caution, `evaluation_id` | `stat_key` · `signal_key` |
 

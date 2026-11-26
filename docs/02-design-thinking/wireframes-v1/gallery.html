@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Run wireframes v1</title>
+<style>
+  /* Wireframes: grey only, real words. Colour comes after a layout is chosen (design rules v1). */
+  :root { --ink:#222; --mut:#6b6b6b; --line:#bdbdbd; --box:#ececec; --paper:#fafafa; --note:#1d4ed8; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .lede { color: var(--mut); max-width: 70ch; margin: 0 0 24px; }
+  table.score { border-collapse: collapse; width: 100%; margin: 0 0 40px; font-size: 15px; }
+  .score th, .score td { border-bottom: 1px solid #ddd; padding: 6px 8px; text-align: left; }
+  .score td.n { text-align: center; }
+  .pass { font-weight: 600; } .fail { color: #8a1c1c; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 820px), 1fr)); gap: 48px 32px; max-width: 920px; }
+  figure { margin: 0; }
+  figcaption h2 { font-size: 20px; margin: 10px 0 2px; }
+  figcaption p { margin: 2px 0; color: var(--mut); font-size: 15px; }
+  figcaption .clicks { color: var(--note); font-size: 15px; }
+  /* the screen frame, 16:10 like 1280x800 */
+  .screen { aspect-ratio: 16/10; border: 2px solid #999; border-radius: 6px; background: var(--paper); padding: 18px 22px; overflow: hidden; position: relative; font-size: 13px; }
+  .screen .bar { display:flex; justify-content: space-between; color: var(--mut); font-size: 12px; border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 14px; }
+  .big { font-size: 22px; font-weight: 600; margin: 6px 0 14px; }
+  .row { border: 1px solid var(--line); background: #fff; border-radius: 4px; padding: 9px 12px; margin: 0 0 8px; display:flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .row b { font-weight: 600; }
+  .mut { color: var(--mut); }
+  .btn { display:inline-block; border: 1.5px solid #555; border-radius: 4px; padding: 6px 12px; background: #fff; font-weight: 600; }
+  .btn.main { background: #444; color: #fff; border-color: #444; }
+  .btn.s { padding: 4px 9px; font-weight: 500; font-size: 12px; }
+  .link { text-decoration: underline; color: #444; }
+  .note { position:absolute; color: var(--note); font: italic 12px/1.3 system-ui; border: 1px dashed var(--note); background: #f4f7ff; padding: 3px 6px; border-radius: 3px; }
+  .two { display:grid; grid-template-columns: 38% 1fr; gap: 14px; height: calc(100% - 40px); }
+  .pane { border: 1px solid var(--line); background:#fff; border-radius: 4px; padding: 10px; overflow:hidden; }
+  .li { padding: 7px 6px; border-bottom: 1px solid #e3e3e3; }
+  .li.sel { background: var(--box); }
+  .facts { margin: 6px 0 10px; }
+  .facts div { margin: 0 0 5px; }
+  .facts span { display:inline-block; width: 82px; color: var(--mut); }
+  .check { font-size: 15px; }
+  .marker { font-weight: 700; }
+  .stack > * + * { margin-top: 8px; }
+  .search { border: 1.5px solid #555; border-radius: 6px; padding: 12px 14px; font-size: 18px; color: var(--mut); background:#fff; margin: 20px 0 14px; }
+  .chip { display:inline-block; border:1px solid var(--line); background:#fff; border-radius: 14px; padding: 4px 10px; margin: 0 6px 6px 0; }
+  section + section { margin-top: 56px; }
+  h3.sec { font-size: 22px; margin: 0 0 4px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Morning Run wireframes v1</h1>
+  <p class="lede">Grey on purpose: we judge layout and clicks first, colour later (<a href="../design-rules-v1.md">design rules v1</a>). Every screen uses real items from today's live run: 2 Class I recalls, 22 older recalls, 5 new side-effect signals, nothing changed since yesterday. Blue dashed notes explain the idea.</p>
+
+  <table class="score">
+    <thead><tr><th>Wireframe</th><th>See recalls (Q2)</th><th>See new side effects (Q1)</th><th>See changes (Q3)</th><th>Decide 1 item</th><th>Quiet day, done</th><th>Things on first screen</th><th>Rules</th></tr></thead>
+    <tbody>
+      <tr><td>W1 Three answers</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">2</td><td class="n">1</td><td class="n">6</td><td class="pass">Pass</td></tr>
+      <tr><td>W2 Today list</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">2</td><td class="n">1</td><td class="n">9</td><td class="fail">Fail (&gt; 7 things)</td></tr>
+      <tr><td>W3 Inbox (like Epic In Basket)</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n">7</td><td class="pass">Pass</td></tr>
+      <tr><td>W4 Morning checklist</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">2</td><td class="n">1</td><td class="n">5</td><td class="pass">Pass</td></tr>
+      <tr><td>W5 Focus card</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">5</td><td class="fail">Fail (answers hidden)</td></tr>
+      <tr><td>W6 Drug first</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">2</td><td class="n">1</td><td class="n">7</td><td class="pass">Pass</td></tr>
+    </tbody>
+  </table>
+  <p class="lede">Click counts are from walking each wireframe, not from a user. The blind persona test comes after you pick 1–2.</p>
+
+  <section>
+    <h3 class="sec">First screen: 6 layouts</h3>
+    <div class="grid">
+
+      <figure>
+        <div class="screen">
+          <div class="bar"><span>Morning Run</span><span>Data as of 18 Nov · <span class="link">Under the hood</span></span></div>
+          <div class="big">Good morning. 2 recalls need you today.</div>
+          <div class="stack">
+            <div class="row"><span><span class="marker">●</span> <b>Recalls on our shelf</b> &nbsp;2 urgent (Class I) · 22 older to review</span></div>
+            <div class="row"><span><span class="marker">▲</span> <b>New side effects not on the label</b> &nbsp;5 · semaglutide (2), dulaglutide, morphine, methadone</span></div>
+            <div class="row"><span><span class="marker">✓</span> <b>Changed since yesterday</b> &nbsp;Nothing new</span></div>
+          </div>
+          <p style="margin-top:16px"><span class="btn main">Start with the 2 urgent recalls</span></p>
+          <div class="note" style="right:16px; bottom:16px; width:210px">Her 3 questions answered as 3 sentences. One button. The rows are clickable for anyone who wants a list.</div>
+        </div>
+        <figcaption><h2>W1 · Three answers</h2><p>The first screen is the answer, not a dashboard. Everything else is one click away.</p><p class="clicks">Best for: the busy normal morning. Risk: little to see for people who like lists.</p></figcaption>
+      </figure>
+
+      <figure>
+        <div class="screen">
+          <div class="bar"><span>Morning Run · Today, 7 to do</span><span>Since yesterday: nothing new</span></div>
+          <div class="row"><span><span class="marker">●</span> <b>Fentanyl patch 25 mcg/h</b> · Class I · lot 108319 matches our NDC</span><span class="btn s">Open</span></div>
+          <div class="row"><span><span class="marker">●</span> <b>Morphine 2 mg/mL syringe</b> · Class I · label mix-up with Dilaudid</span><span class="btn s">Open</span></div>
+          <div class="row"><span><span class="marker">▲</span> <b>Semaglutide</b> · sudden vision loss (NAION) · 394 reports</span><span class="btn s">Open</span></div>
+          <div class="row"><span><span class="marker">▲</span> <b>Semaglutide</b> · cyclic vomiting · 145 reports</span><span class="btn s">Open</span></div>
+          <div class="row"><span class="mut">+ 3 more side effects · 22 older recalls (review later)</span><span class="note" style="position:static">One plain list, most urgent first. Already 9 things.</span></div>
+        </div>
+        <figcaption><h2>W2 · Today list</h2><p>A to-do list. Each row opens the item in place.</p><p class="clicks">Best for: people who want to see everything. Risk: gets long on day one; reads like a report.</p></figcaption>
+      </figure>
+
+      <figure>
+        <div class="screen">
+          <div class="bar"><span>Morning Run · 7 to do · nothing changed since yesterday</span><span class="link">Under the hood</span></div>
+          <div class="two">
+            <div class="pane">
+              <div class="li sel"><span class="marker">●</span> <b>Fentanyl patch</b><br><span class="mut">Class I recall · today</span></div>
+              <div class="li"><span class="marker">●</span> <b>Morphine syringe</b><br><span class="mut">Class I recall</span></div>
+              <div class="li"><span class="marker">▲</span> <b>Semaglutide</b> · vision loss<br><span class="mut">New side effect</span></div>
+              <div class="note" style="position:static; margin-top:6px">Same shape as the Epic In Basket and Outlook. First item is open: 1 click to decide.</div>
+            </div>
+            <div class="pane">
+              <b style="font-size:16px">Fentanyl patch 25 mcg/h — Class I recall</b>
+              <div class="facts"><div><span>Problem</span>Patches stuck together in one pouch</div><div><span>Ours?</span>Yes: NDC 47781-424-47, lot 108319</div><div><span>Source</span><span class="link" style="width:auto;color:#444">FDA recall D-0245-2025</span></div></div>
+              <span class="btn s">We hold this lot — pull stock</span> <span class="btn s">Not our lot — close</span><br><br><span class="btn s">Check stock first — remind me at 2 pm</span>
+            </div>
+          </div>
+        </div>
+        <figcaption><h2>W3 · Inbox</h2><p>List on the left, the open item on the right. Done items leave the list.</p><p class="clicks">Best for: fastest deciding (1 click per item). Risk: a list can feel endless on day one.</p></figcaption>
+      </figure>
+
+      <figure>
+        <div class="screen">
+          <div class="bar"><span>Morning check · Wed 19 Nov</span><span>0 of 3 done</span></div>
+          <div class="big">This morning's safety check</div>
+          <div class="stack check">
+            <div class="row"><span>☐ <b>Check 2 urgent recalls</b> <span class="mut">(fentanyl patch, morphine syringe)</span></span><span class="btn s">Start</span></div>
+            <div class="row"><span>☐ <b>Look at 5 new side effects</b> <span class="mut">(not on the label)</span></span><span class="btn s">Start</span></div>
+            <div class="row"><span>☑ <b>Changes since yesterday</b> <span class="mut">nothing new, checked for you</span></span></div>
+          </div>
+          <p class="mut" style="margin-top:14px">When all 3 are ticked: "Morning check signed off 07:42", saved to the audit trail.</p>
+          <div class="note" style="right:16px; bottom:16px; width:200px">Matches a paper safety round. The finish line is visible from the start.</div>
+        </div>
+        <figcaption><h2>W4 · Morning checklist</h2><p>Three tick boxes. Each opens its items; the morning ends with a sign-off.</p><p class="clicks">Best for: a clear end and an audit trail. Risk: older recalls need their own place.</p></figcaption>
+      </figure>
+
+      <figure>
+        <div class="screen">
+          <div class="bar"><span>1 of 7 · ●●▲▲▲▲▲</span><span>Esc = back to overview</span></div>
+          <div style="text-align:center; padding-top:12px">
+            <div class="mut">Class I recall · on our shelf</div>
+            <div class="big" style="font-size:26px">Fentanyl patch 25 mcg/h</div>
+            <p>Patches stuck together in one pouch. Lot 108319 matches our NDC.</p>
+            <p><span class="link">FDA record D-0245-2025</span></p>
+            <p><span class="btn">We hold this lot — pull stock</span> &nbsp; <span class="btn">Not our lot — close</span></p>
+          </div>
+          <div class="note" style="left:16px; bottom:16px; width:220px">One item fills the screen, nothing else. Calm, but her 3 answers are hidden behind Esc.</div>
+        </div>
+        <figcaption><h2>W5 · Focus card</h2><p>Today's slice 1 idea, stripped bare: one item, big type, two buttons.</p><p class="clicks">Best for: deep focus, large monitors, low vision. Risk: fails the 0-click rule for her 3 questions.</p></figcaption>
+      </figure>
+
+      <figure>
+        <div class="screen">
+          <div class="bar"><span>Morning Run</span><span class="link">Under the hood</span></div>
+          <div class="search">Which drug? e.g. semaglutide</div>
+          <div class="mut" style="margin-bottom:6px">Needs you today</div>
+          <span class="chip">● Fentanyl: Class I recall</span><span class="chip">● Morphine: Class I recall</span><br>
+          <span class="chip">▲ Semaglutide: 2 new side effects</span><span class="chip">▲ Dulaglutide: 1</span><span class="chip">▲ Morphine: 1</span><span class="chip">▲ Methadone: 1</span>
+          <p class="mut">Since yesterday: nothing new · 22 older recalls to review</p>
+          <div class="note" style="right:16px; bottom:16px; width:210px">Built around the question she gets all day: "Is drug X safe?" Today's alerts are grouped by drug.</div>
+        </div>
+        <figcaption><h2>W6 · Drug first</h2><p>Search sits in the middle; today's alerts are chips, grouped by drug.</p><p class="clicks">Best for: prescriber and nurse questions during the day. Risk: the morning run is less obvious.</p></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h3 class="sec">A quiet day (the most common day)</h3>
+    <div class="grid">
+      <figure>
+        <div class="screen">
+          <div class="bar"><span>Morning Run</span><span>Data as of 19 Nov 06:00 · <span class="link">Under the hood</span></span></div>
+          <div class="big">Good morning. Nothing needs you today.</div>
+          <div class="stack">
+            <div class="row"><span><span class="marker">✓</span> <b>Recalls on our shelf</b> &nbsp;none new · 22 older to review when you have time</span></div>
+            <div class="row"><span><span class="marker">✓</span> <b>New side effects not on the label</b> &nbsp;none new</span></div>
+            <div class="row"><span><span class="marker">✓</span> <b>Changed since yesterday</b> &nbsp;Nothing new</span></div>
+          </div>
+          <p style="margin-top:16px"><span class="btn main">Sign off this morning</span> &nbsp; <span class="link">Review older recalls</span></p>
+          <div class="note" style="right:16px; bottom:16px; width:200px">With colour later: no red anywhere on this screen. A calm day should look calm (alarm fatigue).</div>
+        </div>
+        <figcaption><h2>W1 on a quiet day</h2><p>One click, done, and the sign-off proves she checked.</p></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h3 class="sec">The item screen (shared by every layout)</h3>
+    <div class="grid">
+      <figure>
+        <div class="screen">
+          <div class="bar"><span>← Today · 1 of 7</span><span>Class I recall</span></div>
+          <div class="big">Fentanyl patch 25 mcg/h (Alvogen)</div>
+          <div class="facts" style="font-size:14px">
+            <div><span>Problem</span>Patches can be stuck together in one pouch: a patient could get a double dose</div>
+            <div><span>Ours?</span>Yes. NDC 47781-424-47 is on our shelf. Recalled lot: 108319</div>
+            <div><span>Source</span><span class="link" style="width:auto;color:#444">FDA recall D-0245-2025</span> · started 31 Jan 2025, still ongoing</div>
+          </div>
+          <p><span class="btn">We hold this lot — pull stock</span> &nbsp;<span class="btn">Not our lot — close</span> &nbsp;<span class="btn">Check stock first — remind me at 2 pm</span></p>
+          <p class="mut"><span class="link">Show details</span> (full FDA text, all NDCs, how we matched)</p>
+          <div class="note" style="right:16px; bottom:16px; width:230px">3 facts, 1 source, 3 buttons. Each button is the decision <i>and</i> the reason: one click, then 10 s to undo.</div>
+        </div>
+        <figcaption><h2>Recall item</h2><p>Replaces today's 6-row evidence table and the separate reason chips.</p></figcaption>
+      </figure>
+
+      <figure>
+        <div class="screen">
+          <div class="bar"><span>← Today · 3 of 7</span><span>New side effect</span></div>
+          <div class="big">Semaglutide: sudden vision loss (NAION)</div>
+          <div class="facts" style="font-size:14px">
+            <div><span>Reports</span>394 reports, over 100 times more often than for other drugs</div>
+            <div><span>How sure</span>Strong: many reports, no warning signs in the data</div>
+            <div><span>Label</span>Not found in our 3 semaglutide labels · <span class="link" style="width:auto;color:#444">FAERS reports</span></div>
+          </div>
+          <p><span class="btn">Send to P&amp;T</span> &nbsp;<span class="btn">Watch it — tell me if it grows</span> &nbsp;<span class="btn">Already known — dismiss</span></p>
+          <p class="mut"><span class="link">Show details</span> (PRR, confidence range, IC025, top sender, what was left out)</p>
+          <div class="note" style="right:16px; bottom:16px; width:230px">Statistics are behind "Show details". The main view says "how sure" in words, from the outlier check (D052).</div>
+        </div>
+        <figcaption><h2>Side-effect item</h2><p>The numbers stay true but sit behind "Show details", for P&amp;T and the boss.</p></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h3 class="sec">Next</h3>
+    <p class="lede">Pick 1–2 first screens (a mix is fine, e.g. W1 + W3). Then: colour and type with the rules (60-30-10, one colour = one meaning, no red on a quiet day), a blind click test with the safety-officer persona, then React.</p>
+  </section>
+</div>
+</body>
+</html>

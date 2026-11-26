@@ -1,22 +1,45 @@
-import React from "react";
-// import { useOsdkClient } from "@osdk/react";
-import css from "./Home.module.css";
-import Header from "@/components/Header";
-import NextSteps from "@/components/NextSteps";
-import Osdk from "@/components/Osdk";
-import Spike from "@/components/Spike";
+// MSSM Morning Run (D056, D050): two surfaces only. 1 · the officer's guided run · 2 · Under the hood (cost, left out, health).
+import { useOsdkClient } from "@osdk/react";
+import React, { useEffect, useState } from "react";
+import { loadRun, type Run } from "@/run/data";
+import { MorningRun } from "@/run/MorningRun";
+import { UnderTheHood } from "@/run/UnderTheHood";
+import "@/run/run.css";
+
+function freshness(run: Run): string {
+  const asOf = run.sources.map((s) => `${String(s.source).split(" ")[0]} ${String(s.asOf ?? "").replace(/^through /, "")}`);
+  return asOf.join(" · ");
+}
 
 function Home(): React.ReactElement {
-  // See Ontology and Platform SDK docs in Developer Console on how to
-  // use the client object to access Ontology resources and platform APIs
-  // const client = useOsdkClient();
+  const client = useOsdkClient();
+  const [run, setRun] = useState<Run | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<"run" | "hood">("run");
+  const [practice, setPractice] = useState(true);
+  const [filter, setFilter] = useState("");
+
+  useEffect(() => {
+    loadRun(client).then(setRun, (e: unknown) => setError(String(e)));
+  }, [client]);
 
   return (
-    <div className={css.home}>
-      <Header />
-      <Osdk />
-      <Spike />
-      <NextSteps />
+    <div className="app">
+      <header className="top">
+        <b>MSSM · Morning Run</b>
+        <input aria-label="Drug lookup" placeholder="Drug lookup (e.g. semaglutide)" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <label className="toggle">
+          <input type="checkbox" checked={practice} onChange={(e) => setPractice(e.target.checked)} /> Practice mode (check, don't save)
+        </label>
+        <button className={view === "hood" ? "on" : ""} onClick={() => setView(view === "run" ? "hood" : "run")}>
+          {view === "run" ? "Under the hood" : "← Back to the run"}
+        </button>
+      </header>
+      {run && <p className="fresh">Data as of: {freshness(run)}</p>}
+      {error && <p className="toast bad">Could not load: {error}</p>}
+      {!run && !error && <p className="muted pad">Building today's run…</p>}
+      {run && view === "run" && <MorningRun run={run} practice={practice} filter={filter} />}
+      {run && view === "hood" && <UnderTheHood run={run} />}
     </div>
   );
 }

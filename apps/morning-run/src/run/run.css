@@ -1,0 +1,73 @@
+/* Morning Run styles. Every colour is paired with a word (colour-blind safe, D056). */
+:root {
+  --red: #b42318;
+  --red-bg: #fef3f2;
+  --amber: #dc6803;
+  --amber-bg: #fffaeb;
+  --grey: #667085;
+  --grey-bg: #f2f4f7;
+  --ink: #101828;
+  --muted: #667085;
+  --line: #e4e7ec;
+  --accent: #175cd3;
+}
+#root { max-width: 1180px; width: 100%; padding: 0 16px; }
+#root-container { align-items: flex-start; }
+body { background: #fcfcfd; color: var(--ink); }
+.app { font-size: 15px; line-height: 1.45; }
+.top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.top input[type="text"], .top input:not([type]) { flex: 1; min-width: 180px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; }
+.top .toggle { color: var(--muted); font-size: 13px; }
+button { padding: 6px 12px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; font: inherit; }
+button.on, button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.ghost { color: var(--muted); }
+button:disabled { opacity: 0.5; }
+.fresh { color: var(--muted); font-size: 13px; margin: 6px 0 12px; }
+.muted { color: var(--muted); }
+.pad { padding: 24px 0; }
+.runwrap { display: flex; gap: 16px; }
+.rail { display: flex; flex-direction: column; gap: 4px; width: 44px; flex: none; }
+.rail button { padding: 4px; font-size: 12px; }
+.rail button.cur { outline: 2px solid var(--accent); }
+.stage { flex: 1; min-width: 0; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 2px; }
+.dot-red { background: var(--red); }
+.dot-amber { background: var(--amber); }
+.dot-grey { background: var(--grey); }
+.sev { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-right: 4px; }
+.scan h2, .finish h2 { margin: 8px 0 4px; }
+.since { background: var(--grey-bg); padding: 8px 12px; border-radius: 6px; }
+.scanlist { padding-left: 20px; }
+.scanlist li { margin: 6px 0; }
+.card { border: 1px solid var(--line); border-left-width: 6px; border-radius: 8px; padding: 16px; background: #fff; }
+.card.sev-red { border-left-color: var(--red); }
+.card.sev-amber { border-left-color: var(--amber); }
+.card.sev-grey { border-left-color: var(--grey); }
+.cardhead { display: flex; justify-content: space-between; font-size: 13px; }
+.why { margin: 10px 0 4px; }
+.prev { background: var(--amber-bg); padding: 6px 10px; border-radius: 6px; }
+.card h3 { margin: 10px 0; }
+.ev { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; margin: 0 0 12px; }
+.ev dt { color: var(--muted); font-size: 13px; }
+.ev dd { margin: 0; }
+.ev .clip { max-height: 4.5em; overflow: auto; }
+.decide, .reasons { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.reasons { background: var(--grey-bg); padding: 8px; border-radius: 6px; }
+.batchlist { max-height: 240px; overflow: auto; font-size: 13px; }
+.toast { position: sticky; bottom: 12px; margin-top: 12px; background: var(--ink); color: #fff; padding: 8px 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 4px; }
+.toast button { margin-left: 8px; padding: 2px 8px; }
+.toast.bad { background: var(--red); }
+.packet { border-top: 1px solid var(--line); margin-top: 12px; }
+.hood { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; }
+.hood table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.hood td, .hood th { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+.hood .num { text-align: right; white-space: nowrap; }
+.note { background: var(--grey-bg); padding: 8px 10px; border-radius: 6px; font-size: 13px; }
+@media print {
+  .top, .rail, .fresh, .toast, .decide, button { display: none !important; }
+}
+.badges { display: inline; }
+.badge { display: inline-block; font-size: 13px; padding: 1px 8px; border-radius: 10px; margin-right: 6px; border: 1px solid; }
+.badge.ok { color: #067647; border-color: #abefc6; background: #ecfdf3; }
+.badge.warn { color: #b54708; border-color: #fedf89; background: var(--amber-bg); }
+.flagwhy { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }

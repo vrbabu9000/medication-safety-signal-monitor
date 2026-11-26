@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSSM Outbox Run</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* Concept D · "What leaves her desk". Prototype only: mock data, no sending, no Foundry calls. */
+:root{
+  --desk:#E9EEF1;      /* cool clinical grey-blue, the desk */
+  --paper:#FFFFFF;     /* slips and cards */
+  --ink:#13233A;       /* navy ink, body text */
+  --ink-2:#44546A;     /* secondary text, 7:1 on white */
+  --rule:#C5CFD8;
+  --red:#A1161B;  --red-bg:#FCE9E9;     /* Class I, overdue */
+  --amber:#7A4A00; --amber-bg:#FFF2D6;  /* Class II/III, due soon */
+  --teal:#0B5F5F; --teal-bg:#E1F2F1;    /* monitor / watch */
+  --green:#22602A; --green-bg:#E4F3E5;  /* confirmed, closed */
+  --blue:#1F4E8C; --blue-bg:#E6EEF8;    /* handed over, action */
+  --focus:#1F4E8C;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--desk);color:var(--ink);font:15px/1.45 "Public Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+a{color:var(--blue)}
+.sr{position:absolute;left:-9999px}
+
+/* Header */
+header{display:flex;align-items:center;gap:20px;padding:10px 20px;background:var(--paper);border-bottom:1px solid var(--rule)}
+header h1{font-size:16px;margin:0;font-weight:700;white-space:nowrap}
+header .asof{font-size:14px;color:var(--ink-2)}
+header input{flex:0 1 260px;font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--rule);border-radius:4px}
+.rulecheck{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;border:1px solid var(--rule);border-radius:4px;padding:5px 10px;background:var(--paper)}
+.rulecheck b{font-weight:700}
+.rulecheck.ok{border-color:var(--green);color:var(--green)}
+.rulecheck.bad{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+.hdrbtn{border:1px solid var(--rule);background:var(--paper);border-radius:4px;padding:6px 10px;font-size:14px}
+
+/* Three-column desk: queue | card | outbox */
+.desk{display:grid;grid-template-columns:272px minmax(0,1fr) 380px;gap:16px;padding:16px 20px;height:calc(100vh - 57px)}
+@media (max-width:1340px){.desk{grid-template-columns:240px minmax(0,1fr) 340px;gap:12px;padding:12px}}
+@media (max-width:980px){.desk{grid-template-columns:1fr;height:auto}}
+.col{overflow:auto;min-height:0}
+
+/* Queue */
+.queue h2,.outbox h2{font-size:15px;margin:0 0 6px;font-weight:700}
+.qgroup{margin-bottom:14px}
+.qgroup .gh{font-size:14px;color:var(--ink-2);margin:0 0 4px;display:flex;justify-content:space-between}
+.qitem{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:4px;padding:6px 8px;font-size:14px}
+.qitem:hover{background:#F6F8FA;border-color:var(--rule)}
+.qitem[aria-current="true"]{background:var(--paper);border-color:var(--ink)}
+.qitem .t{font-weight:600;margin-left:6px}
+.qitem .s{display:block;color:var(--ink-2)}
+.qitem.decided .t{text-decoration:line-through;text-decoration-color:var(--ink-2);font-weight:500}
+.tag{display:inline-block;font-size:14px;font-weight:600;padding:0 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap;line-height:1.5}
+.tag.red{color:var(--red);background:var(--red-bg)}
+.tag.amber{color:var(--amber);background:var(--amber-bg)}
+.tag.teal{color:var(--teal);background:var(--teal-bg)}
+.tag.green{color:var(--green);background:var(--green-bg)}
+.tag.blue{color:var(--blue);background:var(--blue-bg)}
+.tag.grey{color:var(--ink-2);background:#F1F4F6}
+.more{font-size:14px;color:var(--ink-2);padding:2px 8px}
+
+/* Centre card */
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:20px 24px;max-width:780px}
+.card .why{font-size:14px;color:var(--ink-2);margin:0 0 4px}
+.card h2{font-size:22px;line-height:1.25;margin:2px 0 4px;font-weight:700}
+.card .sub{margin:0 0 14px;color:var(--ink-2)}
+dl.ev{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin:0 0 14px;font-size:15px}
+dl.ev dt{color:var(--ink-2)}
+dl.ev dd{margin:0}
+.decide{border-top:1px solid var(--rule);padding-top:14px}
+.decide h3{font-size:15px;margin:0 0 8px}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:30px 1fr;gap:4px 10px;text-align:left;background:var(--paper);border:1px solid var(--rule);border-radius:5px;padding:10px 12px}
+.opt:hover{border-color:var(--ink)}
+.opt[aria-pressed="true"]{border:2px solid var(--ink);padding:9px 11px;background:#F6F8FA}
+.opt kbd{grid-row:span 2;align-self:start;font:600 14px "Public Sans";border:1px solid var(--ink-2);border-radius:3px;text-align:center;padding:1px 0}
+.opt .ol{font-weight:700}
+.opt .leaves{font-size:14px;color:var(--ink-2)}
+.reasons{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.chip{border:1px solid var(--ink);background:var(--paper);border-radius:14px;padding:4px 12px;font-size:14px}
+.chip:hover{background:var(--ink);color:#fff}
+.notice{font-size:14px;color:var(--ink-2);margin-top:10px}
+
+/* Open-loop card variant */
+.loopcard{border-left:6px solid var(--amber)}
+.loopcard.overdue{border-left-color:var(--red)}
+.loopcard.watch{border-left-color:var(--teal)}
+
+/* Outbox + slips */
+.outbox .sum{font-size:14px;color:var(--ink-2);margin:0 0 10px}
+.rgroup{margin-bottom:14px}
+.rgroup h3{font-size:14px;margin:0 0 6px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}
+.rgroup h3 span{font-weight:500;color:var(--ink-2)}
+/* The slip: a carbon-copy handoff with a tear-off stub. This is the one memorable element. */
+.slip{display:flex;flex-direction:column-reverse;background:var(--paper);border:1px solid var(--rule);border-radius:3px;margin-bottom:8px;position:relative}
+.slip .body{padding:10px 12px;font-size:14px;min-width:0}
+.slip .body .what{font-family:"Source Serif 4",Georgia,serif;font-size:15px;line-height:1.4;margin:0 0 6px}
+.slip .src{color:var(--ink-2);font-size:14px;margin:0}
+.slip .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.slip .acts button{border:1px solid var(--rule);background:var(--paper);border-radius:3px;padding:3px 8px;font-size:14px}
+.slip .acts button.primary{border-color:var(--blue);color:var(--blue);font-weight:600}
+.slip .stub{border-bottom:2px dashed var(--rule);padding:6px 12px;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;background:#FAFBFC}
+.slip .stub .due{color:var(--ink-2)}
+.slip.new{animation:drop .22s ease-out}
+@keyframes drop{from{transform:translateX(-14px);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.slip.new{animation:none}}
+
+/* Ledger drawer */
+.ledger{position:fixed;inset:auto 0 0 0;max-height:46vh;overflow:auto;background:var(--paper);border-top:2px solid var(--ink);padding:14px 20px;display:none;box-shadow:0 -6px 20px rgba(19,35,58,.12)}
+.ledger.open{display:block}
+.ledger table{width:100%;border-collapse:collapse;font-size:14px}
+.ledger th,.ledger td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.ledger th{color:var(--ink-2);font-weight:600}
+.ledger .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ledger .head h2{font-size:16px;margin:0}
+
+/* Finish */
+.finish h2{font-size:22px;margin:0 0 6px}
+.packet{border:1px solid var(--rule);border-radius:4px;padding:12px 14px;margin:10px 0}
+.packet h3{font-size:15px;margin:0 0 6px;display:flex;justify-content:space-between}
+.packet ol{margin:0;padding-left:20px;font-family:"Source Serif 4",Georgia,serif;font-size:15px}
+.packet li{margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:4px;font-size:14px;display:none}
+.toast.show{display:block}
+.toast button{background:none;border:1px solid #fff;color:#fff;border-radius:3px;margin-left:10px;padding:1px 8px}
+.mock{font-size:14px;color:var(--ink-2);font-style:italic}
+@media print{header,.queue,.outbox,.ledger,.toast,.noprint{display:none!important}.desk{display:block;height:auto}.card{border:none;max-width:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>MSSM Morning Run</h1>
+  <span class="asof">Data as of 06:10 · all sources OK</span>
+  <label class="sr" for="lookup">Drug lookup</label>
+  <input id="lookup" placeholder="Drug lookup, e.g. semaglutide">
+  <div id="rulecheck" class="rulecheck" role="status" aria-live="polite" title="The checkable rule, computed from the slips on this page"></div>
+  <button class="hdrbtn" id="ledgerBtn" aria-expanded="false" aria-controls="ledger">Ledger (L)</button>
+</header>
+
+<main class="desk">
+  <nav class="col queue" aria-label="Today's run"><div id="queue"></div></nav>
+  <section class="col" aria-label="Current item"><div id="centre"></div></section>
+  <aside class="col outbox" aria-label="Outbox: what leaves your desk"><div id="outbox"></div></aside>
+</main>
+
+<section id="ledger" class="ledger" aria-label="Ledger">
+  <div class="head"><h2>Ledger: who decided what, when, on which evidence</h2>
+    <div><button class="hdrbtn" onclick="window.print()">Print</button> <button class="hdrbtn" id="ledgerClose">Close</button></div></div>
+  <p class="mock" style="margin:0 0 8px">Append-only. A changed decision adds a new row that supersedes the old one; nothing is edited in place. In the build each row is a Foundry Action log entry.</p>
+  <table><thead><tr><th>Time</th><th>Who</th><th>Item</th><th>Decision · reason</th><th>Evidence snapshot</th><th>Left her desk as</th></tr></thead><tbody id="ledgerRows"></tbody></table>
+</section>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- Mock data (live counts from A027, 2026-11-18; item details marked as examples) ---------- */
+const NOW = new Date("2026-11-19T07:42:00");
+const COUNTS = {items:29, classI:2, recallsII:22, signals:5, backlog:36, batch:52, cantTell:49, active:126, signalsAll:1952, ranked:1070};
+
+const ITEMS = [
+ // Open loops from earlier days (example scenario: no decisions are saved yet; practice mode)
+ {id:"L1",kind:"loop",sev:"red",title:"Product C pull: buyer has not confirmed",sub:"Handed over Nov 16 16:05 to Pharmacy buying · due today 12:00",
+  loop:{slip:"S0",ask:"Did stock get pulled?"}},
+ {id:"L2",kind:"watch",sev:"teal",title:"Tramadol watch fired",sub:"You: Monitor, Nov 3 · trigger: new label version · fired: new tramadol label version",
+  watch:{trigger:"New label version",fired:"New tramadol label version found in DailyMed (Since yesterday)"}},
+ // Today's run
+ {id:"R1",kind:"recall",sev:"red",cls:"Class I",title:"Fentanyl transdermal patch",sub:"Class I recall on a product we hold · not reviewed",
+  ev:{"Why you see this":"Class I (serious harm possible) on a product we hold","Recall":"FDA enforcement record (mock ID D-0000-2027) · openFDA ↗","Lots":"As listed in the FDA record","Matched by":"NDC in recall text = our formulary NDC","How sure":"NDC match is exact · stock not checked (we have no inventory data)"}},
+ {id:"R2",kind:"recall",sev:"red",cls:"Class I",title:"Tirzepatide (compounded), Houston Rx",sub:"Class I recall on a product we hold · not reviewed",
+  ev:{"Why you see this":"Class I on a product we hold","Recall":"D-0040-2027 · openFDA ↗ (example from wireframe)","Lots":"As listed in the FDA record","Matched by":"NDC in recall text","How sure":"stock not checked"}},
+ {id:"R3",kind:"recall",sev:"amber",cls:"Class II",title:"Class II recall (example product A)",sub:"Class II on a product we hold · not reviewed",
+  ev:{"Why you see this":"Class II on a product we hold","Recall":"mock record · openFDA ↗","Matched by":"NDC in recall text","How sure":"stock not checked"}},
+ {id:"R4",kind:"recall",sev:"amber",cls:"Class III",title:"Class III recall (example product B)",sub:"Class III on a product we hold · not reviewed",
+  ev:{"Why you see this":"Class III on a product we hold","Recall":"mock record · openFDA ↗","Matched by":"NDC in recall text","How sure":"stock not checked"}},
+ {id:"G1",kind:"signal",sev:"red",title:"Semaglutide · NAION (optic-nerve damage)",sub:"Strong signal · FDA communication exists · always in the run",
+  ev:{"Why you see this":"Strong signal; FDA has a class-wide GLP-1 communication on NAION","Strength":"Reported more often than expected (PRR, cautious low end of 95% CI shown on the live card)","Searched and not found":"Label version on file · sections searched: Adverse Reactions, Warnings and Precautions · closest terms shown on the live card","FAERS":"2026Q1–2026Q2 · FDA record IDs on the live card","Note":"If the new class-wide wording is in a newer label version, this flag should clear on the next DailyMed pull"}},
+ {id:"G2",kind:"signal",sev:"amber",title:"Methadone · electroencephalogram abnormal",sub:"New strong signal · not in the label · #3 for methadone",
+  ev:{"Why you see this":"New strong signal, not in the label","Source":"FAERS 2026Q1–2026Q2 · rule prr_evans_v2","Searched and not found":"Label sections searched shown on the live card"}},
+ {id:"G3",kind:"signal",sev:"amber",title:"Strong signal (example 3)",sub:"New strong signal · not in the label",ev:{"Why you see this":"Example item","Source":"FAERS 2026Q1–2026Q2"}},
+];
+
+/* Each decision maps to the existing triage Action value (D056 engine) AND to the handoffs it produces. */
+const OPTIONS = {
+ recall:[
+  {k:"a",label:"Affects us: pull it",value:"escalated",leaves:"Buyer: pull + quarantine · Pharmacy tech: cabinet lockout · Nurse managers: unit notice",
+   reasons:["Lot in stock","Product on formulary","Needs pharmacy check"]},
+  {k:"n",label:"Not us",value:"dismissed",leaves:"Nothing leaves your desk. Ledger row with the evidence snapshot.",
+   reasons:["Not our NDC","Not stocked","Different lot"]},
+ ],
+ signal:[
+  {k:"d",label:"Dismiss",value:"dismissed",leaves:"Nothing leaves your desk. Ledger row only.",reasons:["Known effect, other wording","Too few reports","One sender"]},
+  {k:"m",label:"Monitor: watch it for me",value:"monitoring",leaves:"A watch addressed to you. Comes back when reports rise, a new FAERS quarter lands, or the label changes.",reasons:["Watch next quarter","Rising","Check with prescribers"]},
+  {k:"e",label:"Escalate to P&T",value:"escalated",leaves:"P&T agenda item, pre-filled with counts, label version searched and source links",reasons:["Take to P&T","Serious outcomes","FDA communication"]},
+ ],
+};
+const DUE = {"Class I":"today 12:00","Class II":"in 72 h","Class III":"in 7 days"};
+
+/* Slips already in the outbox (yesterday's example handoff that is still open). */
+let slips = [
+ {id:"S0",item:"L1",to:"Pharmacy buying",what:"Pull and quarantine all Class II recall (example product C) stock matching the recalled lots. Reply with quantity quarantined.",
+  src:"FDA enforcement record (mock ID) · NDC match · data as of Nov 16 06:10",due:"today 12:00",status:"handed",at:"Nov 16 16:05",sev:"amber"},
+];
+let ledger = [
+ {t:"Nov 16 16:04",who:"Dana R.",item:"Example product C (Class II)",dec:"Affects us · Lot in stock",snap:"FDA record (mock ID) · formulary NDC match · data as of Nov 16 06:10",out:"3 slips (buyer, tech, nurse managers)"},
+];
+let decided = {}; let current = "L1"; let pick = null; let undoTimer = null; let lastFresh = null;
+
+/* ---------- Checkable rule ---------- */
+function rule(){
+  const noDest = Object.values(decided).filter(d=>d && (d.value==="escalated"||d.value==="monitoring") && !slips.some(s=>s.item===d.id)).length;
+  const noSrc = slips.filter(s=>!s.src).length;
+  const noOwnerDue = slips.filter(s=>!s.to || !s.due).length;
+  const overdueHidden = slips.filter(s=>s.status==="overdue").filter(s=>!ITEMS.slice(0,2).some(i=>i.loop && i.loop.slip===s.id)).length;
+  const bad = noDest+noSrc+noOwnerDue+overdueHidden;
+  const el = document.getElementById("rulecheck");
+  el.className = "rulecheck " + (bad? "bad":"ok");
+  el.innerHTML = bad ? `<b>Rule broken:</b> ${noDest} decisions with no handoff · ${noSrc+noOwnerDue} slips missing source, owner or due`
+                     : `<b>Rule holds:</b> every handoff sourced, owned, due`;
+}
+
+/* ---------- Render ---------- */
+const $ = id => document.getElementById(id);
+function tagFor(i){
+  if(i.kind==="loop") return `<span class="tag red">Open</span>`;
+  if(i.kind==="watch") return `<span class="tag teal">Watch</span>`;
+  if(i.kind==="recall") return `<span class="tag ${i.sev}">${i.cls}</span>`;
+  return `<span class="tag ${i.sev}">${i.sev==="red"?"Signal, serious":"Signal"}</span>`;
+}
+function renderQueue(){
+  const g = (name,list,extra="") => `<div class="qgroup"><p class="gh"><span>${name}</span><span>${extra}</span></p>${list.map(i=>`
+    <button class="qitem ${decided[i.id]?"decided":""}" aria-current="${i.id===current}" onclick="go('${i.id}')">
+      ${tagFor(i)}<span class="t">${i.title}</span><span class="s">${decided[i.id]? "Done: "+decided[i.id].label : i.sub.split(" · ")[0]}</span></button>`).join("")}</div>`;
+  const loops = ITEMS.filter(i=>i.kind==="loop"||i.kind==="watch");
+  const recalls = ITEMS.filter(i=>i.kind==="recall");
+  const sig = ITEMS.filter(i=>i.kind==="signal");
+  $("queue").innerHTML = `<h2>Today: ${COUNTS.items} items + 2 open loops</h2>
+   <p class="more" style="padding:0 0 8px">Since yesterday: 1 handoff due today · 1 watch fired · new tramadol label version · no new FAERS quarter</p>
+   ${g("Open loops (your earlier handoffs)",loops,"first")}
+   ${g("Recalls on products we hold",recalls,`${COUNTS.classI+COUNTS.recallsII}`)}
+   <p class="more">+ 20 more Class II/III in the live run</p>
+   ${g("Strong signals",sig,`5 of ${COUNTS.backlog} backlog`)}
+   <p class="more">+ 2 more signals in the live run</p>
+   <div class="qgroup"><p class="gh"><span>At the end</span></p>
+    <button class="qitem" aria-current="${current==="B"}" onclick="go('B')"><span class="tag grey">Batch</span><span class="t">${COUNTS.batch} recalls match none of our NDCs</span><span class="s">Mark "not us" in one step</span></button>
+    <button class="qitem" aria-current="${current==="C"}" onclick="go('C')"><span class="tag amber">Ask buyer</span><span class="t">${COUNTS.cantTell} recalls we couldn't match</span><span class="s">One list goes to the buyer</span></button>
+    <button class="qitem" aria-current="${current==="F"}" onclick="go('F')"><span class="tag blue">Finish</span><span class="t">What left your desk today</span></button>
+   </div>`;
+}
+function renderCentre(){
+  const c = $("centre");
+  if(current==="F") return c.innerHTML = finishHTML();
+  if(current==="B") return c.innerHTML = batchHTML();
+  if(current==="C") return c.innerHTML = cantTellHTML();
+  const i = ITEMS.find(x=>x.id===current);
+  if(i.kind==="loop"){
+    const s = slips.find(x=>x.id===i.loop.slip);
+    const closed = s.status==="confirmed";
+    return c.innerHTML = `<article class="card loopcard ${s.status==="overdue"?"overdue":""}">
+      <p class="why">Open loop · you handed this over ${s.at} <span class="mock">(example scenario: no live handoffs exist yet)</span></p>
+      <h2>${i.loop.ask}</h2><p class="sub">${i.title.split(":")[0]} · to ${s.to} · due ${s.due}</p>
+      <dl class="ev"><dt>What you asked</dt><dd style="font-family:'Source Serif 4',serif">${s.what}</dd>
+      <dt>Source</dt><dd>${s.src}</dd><dt>Status</dt><dd>${statusTag(s)}</dd></dl>
+      <div class="decide"><h3>Close the loop</h3>${closed? `<p>Closed: ${s.note}</p>` : `
+       <div class="opts">
+        <button class="opt" onclick="confirmSlip('S0','Buyer confirmed: 3 boxes quarantined, return label printed')"><kbd>Y</kbd><span class="ol">Yes, buyer confirmed</span><span class="leaves">Records who confirmed and the quantity. The slip closes. Counts toward "notice to closure" for the monthly recall report.</span></button>
+        <button class="opt" onclick="nudge('S0')"><kbd>R</kbd><span class="ol">Not yet: remind the buyer</span><span class="leaves">Copies a short reminder with the same sources. Due time stays; the loop stays first in tomorrow's run if still open.</span></button>
+       </div>`}
+       <p class="notice">Pilot: you record the buyer's reply yourself (phone or Teams). Later: the buyer confirms in their own Foundry view.</p></div></article>`;
+  }
+  if(i.kind==="watch"){
+    return c.innerHTML = `<article class="card loopcard watch">
+      <p class="why">A watch you set came back</p><h2>${i.title}</h2><p class="sub">${i.sub}</p>
+      <dl class="ev"><dt>Your trigger</dt><dd>${i.watch.trigger}</dd><dt>What happened</dt><dd>${i.watch.fired}</dd>
+      <dt>Your earlier decision</dt><dd>Monitor · "Watch next quarter" · Nov 3 (ledger row ↗)</dd></dl>
+      <div class="decide"><h3>What now?</h3><div class="opts">
+       <button class="opt" onclick="closeWatch('Label now mentions it: watch closed')"><kbd>C</kbd><span class="ol">Label now covers it: close the watch</span><span class="leaves">Ledger row. Nothing leaves your desk.</span></button>
+       <button class="opt" onclick="closeWatch('Kept watching until next FAERS quarter')"><kbd>K</kbd><span class="ol">Keep watching</span><span class="leaves">The watch stays, with the new label version as its baseline.</span></button>
+      </div></div></article>`;
+  }
+  const opts = OPTIONS[i.kind];
+  const d = decided[i.id];
+  c.innerHTML = `<article class="card">
+    <p class="why">${i.sub}</p><h2>${i.title}</h2>
+    <p class="sub">${tagFor(i)} ${i.kind==="recall"? "Due if it affects us: "+DUE[i.cls] : "Budget: 5 a day · red items never capped"}</p>
+    <dl class="ev">${Object.entries(i.ev).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+    <div class="decide"><h3>${d? "Decided: "+d.label+" · "+d.reason : "Decide. Each choice shows what will leave your desk."}</h3>
+     ${d? "" : `<div class="opts">${opts.map(o=>`<button class="opt" aria-pressed="${pick&&pick.value===o.value}" onclick="choose('${o.value}')"><kbd>${o.k.toUpperCase()}</kbd><span class="ol">${o.label}</span><span class="leaves">Leaves your desk: ${o.leaves}</span></button>`).join("")}</div>
+     ${pick? `<div class="reasons"><span>Reason (required, confirms):</span>${pick.reasons.map((r,n)=>`<button class="chip" onclick="decide('${r.replace(/'/g,"\\'")}')">${n+1} · ${r}</button>`).join("")}</div>`:""}`}
+     <p class="notice">Saved through the existing triage Action after a 10-second undo. The slips are drafts until you hand them over.</p>
+    </div></article>`;
+}
+function statusTag(s){
+  return {drafted:`<span class="tag grey">Drafted</span>`,handed:`<span class="tag blue">Handed over ${s.at}</span>`,
+          overdue:`<span class="tag red">Overdue</span>`,confirmed:`<span class="tag green">Confirmed ${s.cAt||""}</span>`,
+          watch:`<span class="tag teal">Watching</span>`,agenda:`<span class="tag blue">On P&T agenda</span>`}[s.status];
+}
+function renderOutbox(){
+  const groups = {};
+  slips.forEach(s=>(groups[s.to] ||= []).push(s));
+  const open = slips.filter(s=>!["confirmed"].includes(s.status)).length;
+  const drafted = slips.filter(s=>s.status==="drafted").length;
+  $("outbox").innerHTML = `<h2>Outbox: what leaves your desk</h2>
+   <p class="sum">${open} open · ${drafted} drafted, not handed over yet</p>
+   ${drafted? `<p><button class="hdrbtn" onclick="handAll()">Hand over all ${drafted} drafts</button></p>`:""}
+   ${Object.entries(groups).map(([to,list])=>`<div class="rgroup"><h3>${to} <span>${list.length}</span></h3>
+     ${list.map(s=>`<div class="slip ${s.id===lastFresh?"new":""}" id="${s.id}">
+       <div class="body"><p class="what">${s.what}</p><p class="src">Source: ${s.src}</p>
+        <div class="acts">${s.status==="drafted"? `<button class="primary" onclick="hand('${s.id}')">Hand over</button><button onclick="copySlip('${s.id}')">Copy text</button>`:
+          s.status==="confirmed"? "" : `<button onclick="copySlip('${s.id}')">Copy text</button>`}</div></div>
+       <div class="stub">${statusTag(s)}<span class="due">${s.status==="watch"?"Comes back: "+s.due : "Due "+s.due}</span></div></div>`).join("")}</div>`).join("")}
+   ${slips.length? "" : `<p class="sum">Nothing has left your desk yet. Decide an item and its handoffs appear here, already filled in.</p>`}`;
+  lastFresh = null;
+}
+function render(){renderQueue();renderCentre();renderOutbox();rule();renderLedger();}
+
+/* ---------- Actions ---------- */
+function go(id){current=id;pick=null;render();}
+function choose(v){const i=ITEMS.find(x=>x.id===current);pick=OPTIONS[i.kind].find(o=>o.value===v);renderCentre();}
+function slipsFor(i,o,reason){
+  const src = (i.ev && (i.ev["Recall"]||i.ev["Source"]||i.ev["FAERS"])) + " · data as of 06:10 today";
+  const out=[]; const mk=(to,what,due,status="drafted")=>out.push({id:"S"+Math.random().toString(36).slice(2,7),item:i.id,to,what,src,due,status,sev:i.sev});
+  if(i.kind==="recall" && o.value==="escalated"){
+    mk("Pharmacy buying",`Pull and quarantine ${lc(i.title)} stock matching the recalled lots. Return or destroy as the notice says. Reply with quantity quarantined.`,DUE[i.cls]);
+    mk("Pharmacy tech (cabinets)",`Lock out ${lc(i.title)} in every automated dispensing cabinet that stocks it.`,DUE[i.cls]);
+    mk("Nurse managers",`${i.cls} recall: ${i.title}. Do not use; pharmacy is removing stock. Call pharmacy if a patient needs an alternative.`,DUE[i.cls]);
+  }
+  if(i.kind==="signal" && o.value==="escalated") mk("P&T agenda",`${i.title}. Reported in FAERS more than expected; not found in the label sections searched. Reason: ${reason}. Ask: review label and order-set guidance.`,"next P&T meeting (Dec 4, example)","drafted");
+  if(i.kind==="signal" && o.value==="monitoring") mk("Watchlist (you)",`Watch ${i.title}. Bring back if reports rise, a new FAERS quarter lands, or the label changes.`,"new FAERS quarter or label change","watch");
+  return out;
+}
+function decide(reason){
+  const i=ITEMS.find(x=>x.id===current); const o=pick;
+  decided[i.id]={id:i.id,value:o.value,label:o.label,reason};
+  const made=slipsFor(i,o,reason); slips=slips.concat(made); if(made[0]) lastFresh=made[0].id;
+  ledger.unshift({t:"Nov 19 "+time(),who:"Dana R.",item:i.title+(i.cls?" ("+i.cls+")":""),dec:o.label+" · "+reason,snap:Object.values(i.ev).slice(1,3).join(" · ")+" · data as of 06:10",out: made.length? made.length+" slip"+(made.length>1?"s":"")+" ("+made.map(s=>s.to).join(", ")+")" : "nothing (ledger only)"});
+  toast(`Saved in 10 s: ${o.label} · ${reason}${made.length? " · "+made.length+" handoff"+(made.length>1?"s":"")+" drafted":""}`, ()=>{delete decided[i.id];slips=slips.filter(s=>!made.includes(s));ledger.shift();current=i.id;render();});
+  const order=ITEMS.map(x=>x.id).concat(["B","C","F"]);
+  const next=order.slice(order.indexOf(i.id)+1).find(id=>!decided[id]);
+  current=next||"F"; pick=null; render();
+}
+function hand(id){const s=slips.find(x=>x.id===id); s.status = s.to==="P&T agenda"?"agenda":"handed"; s.at=time(); render(); toast(`Handed over to ${s.to}. Copy the text or print it; nothing is sent from this prototype.`);}
+function handAll(){slips.filter(s=>s.status==="drafted").forEach(s=>{s.status=s.to==="P&T agenda"?"agenda":"handed";s.at=time();}); render(); toast("All drafts handed over. Each one stays open until its owner confirms.");}
+function confirmSlip(id,note){const s=slips.find(x=>x.id===id); s.status="confirmed"; s.cAt=time(); s.note=note; decided["L1"]={id:"L1",value:"closed",label:"Closed",reason:note};
+  ledger.unshift({t:"Nov 19 "+time(),who:"Dana R. (recorded buyer reply)",item:"Example product C pull",dec:"Loop closed · "+note,snap:"Slip handed over Nov 16 16:05 · notice to closure: 2 days 16 h",out:"closed"}); render();}
+function nudge(id){copySlip(id); toast("Reminder text copied. The loop stays open and first in line.");}
+function closeWatch(note){decided["L2"]={id:"L2",value:"closed",label:"Watch",reason:note};
+  ledger.unshift({t:"Nov 19 "+time(),who:"Dana R.",item:"Tramadol watch",dec:note,snap:"New DailyMed label version (Since yesterday)",out:"nothing (ledger only)"}); current="R1"; render();}
+function copySlip(id){const s=slips.find(x=>x.id===id); const txt=`To: ${s.to}\n${s.what}\nSource: ${s.src}\nDue: ${s.due}\nFrom: Dana R., medication safety`;
+  try{navigator.clipboard.writeText(txt)}catch(e){} toast("Slip text copied with its source line.");}
+function batchHTML(){return `<article class="card"><p class="why">End of run · one step</p><h2>${COUNTS.batch} recalls for our ingredients match none of our NDCs</h2>
+  <p class="sub">Never batched: Class I · recalls whose NDC we couldn't read (${COUNTS.cantTell}, next item) · firms we buy from · anything new since the last batch.</p>
+  <div class="decide"><div class="opts"><button class="opt" onclick="batchDone()"><kbd>N</kbd><span class="ol">Mark all ${COUNTS.batch} "not us" · reason: Not our NDC</span><span class="leaves">Leaves your desk: nothing. The list of ${COUNTS.batch} is saved with the ledger row as the evidence snapshot.</span></button></div></div></article>`;}
+function batchDone(){decided["B"]=1; ledger.unshift({t:"Nov 19 "+time(),who:"Dana R.",item:`${COUNTS.batch} recalls (batch)`,dec:"Not us · Not our NDC",snap:`List of ${COUNTS.batch} record IDs saved`,out:"nothing (ledger only)"}); current="C"; render();}
+function cantTellHTML(){return `<article class="card"><p class="why">End of run · you can't decide these alone</p><h2>${COUNTS.cantTell} recalls we couldn't match: no readable NDC in the recall text</h2>
+  <p class="sub">You don't have purchase history. The buyer does. So the list leaves your desk, not your head.</p>
+  <div class="decide"><div class="opts"><button class="opt" onclick="cantTellDone()"><kbd>B</kbd><span class="ol">Ask the buyer to check these ${COUNTS.cantTell} against purchases</span><span class="leaves">Leaves your desk: one slip to Pharmacy buying with the ${COUNTS.cantTell} firms, products and FDA record links. Each one the buyer marks "we bought it" comes back into your run as a recall card.</span></button></div></div></article>`;}
+function cantTellDone(){decided["C"]=1; const s={id:"SC",item:"C",to:"Pharmacy buying",what:`Check these ${COUNTS.cantTell} recalls against our purchase history (no readable NDC in the recall text). Mark each: bought / not bought.`,src:`${COUNTS.cantTell} FDA enforcement records, list attached · data as of 06:10 today`,due:"in 3 days",status:"drafted"};
+  slips.push(s); lastFresh="SC"; ledger.unshift({t:"Nov 19 "+time(),who:"Dana R.",item:`${COUNTS.cantTell} recalls, couldn't tell`,dec:"Sent to buyer for purchase check",snap:`List of ${COUNTS.cantTell} record IDs`,out:"1 slip (Pharmacy buying)"}); current="F"; render();}
+function finishHTML(){
+  const by={}; slips.forEach(s=>(by[s.to] ||= []).push(s));
+  const n=Object.keys(decided).length;
+  return `<article class="card finish"><p class="why">Finish</p><h2>${slips.length} handoffs left your desk. ${slips.filter(s=>s.status!=="confirmed").length} are still open.</h2>
+   <p class="sub">${n} decisions today · ledger saved · open handoffs come back first tomorrow until their owner confirms.</p>
+   ${Object.entries(by).map(([to,l])=>`<div class="packet"><h3>${to} <button class="hdrbtn noprint" onclick="window.print()">Print</button></h3><ol>${l.map(s=>`<li>${s.what} <span class="mock">Source: ${s.src}. Due ${s.due}.</span></li>`).join("")}</ol></div>`).join("")}
+   <p class="notice">Tomorrow: signal backlog ${COUNTS.backlog-5} strong left at 5 a day.</p></article>`;
+}
+function renderLedger(){$("ledgerRows").innerHTML=ledger.map(r=>`<tr><td>${r.t}</td><td>${r.who}</td><td>${r.item}</td><td>${r.dec}</td><td>${r.snap}</td><td>${r.out}</td></tr>`).join("");}
+function lc(t){return t.charAt(0).toLowerCase()+t.slice(1);}
+function time(){const d=new Date();return d.toTimeString().slice(0,5);}
+function toast(msg,undo){const t=$("toast"); t.innerHTML=msg+(undo?` <button id="undoBtn">Undo</button>`:""); t.classList.add("show");
+  if(undo) $("undoBtn").onclick=()=>{undo();t.classList.remove("show");};
+  clearTimeout(undoTimer); undoTimer=setTimeout(()=>t.classList.remove("show"),10000);}
+function toggleLedger(){const l=$("ledger"); const o=!l.classList.contains("open"); l.classList.toggle("open",o); $("ledgerBtn").setAttribute("aria-expanded",o);}
+$("ledgerBtn").onclick=toggleLedger; $("ledgerClose").onclick=toggleLedger;
+
+/* Keyboard: option keys, 1–3 for reason chips, L for ledger. */
+window.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT") return;
+  const k=e.key.toLowerCase(); if(k==="l") return toggleLedger();
+  const i=ITEMS.find(x=>x.id===current);
+  if(current==="L1" && k==="y") return confirmSlip("S0","Buyer confirmed: 3 boxes quarantined, return label printed");
+  if(current==="L2" && (k==="c"||k==="k")) return closeWatch(k==="c"?"Label now mentions it: watch closed":"Kept watching until next FAERS quarter");
+  if(current==="B" && k==="n") return batchDone();
+  if(current==="C" && k==="b") return cantTellDone();
+  if(!i || !OPTIONS[i.kind] || decided[i.id]) return;
+  const o=OPTIONS[i.kind].find(x=>x.k===k); if(o){pick=o;renderCentre();return;}
+  const n=Number(k)-1; if(pick && n>=0 && n<pick.reasons.length) decide(pick.reasons[n]);
+});
+render();
+</script>
+</body>
+</html>

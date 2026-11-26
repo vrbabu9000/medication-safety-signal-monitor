@@ -1,0 +1,41 @@
+flowchart LR
+  subgraph IN["What arrives (how often our data changes)"]
+    R["FDA recalls<br/>weekly"]
+    F["FAERS reports<br/>quarterly"]
+    L["DailyMed labels<br/>daily"]
+    Q["A question from a<br/>prescriber or nurse<br/>any time"]
+  end
+
+  subgraph WF1["WF1 Recall case (days)"]
+    direction TB
+    R1["1 Receive<br/>matched to our products"] --> R2{"2 Assess<br/>do we hold it?"}
+    R2 -- "Not us + reason" --> RC["7 Closed<br/>with dates"]
+    R2 -- "Affects us" --> R3["3-6 Pull, notify,<br/>replace, return<br/>(checklist)"]
+    R3 --> RC
+  end
+
+  subgraph WF2["WF2 Signal review (weeks)"]
+    direction TB
+    S1["1 New or changed<br/>since last quarter"] --> S2{"2 Screen"}
+    S2 -- "Dismiss + reason" --> SD["Closed"]
+    S2 -- "Open" --> S3["3 Investigate<br/>label passage vs AI,<br/>FAERS counts, outliers"]
+    S3 --> S4{"4 Decide"}
+    S4 -- "Dismiss" --> SD
+    S4 -- "Watch" --> W
+    S4 -- "To committee" --> S5["5 P&T / safety<br/>committee"] --> S6["6 Outcome<br/>recorded"]
+  end
+
+  W["WF3 Watch list<br/>re-opens only when<br/>its data changes"]
+  M["WF4 Monthly<br/>committee report<br/>time to close, escalations"]
+  LK["WF5 Drug lookup"]
+  A["WF6 Trust and audit<br/>health, decision history,<br/>cost, left out"]
+
+  R --> R1
+  F --> S1
+  L -- "label now mentions it" --> W
+  W -- "changed" --> S2
+  Q --> LK
+  RC --> M
+  S6 --> M
+  SD --> M
+  M --> A

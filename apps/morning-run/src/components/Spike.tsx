@@ -30,7 +30,7 @@ function Spike(): React.ReactElement {
       await timed("count signals", () => client(MssmSignal).aggregate({ $select: { $count: "unordered" } }), (r) => `${r.$count}`);
       await timed("count recalls", () => client(MssmRecall).aggregate({ $select: { $count: "unordered" } }), (r) => `${r.$count}`);
       const s = await timed("5 signals", () => client(MssmSignal).fetchPage({ $pageSize: 5 }), (r) => `${r.data.length} rows`);
-      if (s) setSignals(s.data.map((o) => String(o.$title ?? o.$primaryKey)));
+      if (s) {setSignals(s.data.map((o) => String(o.$title ?? o.$primaryKey)));}
       // Action check, validate only: nothing is written to the Ontology.
       const first = s?.data[0];
       if (first) {
@@ -51,7 +51,7 @@ function Spike(): React.ReactElement {
         );
       }
       const r = await timed("5 recalls", () => client(MssmRecall).fetchPage({ $pageSize: 5 }), (x) => `${x.data.length} rows`);
-      if (r) setRecalls(r.data.map((o) => String(o.$title ?? o.$primaryKey)));
+      if (r) {setRecalls(r.data.map((o) => String(o.$title ?? o.$primaryKey)));}
       // F4 check: can the same Action record a recall decision? Validate only.
       const rec = r?.data[0];
       if (rec) {

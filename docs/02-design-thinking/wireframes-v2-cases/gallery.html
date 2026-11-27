@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case wireframes v2</title>
+<style>
+  /* Wireframes: grey only, real words. Colour comes after you pick (design rules v1, step 4). */
+  :root { --ink:#222; --mut:#666; --line:#bdbdbd; --paper:#fafafa; --note:#1d4ed8; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .page { max-width: 1000px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h3.sec { font-size: 18px; margin: 40px 0 12px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+  .lede { color: var(--mut); max-width: 72ch; margin: 0 0 20px; }
+  table.score { border-collapse: collapse; width: 100%; margin: 0 0 8px; font-size: 15px; }
+  .score th, .score td { border-bottom: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; }
+  .score td.n { text-align: center; white-space: nowrap; }
+  .pass { font-weight: 600; } .warn { color: #7a4a00; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 40px; }
+  figure { margin: 0; }
+  figcaption h2 { font-size: 20px; margin: 10px 0 2px; }
+  figcaption p { margin: 2px 0; color: var(--mut); font-size: 15px; }
+  figcaption .clicks { color: var(--note); }
+  .screen { border: 2px solid #999; border-radius: 6px; background: var(--paper); padding: 16px 20px; position: relative; font-size: 14px; min-height: 420px; }
+  .bar { display:flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--mut); font-size: 13px; border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 12px; }
+  .big { font-size: 21px; font-weight: 600; margin: 4px 0 12px; }
+  .row { border: 1px solid var(--line); background: #fff; border-radius: 4px; padding: 8px 12px; margin: 0 0 7px; display:flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .mut { color: var(--mut); }
+  .btn { display:inline-block; border: 1.5px solid #555; border-radius: 4px; padding: 6px 11px; background: #fff; font-weight: 600; margin: 0 6px 6px 0; }
+  .btn.main { background: #444; color: #fff; border-color: #444; }
+  .btn.s { padding: 3px 8px; font-weight: 500; font-size: 13px; }
+  .link { text-decoration: underline; color: #444; }
+  .marker { display:inline-block; width: 1.2em; text-align:center; }
+  .cols { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 16px; }
+  .box { border: 1px solid var(--line); background:#fff; border-radius: 4px; padding: 10px 12px; margin-bottom: 10px; }
+  .box h4 { margin: 0 0 6px; font-size: 13px; color: var(--mut); font-weight: 600; }
+  .quote { border-left: 3px solid #999; padding-left: 8px; margin: 4px 0; }
+  .hist { font-size: 13px; color: var(--mut); margin: 0; padding-left: 18px; }
+  .note { color: var(--note); font: italic 13px/1.35 system-ui; border: 1px dashed var(--note); border-radius: 4px; padding: 6px 8px; margin-top: 10px; background: #fff; }
+  .field { border: 1px solid var(--line); background: #fff; border-radius: 4px; padding: 6px 8px; color: #999; margin: 4px 0 8px; }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } .screen { min-height: 0; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Case wireframes v2: S1 Home, S3 Recall case, S5 Signal case</h1>
+  <p class="lede">Grey on purpose: layout and clicks first, colour after you pick (<a href="../design-rules-v1.md">design rules v1</a>). Built on the agreed case workflow (<a href="../../06-decisions/DECISIONS.md">D059</a>) and the live MSSM Case object and Actions (D060, C3–C6). Real items from Foundry today: Class I recall <b>D-0245-2025</b> (Alvogen fentanyl patch) and the semaglutide · optic nerve signal (NAION). Case states, dates and history in the screens are made up to show each state. Blue dashed notes explain the idea.</p>
+
+  <table class="score">
+    <thead><tr><th>Path from the <a href="../screen-inventory-v1.md">screen inventory</a></th><th>Inventory budget</th><th>These wireframes</th><th>Check</th></tr></thead>
+    <tbody>
+      <tr><td>Quiet week: nothing new, nothing waiting</td><td class="n">0</td><td class="n">0</td><td class="pass">Pass</td></tr>
+      <tr><td>Recall affects us, first visit (S1 → S3 → decide)</td><td class="n">3</td><td class="n">2</td><td class="pass">Pass (row opens S3 directly)</td></tr>
+      <tr><td>Weekly recall, nothing affects us</td><td class="n">1 + 2 each</td><td class="n">1 + 1 each</td><td class="pass">Pass ("Not us" button closes it)</td></tr>
+      <tr><td>Same case days later: tick a step</td><td class="n">2</td><td class="n">2</td><td class="pass">Pass</td></tr>
+      <tr><td>Close a recall case (last tick → Close)</td><td class="n">2</td><td class="n">2</td><td class="pass">Pass</td></tr>
+      <tr><td>Investigate and decide a signal (list → S5 → decide)</td><td class="n">2</td><td class="n">2</td><td class="pass">Pass</td></tr>
+      <tr><td>Record committee outcome (S1 → S5 → outcome)</td><td class="n">2</td><td class="n">2</td><td class="pass">Pass</td></tr>
+      <tr><td>Watched item changed (S1 → S5)</td><td class="n">1</td><td class="n">1 (+1 to re-open)</td><td class="warn">Meets budget to see it; re-open is a 2nd click on purpose</td></tr>
+    </tbody>
+  </table>
+  <p class="lede">Counts come from walking the wireframes, not from a user. Things on each first view: S1 = 6, S3 = 7, S5 = 7 (limit 7). One main button per screen.</p>
+
+  <h3 class="sec">S1 · Home: what is waiting</h3>
+  <div class="grid">
+    <figure>
+      <div class="screen">
+        <div class="bar"><span>MSSM · Cases</span><span>Data as of: recalls 26 Nov · FAERS 2026Q2 · <span class="link">Under the hood</span></span></div>
+        <div class="big">2 things need you today.</div>
+        <div class="row"><span><span class="marker">●</span> <b>New recalls on products we hold</b> &nbsp;2 this week, both Class I</span><span class="btn s">Open list</span></div>
+        <div class="row"><span><span class="marker">●</span> <b>Overdue</b> &nbsp;Morphine 2 mg/mL syringe · due yesterday</span><span class="btn s">Open case</span></div>
+        <div class="row"><span><span class="marker">▲</span> <b>Open cases</b> &nbsp;3 in progress · 1 waiting on committee · 4 watching</span><span class="link">See all</span></div>
+        <div class="row"><span><span class="marker">↻</span> <b>Changed since you decided</b> &nbsp;1 watched signal has new FDA data</span><span class="btn s">Open case</span></div>
+        <div class="row"><span><span class="marker">◷</span> <b>Coming up</b> &nbsp;FAERS 2026Q3 lands ~mid-Dec · committee report due 1 Dec</span><span class="link">Report</span></div>
+        <p style="margin-top:12px"><span class="btn main">Start with the 2 new Class I recalls</span></p>
+        <div class="note">One sentence answer, then 5 rows. Each row says what it is and opens the work directly (1 click). Counts come from MSSM Case (state, due_at, data_version) via the C5 data layer. Test cases are left out.</div>
+      </div>
+      <figcaption><h2>S1a · Busy week</h2><p>Her 3 questions: recalls (row 1), new side effects (prompt in "Coming up" when a quarter lands), what changed (row 4).</p><p class="clicks">Clicks: 0 to know, 1 to start.</p></figcaption>
+    </figure>
+
+    <figure>
+      <div class="screen">
+        <div class="bar"><span>MSSM · Cases</span><span>Data as of: recalls 26 Nov · FAERS 2026Q2 · <span class="link">Under the hood</span></span></div>
+        <div class="big">Nothing needs you today.</div>
+        <div class="row"><span><span class="marker">✓</span> <b>New recalls on products we hold</b> &nbsp;none this week (checked 26 Nov 06:00)</span></div>
+        <div class="row"><span><span class="marker">✓</span> <b>Open cases</b> &nbsp;none overdue · 4 watching, no new data</span><span class="link">See all</span></div>
+        <div class="row"><span><span class="marker">◷</span> <b>Next</b> &nbsp;FAERS 2026Q3 ~mid-Dec · committee report due 1 Dec</span></div>
+        <div class="note">Quiet day: no button, no red, and "checked at" so silence is trusted, not doubted (design rules: a quiet day shows no red at all). 0 clicks, done.</div>
+      </div>
+      <figcaption><h2>S1b · Quiet week</h2><p>The most common day. The screen says it was checked, and when.</p><p class="clicks">Clicks: 0.</p></figcaption>
+    </figure>
+  </div>
+
+  <h3 class="sec">S3 · Recall case</h3>
+  <div class="grid">
+    <figure>
+      <div class="screen">
+        <div class="bar"><span>← Cases · Recall case · new</span><span>Due today (Class I = 1 day, our assumption)</span></div>
+        <div class="big">Fentanyl patch 25 mcg/h (Alvogen) · Class I</div>
+        <div class="cols">
+          <div>
+            <div class="box"><h4>Why FDA recalled it</h4>Patches could be stuck on top of each other in one pouch (double dose).</div>
+            <div class="box"><h4>Does it touch us?</h4>1 of our products matches this recall's NDC. <span class="link">See which product and NDC</span></div>
+            <div class="box"><h4>Source</h4>FDA recall D-0245-2025 · started 31 Jan 2025 · FDA record dated 26 Feb 2025 · <span class="link">Open FDA record</span></div>
+          </div>
+          <div>
+            <div class="box"><h4>Your call (each button saves a full sentence as the reason)</h4>
+              <span class="btn main">Affects us: we hold it, start the checklist</span><br>
+              <span class="btn">Not us: not our NDC or lot, close</span><br>
+              <span class="btn">Can't tell yet: check stock</span>
+              <div class="field">Add a note (optional) …</div>
+            </div>
+          </div>
+        </div>
+        <div class="note">First visit = open case + assess in one click (app calls Open, then Record assessment; "Not us" also calls Close). 3 facts + 1 source link, then the decision. No patient details: the note box says so.</div>
+      </div>
+      <figcaption><h2>S3a · First visit (assess)</h2><p>Opened from the S1 row or the S2 list. One button decides and gives the reason.</p><p class="clicks">Clicks: 1 to decide from here (2 from S1).</p></figcaption>
+    </figure>
+
+    <figure>
+      <div class="screen">
+        <div class="bar"><span>← Cases · Recall case · in progress</span><span>Opened 26 Nov · due 27 Nov · 2 of 4 steps</span></div>
+        <div class="big">Fentanyl patch 25 mcg/h (Alvogen) · Class I · Affects us</div>
+        <div class="cols">
+          <div>
+            <div class="box"><h4>Checklist (each tick saves today's date)</h4>
+              <div class="row"><span><span class="marker">✓</span> Pulled from shelves &nbsp;<span class="mut">26 Nov 09:12</span></span></div>
+              <div class="row"><span><span class="marker">✓</span> Told wards and prescribers &nbsp;<span class="mut">26 Nov 10:40</span></span></div>
+              <div class="row"><span><span class="marker">○</span> Replacement ordered</span><span class="btn s">Tick</span></div>
+              <div class="row"><span><span class="marker">○</span> Returned to supplier</span><span class="btn s">Tick</span></div>
+            </div>
+            <p><span class="btn main">Close case</span> <span class="mut">(with 2 steps open, asks why)</span></p>
+          </div>
+          <div>
+            <div class="box"><h4>History (every step is kept)</h4>
+              <ol class="hist">
+                <li>26 Nov 08:55 · opened · you</li>
+                <li>26 Nov 08:55 · affects us: "we hold it" · you</li>
+                <li>26 Nov 09:12 · pulled · you</li>
+                <li>26 Nov 10:40 · notified · you</li>
+              </ol>
+            </div>
+            <div class="box"><h4>Source</h4>FDA recall D-0245-2025 · <span class="link">Open FDA record</span></div>
+          </div>
+        </div>
+        <div class="note">Days later she lands here from S1 (Open cases). Tick = 1 click; the app re-sends all 4 dates so ticks are never lost (proven in C6). History = MSSM Triage Decision steps of this case.</div>
+      </div>
+      <figcaption><h2>S3b · In progress (checklist)</h2><p>The case stays open for days. Each visit adds a step.</p><p class="clicks">Clicks: 2 from S1 to tick · last tick + Close = 2.</p></figcaption>
+    </figure>
+  </div>
+
+  <h3 class="sec">S5 · Signal case</h3>
+  <div class="grid">
+    <figure>
+      <div class="screen">
+        <div class="bar"><span>← Quarterly review · Signal case · new</span><span>FAERS 2026Q1–Q2 · 12 of 36 screened</span></div>
+        <div class="big">Semaglutide · sudden optic nerve damage (NAION) · not in our label</div>
+        <div class="cols">
+          <div>
+            <div class="box"><h4>How strong</h4>394 reports · 2nd strongest for semaglutide (cautious score IC025 4.6). <span class="link">Show the numbers</span></div>
+            <div class="box"><h4>Who sent them</h4>68% of reports came from one sender (Novo Nordisk, the maker). <span class="link">See the sender pattern</span></div>
+            <div class="box"><h4>Label proof</h4>We searched all 3 semaglutide labels (text + AI): no optic-nerve term. <span class="link">Show the passages read</span><div class="quote mut">AI found retinopathy (eye damage in diabetes), not NAION.</div></div>
+          </div>
+          <div>
+            <div class="box"><h4>Your call (each button saves a full sentence)</h4>
+              <span class="btn">Dismiss: known effect, other wording</span><br>
+              <span class="btn">Watch: check again next quarter</span><br>
+              <span class="btn main">To committee: serious and not in label</span>
+              <div class="field">Add a note (optional) …</div>
+            </div>
+          </div>
+        </div>
+        <div class="note">3 facts + proof links; statistics behind "Show the numbers". Every fact traces to its source (trust rule). Opening + deciding = 1 click (Open, then Record assessment).</div>
+      </div>
+      <figcaption><h2>S5a · Investigate and decide</h2><p>Reached from the quarterly list (S4). The evidence first, then 3 sentences to choose from.</p><p class="clicks">Clicks: 2 from the list.</p></figcaption>
+    </figure>
+
+    <figure>
+      <div class="screen">
+        <div class="bar"><span>← Cases · Signal case · waiting on committee</span><span>Sent 26 Nov · committee meets 1 Dec</span></div>
+        <div class="big">Semaglutide · NAION · waiting on committee</div>
+        <div class="cols">
+          <div>
+            <div class="box"><h4>What the committee decided</h4>
+              <span class="btn">No action</span>
+              <span class="btn main">Staff alert</span>
+              <span class="btn">Guideline change</span>
+              <span class="btn">Order-set change</span>
+              <div class="mut" style="margin-top:6px">Then: <span class="link">keep watching</span> (default) · <span class="link">close case</span></div>
+            </div>
+            <div class="box"><h4>Changed since you decided</h4>Nothing new yet. If the next quarter changes the numbers, this case comes back to Home with what changed.</div>
+          </div>
+          <div>
+            <div class="box"><h4>History</h4>
+              <ol class="hist">
+                <li>26 Nov · opened · you</li>
+                <li>26 Nov · to committee: "serious and not in label" · you</li>
+              </ol>
+            </div>
+            <div class="box"><h4>Evidence seen</h4>FAERS 2026Q1–Q2 · version c4b5da0b · <span class="link">Show what you saw</span></div>
+          </div>
+        </div>
+        <div class="note">After the meeting: 1 click records the outcome (state → watching). Close is a separate, deliberate click. "Evidence seen" = data_version on the case: the re-open check compares it with today's data.</div>
+      </div>
+      <figcaption><h2>S5b · Record committee outcome</h2><p>From S1 ("waiting on committee"). The outcome feeds the monthly report.</p><p class="clicks">Clicks: 2 from S1.</p></figcaption>
+    </figure>
+  </div>
+
+  <h3 class="sec">Open questions for you</h3>
+  <table class="score">
+    <thead><tr><th>#</th><th>Question</th><th>Recommend</th></tr></thead>
+    <tbody>
+      <tr><td>W-A</td><td>S1: one sentence + rows (like W1 "three answers"), or a list of cases by state?</td><td><b>Sentence + rows</b> as drawn; the list is one click away</td></tr>
+      <tr><td>W-B</td><td>S3/S5: open and decide in one click on the first visit (2 Actions behind one button)?</td><td><b>Yes</b>: an empty "assessing" step adds a click and nothing she needs</td></tr>
+      <tr><td>W-C</td><td>Re-open: automatic suggestion on S1, she confirms with a click?</td><td><b>Yes</b> (as sized: suggested, not automatic)</td></tr>
+      <tr><td>W-D</td><td>Close an "affects us" recall with open steps: ask why (nudge) or block?</td><td><b>Nudge</b>: real life has stock that never comes back</td></tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

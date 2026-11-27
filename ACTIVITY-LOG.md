@@ -3,13 +3,21 @@
 ## ⏩ Pick up here (always current)
 | | |
 |---|---|
-| **Last session** | 2026-11-26 — C3 + C4 done: 6 MSSM Case Actions saved; app on SDK 0.4.0 (Compass v68) |
-| **Where we are** | Demo 2, M5: MSSM Case object + 6 Actions live (open, assess, tick, committee outcome, close, re-open), each writing a Triage Decision step. The app can call them (SDK 0.4.0; Open = VALID in practice mode) |
-| **Next 3 actions** | 1. (Claude) C5: app data layer (cases, "no case yet" lists, re-open check, S7 roll-up) · 2. (Claude) C6: one recall and one signal lifecycle in practice mode, then one saved test case each · 3. (Claude) C7 cost check after 2 days |
-| **Waiting on** | a pharmacist reader (Q-G) · your commit |
-| **Say this to Claude to restart** | _"Read ACTIVITY-LOG; do C5: the app data layer for MSSM Case (D060)."_ |
+| **Last session** | 2026-11-26 (late) — site designs v2 for A + C; compute ledger built (Compass v75) |
+| **Where we are** | Demo 2, M5: case layer works end to end. UI round 2: A Shift board and C Formulary matrix rebuilt to [UI spec v2](docs/02-design-thinking/site-designs-v2/UI-SPEC.md) on the full live lists. M2: per-load compute ledger designed ([A035](docs/05-approaches/A035-compute-ledger.md)) |
+| **Next 3 actions** | 1. (you) Review [A v2](docs/02-design-thinking/site-designs-v2/A-shift-board/index.html) and [C v2](docs/02-design-thinking/site-designs-v2/C-formulary-matrix/index.html): what to change · 2. (Claude) C7 on 2026-11-28 = ledger accuracy test (S4); (you) decide on schedules · 3. (Claude) C7 on 2026-11-28 = first ledger accuracy test |
+| **Waiting on** | Your design review · your call on schedules · a pharmacist reader (Q-G) · your commit |
+| **Say this to Claude to restart** | _"Read ACTIVITY-LOG; here is my feedback on A v2 / C v2"_ or _"run ledger spike S1 (A035)"._ |
 
----|---|
+---
+
+## 2026-11-26 (late) — Site designs v2 (A + C) and the compute ledger plan
+- **Designs:** you kept A and C and asked for UI-standard fonts, simple words and more user research. Wrote [UI spec v2](docs/02-design-thinking/site-designs-v2/UI-SPEC.md) (10-problem audit, research → rules, type tokens, word list). Pulled the full live lists read-only from Foundry via a dev page ([DesignData.tsx](apps/morning-run/src/components/DesignData.tsx), route `/design-data`) → [live-data-2026-11-26.json](docs/02-design-thinking/site-designs-v2/live-data-2026-11-26.json). Two designer agents rebuilt A and C; I fixed freshness wording, "checked", the NAION due date and example labels. [A034](docs/05-approaches/A034-site-designs-v2.md).
+- **Compute:** answered "what was our plan" from A022 (18,430 compute-s in 30 days; per change FAERS ≈ 1,340, labels ≈ 1,275, recalls ≈ 480). Research ([sources](docs/12-research/foundry-compute-ledger-sources-v1.md)): exact usage exists only in Resource Management, and its dataset export is **ENTERPRISE** (checked read-only in Control Panel). New plan: ledger from dataset transaction receipts, calibrated to the 9 Nov exact numbers ([A035](docs/05-approaches/A035-compute-ledger.md), diagram [50 v2](docs/diagrams/png/50-compute-ledger-v2.png)).
+- **Ledger S1 (same evening):** your "Save it" → project access + Datasets/Orchestration read on the app; `/ledger-spike` read every job for 3 datasets back to 4 Nov; measured 2.3–2.6 / 5.3 compute-s per second; found the pilot has no schedules.
+- **Ledger S2–S3:** 51 dataset RIDs (project folders, read-only) + lineage → registry; rules + 7 tests; `/ledger` live: 121 loads since 4 Nov ≈ 14,100 compute-s; 105 rebuilds by hand; 13 wrote nothing; nothing since 18 Nov. Chart [51](docs/diagrams/png/51-compute-ledger-by-day-v1.png).
+- **Decisions:** no new D-number; 5 learnings added (export locked, IC025 → "≥ N×", "checked" not "up to date").
+|---|
 | **Last session** | 2026-11-25 — C0 passed, C1/C2 done: MSSM Case saved (D060 v2, Compass v66) |
 | **Where we are** | Demo 2, M5: workflow agreed (D059), [screen inventory](docs/02-design-thinking/screen-inventory-v1.md), MSSM Case object live in Foundry (edits-only, 23 props, links to Recall / Signal / Drug, Triage Decision → Case). No Actions on it yet except Delete |
 | **Next 3 actions** | 1. (Claude) C3: Actions open / assess / tick / committee outcome / close / re-open, each also creating a Triage Decision step (`subject_type = case`); you approve the save · 2. (Claude + you) C4: add MSSM Case + new Actions to the app's resources (remove the deleted spike entries), new SDK, fresh sign-in; `npm install` (you) · 3. (Claude) C5 app data layer · still: next-day R1 check, commit (you) |
@@ -49,6 +57,22 @@
 ---
 
 ## Log (newest first)
+
+### 2026-11-26 — Three colour site designs (Compass v72)
+- **Your review:** grey case wireframes rejected ("too many card screens"); you want a 15-second home (big picture + summary + lists on one screen) and one screen per requirement. A032 → Dropped.
+- **Done:** [brief](docs/02-design-thinking/site-designs-v1/BRIEF.md) with real Foundry data; 3 designers in parallel → A Shift board, B Briefing note, C Formulary matrix (7 screens each); all homes fit 1440×900 (screenshots `home.png`); [comparison page](docs/02-design-thinking/site-designs-v1/index.html); [A033](docs/05-approaches/A033-site-designs-v1.md).
+
+### 2026-11-26 — Case wireframes S1/S3/S5 (Compass v71)
+- **Done:** [gallery](docs/02-design-thinking/wireframes-v2-cases/gallery.html), 6 grey screens (S1 busy/quiet, S3 first visit/checklist, S5 decide/committee) with real Foundry items; all 8 inventory click paths within budget; [A032](docs/05-approaches/A032-case-wireframes-v2.md).
+- **Open:** W-A–W-D for you.
+
+### 2026-11-26 — C6: case lifecycles saved on TEST cases (Compass v70)
+- **Done:** `/case-lifecycle` runner; practice run (opens VALID); save run with your OK: 12 steps on `TEST-C6-RECALL` and `TEST-C6-SIGNAL`, all saved. Read-back: recall 7 steps, 4 of 4 ticks kept, closed; signal 5 steps (to_committee → staff_alert → reopened → closed), closed. New rule `realCases` keeps TEST cases out of screens and reports (`/case-check`: 2 cases, 0 real).
+- **Left in Foundry:** 2 closed test cases + 12 steps (audit records).
+
+### 2026-11-26 — C5: app case data layer (Compass v69)
+- **Done:** `apps/morning-run/src/cases/rules.ts` (pure rules) + `data.ts` (Foundry reads and the 6 Action wrappers) + 15 unit tests; `/case-check` now runs the layer live: 25 recalls and 36 signals with no case yet; open recall case and open signal case = VALID (nothing saved).
+- **Assumptions written in code:** due dates (Class I 1 day … signal 30), committee outcomes counted on cases opened/closed in the month (no committee date on the case).
 
 ### 2026-11-26 — C4: app on SDK 0.4.0 with the Case Actions (Compass v68)
 - **Done:** Developer Console resources +11 / −3 (Case, 4 links, 6 Actions in; spike leftovers out); SDK 0.4.0 (generator 2.92.0); you ran `npm install` and signed in again; new check page `/case-check`: Open MSSM Case validate-only = VALID; Morning Run home still works.

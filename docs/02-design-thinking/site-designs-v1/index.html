@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three site designs</title>
+<style>
+  :root { --ink:#17202b; --mut:#5b6573; --line:#d8dde4; --bg:#f3f5f8; --link:#1f4fbf; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .page { max-width: 1500px; margin: 0 auto; padding: 28px 16px 60px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .lede { color: var(--mut); max-width: 80ch; margin: 0 0 22px; }
+  .row { display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 22px; }
+  figure { margin:0; background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px; }
+  .frame { width:100%; aspect-ratio: 1440/900; overflow:hidden; position:relative; border:1px solid var(--line); border-radius:4px; background:#fff; }
+  .frame { display:block; } .frame img { width:100%; height:auto; display:block; }
+  figcaption h2 { font-size: 19px; margin: 10px 0 2px; }
+  figcaption p { margin: 2px 0; color: var(--mut); font-size: 15px; }
+  a { color: var(--link); }
+  table { border-collapse: collapse; width:100%; margin-top: 28px; background:#fff; font-size: 15px; }
+  th, td { border-bottom:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#eef1f5; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Three site designs, one brief</h1>
+  <p class="lede">Each home is a real screenshot at laptop size (1440×900, scaled down here). Click a picture or title to open the full site; every site has the same 7 screens: Today · Recalls · Side effects not on the label · What changed · Committee report · Drug lookup · Trust &amp; data. Real data from Foundry (26 Nov 2026); case states and history are labelled "example". Brief: <a href="BRIEF.md">BRIEF.md</a>.</p>
+  <div class="row">
+    <figure><a class="frame" href="A-shift-board/index.html#home"><img src="A-shift-board/home.png" alt="A Shift board home at 1440 by 900" width="1440" height="900"></a>
+      <figcaption><h2><a href="A-shift-board/index.html#home">A · Shift board</a></h2><p>Light operations console. Verdict + numbered "Do now", then 3 lanes side by side: recalls | side effects | what changed.</p></figcaption></figure>
+    <figure><a class="frame" href="B-briefing-note/index.html#home"><img src="B-briefing-note/home.png" alt="B Briefing note home at 1440 by 900" width="1440" height="900"></a>
+      <figcaption><h2><a href="B-briefing-note/index.html#home">B · Briefing note</a></h2><p>Reads like a written morning briefing: verdict, her 3 questions answered in sentences with the items inline; sticky to-do list on the right.</p></figcaption></figure>
+    <figure><a class="frame" href="C-formulary-matrix/index.html#home"><img src="C-formulary-matrix/home.png" alt="C Formulary matrix home at 1440 by 900" width="1440" height="900"></a>
+      <figcaption><h2><a href="C-formulary-matrix/index.html#home">C · Formulary matrix</a></h2><p>Dark, drug-first: our 13 drugs × recalls / side effects / changed / case; a side panel lists everything that needs you.</p></figcaption></figure>
+  </div>
+
+  <table>
+    <thead><tr><th></th><th>A · Shift board</th><th>B · Briefing note</th><th>C · Formulary matrix</th></tr></thead>
+    <tbody>
+      <tr><td>Best at</td><td>Working through lists fast; most rows visible</td><td>Understanding in plain words; reads like a handover note</td><td>The big picture by drug; "is anything wrong with drug X?"</td></tr>
+      <tr><td>15-second answer</td><td>Verdict + 4 numbered actions at the top</td><td>Verdict sentence + to-do column</td><td>Verdict + 4 actions + red rows in the matrix</td></tr>
+      <tr><td>Lists on home</td><td>3 full lanes (most items)</td><td>Short inline lists (3 per question)</td><td>Side panel (filter by clicking a cell)</td></tr>
+      <tr><td>Inner screens</td><td>List left, open case right</td><td>Case as a memo, top to bottom; printable report</td><td>Matrix kept where useful + detail panel</td></tr>
+      <tr><td>Look</td><td>Light, cool slate, one blue</td><td>Cool white, serif headings</td><td>Dark navy</td></tr>
+      <tr><td>Risk</td><td>Dense; can feel like a control room</td><td>Fewer items visible; long weeks get long</td><td>"—" cells (not named in the brief) could be misread as "none"</td></tr>
+      <tr><td>Fits 1440×900, no scroll</td><td>Yes (checked)</td><td>Yes (checked)</td><td>Yes (checked)</td></tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

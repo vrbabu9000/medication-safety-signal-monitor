@@ -1,0 +1,19 @@
+flowchart LR
+  subgraph F["Foundry keeps (exact)"]
+    RM["Resource Management<br/>Granular Usage Data export<br/>one row per resource per day<br/>compute-seconds"]
+  end
+  subgraph O["We already keep"]
+    RL["monitoring_run_log<br/>what changed, per dataset, per run"]
+    LC["lineage chain<br/>lineage_cost.py: which source feeds which dataset"]
+  end
+  MAP["rid_map (small, by hand once)<br/>resource id to dataset name and source"]
+  RM --> LED
+  MAP --> LED
+  RL --> LED
+  LC --> LED
+  LED["monitoring_compute_ledger<br/>one row per day per dataset<br/>= one row per load"]
+  LED --> C1["Cause: which source change<br/>triggered this cost"]
+  LED --> C2["Waste: compute spent<br/>on a run where nothing changed"]
+  LED --> C3["Unit cost: compute-seconds<br/>per changed row"]
+  LED --> APP["Sources screen in the app<br/>+ monthly forecast"]
+  EST["Fallback if export is not allowed:<br/>Orchestration API job times x<br/>max(vCPU, GB/7.5) = estimate"] -.-> LED

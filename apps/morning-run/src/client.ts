@@ -27,6 +27,9 @@ const ontologyRid = getMetaTagContent("osdk-ontologyRid");
 const scopes = [
   "api:use-ontologies-read",
   "api:use-ontologies-write",
+  // A035 compute ledger (read-only load receipts); must also be switched on in Developer Console → Platform SDK
+  "api:use-datasets-read",
+  "api:use-orchestration-read",
 ];
 
 export const auth: PublicOauthClient = createPublicOauthClient(

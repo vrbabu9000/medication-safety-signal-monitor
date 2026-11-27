@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph R["Receipts Foundry already keeps (free, forever)"]
+    TX["Dataset transactions<br/>one per load per dataset<br/>created time, closed time,<br/>COMMITTED or ABORTED<br/>Datasets API v2, api:datasets-read"]
+  end
+  subgraph K["Exact numbers (read once)"]
+    RM["Resource Management, 9 Nov<br/>30-day compute-seconds per dataset<br/>foundry_usage_2026-11-09.csv"]
+  end
+  subgraph O["We already keep"]
+    RL["monitoring_run_log<br/>what changed, per run"]
+    LC["lineage chain<br/>which source feeds which dataset"]
+  end
+  TX --> CAL["Calibrate once per dataset<br/>factor = exact 30-day compute-s<br/>divided by summed receipt seconds"]
+  RM --> CAL
+  CAL --> LED
+  TX --> LED
+  RL --> LED
+  LC --> LED
+  LED["Compute ledger<br/>one row per load<br/>4 Nov to today, kept up to date"]
+  LED --> C1["Cause: which source change"]
+  LED --> C2["Waste: compute on no-change runs"]
+  LED --> C3["Aborted runs: what L1 and R1 saved"]
+  LED --> APP["Sources screen in the app<br/>+ monthly forecast"]
+  EXP["Usage export to a dataset<br/>ENTERPRISE only, locked on Developer Tier"] -.-x LED

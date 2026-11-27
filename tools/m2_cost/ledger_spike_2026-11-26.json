@@ -1,0 +1,181 @@
+{
+ "raw_dailymed_spl_xml (daily, L1 aborts)": {
+  "transactions": [
+   {
+    "type": "SNAPSHOT",
+    "status": "COMMITTED",
+    "created": "2026-11-10T00:52:40.783Z",
+    "closed": "2026-11-10T00:54:07.484Z",
+    "s": 87
+   },
+   {
+    "type": "SNAPSHOT",
+    "status": "COMMITTED",
+    "created": "2026-11-05T07:33:31.397Z",
+    "closed": "2026-11-05T07:34:52.348Z",
+    "s": 81
+   },
+   {
+    "type": "SNAPSHOT",
+    "status": "COMMITTED",
+    "created": "2026-11-05T02:31:43.802Z",
+    "closed": "2026-11-05T02:35:04.28Z",
+    "s": 200
+   },
+   {
+    "type": "SNAPSHOT",
+    "status": "COMMITTED",
+    "created": "2026-11-04T11:40:36.695Z",
+    "closed": "2026-11-04T11:42:32.343Z",
+    "s": 116
+   }
+  ],
+  "job_count": 5,
+  "jobs": [
+   {
+    "status": "SUCCEEDED",
+    "started": "2026-11-10T00:56:04.417570974Z",
+    "finished": "2026-11-10T00:57:06.536180808Z",
+    "s": 62,
+    "build": "ri.foundry.main.build.d4a54ba0-0ea7-494d-a92e-8267f4aec1a7",
+    "outputs": 3
+   },
+   {
+    "status": "SUCCEEDED",
+    "started": "2026-11-05T02:31:42.641287061Z",
+    "finished": "2026-11-05T02:35:04.971851763Z",
+    "s": 202,
+    "build": "ri.foundry.main.build.d2fdf2d9-e03f-49e7-a5f5-402f0a17b892",
+    "outputs": 2
+   },
+   {
+    "status": "SUCCEEDED",
+    "started": "2026-11-05T07:33:30.278802943Z",
+    "finished": "2026-11-05T07:34:52.767027312Z",
+    "s": 82,
+    "build": "ri.foundry.main.build.4c4c46d0-1682-4da7-89da-5ab8051d05f1",
+    "outputs": 2
+   },
+   {
+    "status": "SUCCEEDED",
+    "started": "2026-11-04T11:40:35.588143887Z",
+    "finished": "2026-11-04T11:42:32.761129627Z",
+    "s": 117,
+    "build": "ri.foundry.main.build.b328df49-ea6b-48dc-9ab9-e8196259309d",
+    "outputs": 2
+   },
+   {
+    "status": "SUCCEEDED",
+    "started": "2026-11-10T00:52:39.754084503Z",
+    "finished": "2026-11-10T00:54:07.811389596Z",
+    "s": 88,
+    "build": "ri.foundry.main.build.cd88eed5-9675-478a-aabd-2ff6c624bb58",
+    "outputs": 3
+   }
+  ]
+ },
+ "raw_openfda_enforcement (weekly)": {
+  "transactions": [
+   {
+    "type": "SNAPSHOT",
+    "status": "COMMITTED",
+    "created": "2026-11-05T02:31:44.812Z",
+    "closed": "2026-11-05T02:32:41Z",
+    "s": 56
+   },
+   {
+    "type": "SNAPSHOT",
+    "status": "COMMITTED",
+    "created": "2026-11-04T10:58:33.649Z",
+    "closed": "2026-11-04T10:59:26.332Z",
+    "s": 53
+   },
+   {
+    "type": "SNAPSHOT",
+    "status": "COMMITTED",
+    "created": "2026-11-04T10:53:43.095Z",
+    "closed": "2026-11-04T10:55:02.412Z",
+    "s": 79
+   }
+  ],
+  "job_count": 3,
+  "jobs": [
+   {
+    "status": "SUCCEEDED",
+    "started": "2026-11-05T02:31:43.722616779Z",
+    "finished": "2026-11-05T02:32:41.371273693Z",
+    "s": 58,
+    "build": "ri.foundry.main.build.918ea034-8275-4b4c-bdbc-dad00d30464f",
+    "outputs": 1
+   },
+   {
+    "status": "SUCCEEDED",
+    "started": "2026-11-04T10:53:41.976978158Z",
+    "finished": "2026-11-04T10:55:02.758597765Z",
+    "s": 81,
+    "build": "ri.foundry.main.build.9a98386c-8b90-4a64-a225-5b870da170d3",
+    "outputs": 1
+   },
+   {
+    "status": "SUCCEEDED",
+    "started": "2026-11-04T10:58:32.572519942Z",
+    "finished": "2026-11-04T10:59:26.891186414Z",
+    "s": 54,
+    "build": "ri.foundry.main.build.432f3dc2-61d5-49b8-9c2f-692cc25f8a3e",
+    "outputs": 1
+   }
+  ]
+ },
+ "clean_faers_cases_current (quarterly)": {
+  "transactions": [
+   {
+    "type": "SNAPSHOT",
+    "status": "COMMITTED",
+    "created": "2026-11-05T06:11:25.713Z",
+    "closed": "2026-11-05T06:11:56.143Z",
+    "s": 30
+   },
+   {
+    "type": "SNAPSHOT",
+    "status": "COMMITTED",
+    "created": "2026-11-05T02:38:57.729Z",
+    "closed": "2026-11-05T02:39:28.132Z",
+    "s": 30
+   },
+   {
+    "type": "SNAPSHOT",
+    "status": "COMMITTED",
+    "created": "2026-11-04T17:42:24.195Z",
+    "closed": "2026-11-04T17:42:53.836Z",
+    "s": 30
+   }
+  ],
+  "job_count": 3,
+  "jobs": [
+   {
+    "status": "SUCCEEDED",
+    "started": "2026-11-05T06:11:24.951088375Z",
+    "finished": "2026-11-05T06:11:56.546447389Z",
+    "s": 32,
+    "build": "ri.foundry.main.build.395ec549-db03-4308-8d75-a3dbc5261be1",
+    "outputs": 3
+   },
+   {
+    "status": "SUCCEEDED",
+    "started": "2026-11-05T02:38:56.926761015Z",
+    "finished": "2026-11-05T02:39:28.550126604Z",
+    "s": 32,
+    "build": "ri.foundry.main.build.0562d6b6-d9ac-491b-9b7c-4c4e1f896246",
+    "outputs": 3
+   },
+   {
+    "status": "SUCCEEDED",
+    "started": "2026-11-04T17:42:22.992632014Z",
+    "finished": "2026-11-04T17:42:54.338817636Z",
+    "s": 31,
+    "build": "ri.foundry.main.build.21711f01-d0f4-4ad0-b3b5-67b0de9f6642",
+    "outputs": 3
+   }
+  ]
+ }
+}

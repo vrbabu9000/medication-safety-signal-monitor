@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulary Matrix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#172030;      /* page */
+  --bar:#1A2435;     /* top nav, group rows */
+  --well:#1E2939;    /* matrix, panels, tables */
+  --raise:#283549;   /* hover */
+  --line:#34435A;    /* rules */
+  --line2:rgba(52,67,90,.6);
+  --text:#E8EDF3;    /* ink */
+  --muted:#AAB6C6;   /* secondary text, 7:1 on well */
+  --faint:#8D9AAD;   /* tertiary, 4.9:1 on well */
+  --red:#FF8E84;   --red-bg:rgba(255,142,132,.12);
+  --amber:#F4C266; --amber-bg:rgba(244,194,102,.11);
+  --green:#74D7A2; --green-bg:rgba(116,215,162,.10);
+  --blue:#8EC9FF;  --blue-bg:rgba(142,201,255,.12);
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:400 15px/22px var(--font);font-feature-settings:"cv11" 1;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:3px}
+h1,h2,h3{margin:0;font-weight:600}
+
+/* type tokens (spec §3) */
+.t-verdict{font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.01em}
+.t-title{font-size:20px;line-height:28px;font-weight:600}
+.t-section{font-size:16px;line-height:24px;font-weight:600}
+.t-body{font-size:15px;line-height:22px}
+.t-table{font-size:14px;line-height:20px}
+.t-label{font-size:13px;line-height:18px;font-weight:500}
+.t-meta{font-size:12px;line-height:16px}
+.muted{color:var(--muted)}
+.r{text-align:right}
+td.r,.stand,.evid b,.counts b,.item .rt,.num,.mx .x{font-variant-numeric:tabular-nums}
+.rn{white-space:nowrap}
+.ex{font-size:12px;line-height:16px;font-weight:400;color:var(--muted);border:1px dashed var(--line);border-radius:3px;padding:0 5px;white-space:nowrap}
+
+/* status: colour + shape + word, never colour alone */
+.st{display:inline-flex;align-items:baseline;gap:5px;font-weight:500;white-space:nowrap}
+.st i{font-style:normal;font-size:11px}
+.st.red{color:var(--red)} .st.amber{color:var(--amber)} .st.green{color:var(--green)}
+.st.plain{color:var(--text);font-weight:400}
+.none{color:var(--faint)}
+
+/* top nav */
+.top{height:52px;display:flex;align-items:center;gap:24px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--bar)}
+.brand{font-size:15px;font-weight:600;display:flex;align-items:center;gap:10px;white-space:nowrap}
+nav{display:flex;height:100%}
+nav a{display:flex;align-items:center;padding:0 11px;color:var(--muted);font-size:14px;font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+nav a:hover{color:var(--text);text-decoration:none}
+nav a[aria-current="page"]{color:var(--text);border-bottom-color:var(--blue)}
+
+/* "?" help */
+.q{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);font-size:11px;line-height:1;font-weight:500;cursor:help;position:relative;vertical-align:1px;margin-left:5px;padding:0}
+.q:hover,.q:focus-visible{color:var(--text);border-color:var(--muted)}
+[data-tip]{position:relative}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;z-index:30;left:50%;top:calc(100% + 6px);transform:translateX(-50%);width:260px;padding:9px 11px;background:#0F1620;border:1px solid var(--line);border-radius:6px;color:var(--text);font-size:13px;line-height:18px;font-weight:400;text-align:left;white-space:normal;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none}
+.tip-left[data-tip]:hover::after,.tip-left[data-tip]:focus-visible::after{left:auto;right:0;transform:none}
+
+.screen{display:none}
+.screen.on{display:block}
+main{padding:18px 24px 28px;max-width:1600px;margin:0 auto}
+
+/* ============ HOME ============ */
+#s-home.on{display:flex;flex-direction:column;height:calc(100vh - 52px);padding-bottom:16px}
+.band{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 40px;align-items:start}
+.sub{margin:4px 0 0;color:var(--muted);max-width:78ch}
+.sub b{color:var(--text);font-weight:500}
+.stand{display:grid;grid-template-columns:auto auto;gap:4px 24px;font-size:14px;line-height:20px;padding-top:2px}
+.stand .k{color:var(--muted)}
+.stand .v{font-weight:500}
+.meter{display:inline-block;width:72px;height:4px;border-radius:2px;background:var(--line);vertical-align:middle;margin-left:8px;overflow:hidden}
+.meter span{display:block;height:100%;background:var(--blue)}
+.fresh{grid-column:1/-1;margin-top:2px}
+
+.todo{display:grid;grid-template-columns:64px repeat(4,minmax(0,1fr));margin:14px 0 0;padding:0;list-style:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.todo .lbl{padding:12px 0;font-size:16px;line-height:24px;font-weight:600}
+.act{display:flex;flex-direction:column;justify-content:flex-start;width:100%;height:100%;text-align:left;background:none;border:0;border-left:1px solid var(--line);padding:9px 14px 10px;cursor:pointer}
+.act:hover{background:var(--raise)}
+.act .due{font-size:13px;line-height:18px}
+.act .what{display:block;font-weight:500;margin-top:1px}
+.act .why{display:block;font-size:12px;line-height:16px;color:var(--muted);margin-top:2px}
+
+.home-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;margin-top:14px}
+.mxwrap{min-height:0;background:var(--well);border-radius:6px;overflow:hidden;align-self:start}
+.mx{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.mx th,.mx td{text-align:left;padding:0 10px;height:34px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.mx thead th{height:40px;font-size:13px;line-height:18px;font-weight:500;color:var(--muted);vertical-align:bottom;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.mx thead th button{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.mx thead th button:hover,.mx thead th button[aria-pressed="true"]{color:var(--blue)}
+.mx .grp td{height:24px;font-size:12px;line-height:16px;color:var(--muted);background:var(--bar)}
+.mx td.drug{font-weight:500;width:118px}
+.mx th:first-child,.mx td:first-child{padding-left:14px}
+.mx td.cell{cursor:pointer}
+.mx td.cell:hover{background:var(--raise)}
+.mx td.cell.sel{background:var(--blue-bg);box-shadow:inset 0 0 0 1px var(--blue)}
+.mx td.drug.cell{color:var(--text)}
+.mx tr.today td.drug{box-shadow:inset 3px 0 0 var(--red)}
+.mx tr.today td.drug.sel{box-shadow:inset 3px 0 0 var(--red),inset 0 0 0 1px var(--blue)}
+.mx .x{color:var(--muted);margin-left:6px;white-space:nowrap}
+.mx .sep{color:var(--faint);margin:0 6px}
+.mx .short{display:none}
+@media (max-width:1360px){.mx .short{display:inline}}
+.mx tfoot td{height:auto;padding:8px 12px;font-size:13px;line-height:18px;color:var(--muted);border-bottom:0;background:var(--bar);white-space:normal}
+
+.panel{min-height:0;background:var(--well);border-radius:6px;display:flex;flex-direction:column}
+.panel-h{display:flex;align-items:baseline;gap:8px;padding:10px 16px 9px;border-bottom:1px solid var(--line)}
+.panel-h .clear{margin-left:auto;background:none;border:0;color:var(--blue);cursor:pointer;font-size:13px;padding:0}
+.panel-b{flex:1;min-height:0;overflow:auto;padding:0 16px 10px}
+.panel h3{position:sticky;top:0;background:var(--well);font-size:13px;line-height:18px;font-weight:500;color:var(--muted);padding:10px 0 6px;display:flex;justify-content:space-between;border-bottom:1px solid var(--line);z-index:1}
+.item{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:0 10px;padding:8px 0;border-bottom:1px solid var(--line2);cursor:pointer;text-decoration:none;color:var(--text)}
+.item:hover{background:var(--raise);text-decoration:none;margin:0 -16px;padding-left:16px;padding-right:16px}
+.item .tag{font-size:13px;line-height:20px}
+.item .nm{font-weight:500;font-size:14px;line-height:20px}
+.item .ds{grid-column:2/4;font-size:12px;line-height:16px;color:var(--muted);margin-top:2px}
+.item .ds+.ds{margin-top:0}
+.item .nm{overflow-wrap:break-word;min-width:0}
+.item .rt{font-size:13px;line-height:20px;text-align:right;white-space:nowrap}
+.item .gl{display:block;font-size:12px;line-height:16px;color:var(--muted);font-weight:400}
+
+/* ============ INNER SCREENS ============ */
+.page-h{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.req{font-size:12px;line-height:16px;color:var(--muted)}
+.lede{color:var(--muted);max-width:76ch;margin:0 0 14px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:20px;align-items:start}
+.tbl{width:100%;border-collapse:collapse;background:var(--well);border-radius:6px;overflow:hidden;font-size:14px;line-height:20px}
+.tbl th,.tbl td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+.tbl thead th{font-size:13px;line-height:18px;font-weight:500;color:var(--muted);border-bottom:1px solid var(--line);vertical-align:bottom}
+.tbl .r{text-align:right}
+td.r,.stand,.evid b,.counts b,.item .rt,.num,.mx .x{font-variant-numeric:tabular-nums}
+.rn{white-space:nowrap}
+.tbl tbody tr.pick{cursor:pointer}
+.tbl tbody tr.pick:hover td{background:var(--raise)}
+.tbl tbody tr.sel td{background:var(--blue-bg)}
+.tbl tbody tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
+.tbl .grp td{background:var(--bar);font-size:13px;line-height:18px;font-weight:500;color:var(--muted);padding:6px 12px}
+.tbl .k{font-weight:500}
+.tbl .gl{display:block;font-size:12px;line-height:16px;color:var(--muted)}
+.counts{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:14px;font-size:14px;line-height:20px;color:var(--muted);align-items:baseline}
+.counts b{font-size:20px;line-height:28px;font-weight:600;color:var(--text);margin-right:6px}
+
+.detail{background:var(--well);border-radius:6px;padding:16px 20px 18px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.detail h2{margin:6px 0 2px}
+.facts{display:grid;grid-template-columns:128px 1fr;gap:6px 12px;margin:12px 0 0;font-size:14px;line-height:20px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0}
+.sec{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.sec h3{font-size:16px;line-height:24px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.fda{font-size:13px;line-height:18px;color:var(--muted);background:var(--bar);border-radius:5px;padding:8px 10px;margin:6px 0 0}
+.decide{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#223046;padding:7px 14px;border-radius:5px;cursor:pointer;font-weight:500;font-size:14px;line-height:20px}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn[aria-pressed="true"]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);color:var(--blue)}
+.confirm{font-size:12px;line-height:16px;color:var(--muted);margin-top:8px;min-height:16px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;padding:0;margin:4px 0 0}
+.steps li{border-top:3px solid var(--line);padding-top:6px;font-size:14px;line-height:20px}
+.steps li.done{border-top-color:var(--green)}
+.steps li span{display:block;font-size:12px;line-height:16px;color:var(--muted)}
+.hist{list-style:none;margin:0;padding:0;font-size:14px;line-height:20px}
+.hist li{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--line2)}
+.hist li:last-child{border-bottom:0}
+.hist time{color:var(--muted)}
+#s-trust .tbl td:nth-child(-n+2){white-space:nowrap}
+.match{display:flex;gap:10px;padding:10px 12px;border-radius:5px;background:var(--bar);font-size:14px;line-height:20px}
+.evid{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0 0;border:1px solid var(--line);border-radius:6px}
+.evid div{padding:10px 12px;border-left:1px solid var(--line)}
+.evid div:first-child{border-left:0}
+.evid b{display:block;font-size:20px;line-height:28px;font-weight:600}
+.evid span{font-size:12px;line-height:16px;color:var(--muted)}
+.callout{border-left:3px solid var(--amber);padding:8px 12px;background:var(--amber-bg);font-size:14px;line-height:20px;border-radius:0 5px 5px 0;margin-top:12px}
+.flag{display:block;font-size:13px;line-height:18px;color:var(--amber);margin-top:2px}
+
+/* changes */
+.empty{background:var(--well);border-radius:6px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start}
+.exwrap{border:1px dashed var(--line);border-radius:8px;padding:16px;margin-top:22px}
+.feed{list-style:none;margin:10px 0 0;padding:0;background:var(--well);border-radius:6px}
+.feed li{display:grid;grid-template-columns:120px 130px 1fr auto;gap:14px;padding:11px 14px;border-bottom:1px solid var(--line2);align-items:baseline;font-size:14px;line-height:20px}
+.feed li:last-child{border-bottom:0}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.search{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.search input{flex:1;max-width:420px;background:var(--well);border:1px solid var(--line);border-radius:5px;padding:9px 12px;color:var(--text);font:inherit}
+.search input:focus{outline:2px solid var(--blue);outline-offset:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.chip{background:none;border:1px solid var(--line);border-radius:14px;padding:3px 11px;cursor:pointer;font-size:14px;line-height:20px;color:var(--muted)}
+.chip:hover{color:var(--text);border-color:var(--muted)}
+.chip[aria-pressed="true"]{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.hbar{display:inline-block;height:8px;border-radius:2px;background:var(--muted);vertical-align:middle}
+.foot{margin-top:12px;font-size:12px;line-height:16px;color:var(--muted)}
+
+@media (max-width:1360px){
+  .home-grid{grid-template-columns:minmax(0,1fr) 318px;gap:14px}
+  .stand{gap:4px 16px}
+  .mx th,.mx td{padding:0 9px}
+  .mx td.drug{width:116px}
+  nav a{padding:0 8px}
+  .split{grid-template-columns:minmax(0,1fr) 440px}
+  .item{grid-template-columns:68px minmax(0,1fr) auto}
+  .panel-b{padding:0 12px 10px}
+  .panel-h{padding:10px 12px 9px}
+  .mx td.drug{width:108px}
+  .mx .long{display:none}
+  .mx td.top1{white-space:normal;line-height:18px;padding-top:4px;padding-bottom:4px}
+}
+@media (max-height:840px){
+  main{padding-top:14px}
+  .mx th,.mx td{height:30px}
+  .mx thead th{height:36px;padding-bottom:7px}
+  .mx .grp td{height:22px}
+  .todo{margin-top:10px}
+  .act{padding:7px 12px 8px}
+  .home-grid{margin-top:10px}
+}
+@media (max-width:1000px){
+  #s-home.on{height:auto}
+  .home-grid,.split,.two,.band{grid-template-columns:1fr}
+  .todo{grid-template-columns:1fr 1fr}
+  .todo .lbl{grid-column:1/-1}
+  .detail{position:static;max-height:none}
+  .feed li{grid-template-columns:1fr}
+  .top{overflow-x:auto}
+  main{padding:16px}
+  .mxwrap{overflow-x:auto}
+}
+@media print{.top,.no-print{display:none} body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="#8EC9FF" stroke-width="1.5"><rect x=".75" y=".75" width="18.5" height="18.5" rx="3"/><path d="M.75 7.25h18.5M.75 13h18.5M7 .75v18.5"/></g><rect x="7.75" y="8" width="11" height="4.25" fill="#8EC9FF" opacity=".35"/></svg>
+    Medication safety
+  </div>
+  <nav aria-label="Screens">
+    <a href="#home">Today</a>
+    <a href="#recalls">Recalls</a>
+    <a href="#signals">Side effects not on label</a>
+    <a href="#changes">Changes</a>
+    <a href="#report">Committee report</a>
+    <a href="#drug">Drug lookup</a>
+    <a href="#trust">Sources and audit</a>
+  </nav>
+</header>
+
+<!-- ================= HOME ================= -->
+<main id="s-home" class="screen" aria-labelledby="home-h">
+  <section class="band">
+    <div>
+      <h1 id="home-h" class="t-verdict">2 recalls need action today.</h1>
+      <p class="sub"><b>Fentanyl 25 mcg/h patch (Alvogen)</b> and <b>Morphine 2 mg/mL syringe (Simplist)</b>. Both Class I: could cause serious harm or death.</p>
+    </div>
+    <div class="stand" aria-label="Where you stand">
+      <span class="k">Recalls on our products</span><span class="v"><a href="#recalls">1 of 25 checked</a><span class="meter" aria-hidden="true"><span style="width:4%"></span></span></span>
+      <span class="k">Side effects not on label</span><span class="v"><a href="#signals">0 of 36 checked</a><span class="meter" aria-hidden="true"><span style="width:0"></span></span></span>
+      <span class="fresh"><span class="st green"><i>✓</i>All 4 sources checked today</span><span class="muted"> · no failed pulls</span> <a href="#trust" class="t-label">Sources</a></span>
+    </div>
+  </section>
+
+  <ol class="todo" aria-label="To do, in order">
+    <li class="lbl">To do</li>
+    <li><button class="act" data-go="recalls" data-id="D-0245-2025"><span class="due st red"><i>●</i>Due today</span><span class="what">Pull fentanyl 25 mcg/h patches</span><span class="why">Patches stuck together in one pouch · <span class="rn">D-0245-2025</span></span></button></li>
+    <li><button class="act" data-go="recalls" data-id="D-0788-2026"><span class="due st red"><i>●</i>Due today</span><span class="what">Pull morphine 2 mg/mL syringes</span><span class="why">Syringe may hold Dilaudid 0.5 mg · <span class="rn">D-0788-2026</span></span></button></li>
+    <li><button class="act" data-go="signals" data-id="semaglutide|Optic ischaemic neuropathy"><span class="due st amber"><i>▲</i>Due by 26 Dec</span><span class="what">Review semaglutide eye risk</span><span class="why">NAION: FDA warning for all GLP-1 drugs, 9 Nov</span></button></li>
+    <li><button class="act" data-go="recalls" data-id="class2"><span class="due st amber"><i>▲</i>Due by 3 Dec</span><span class="what">Check 19 Class II recalls</span><span class="why">Could cause temporary harm · 0 of 19 checked</span></button></li>
+  </ol>
+
+  <div class="home-grid">
+    <div class="mxwrap">
+      <table class="mx" id="matrix" aria-label="Our 13 drugs against recalls, side effects not on the label, and cases">
+        <thead><tr>
+          <th scope="col">Our drug</th>
+          <th scope="col"><button data-col="recall" aria-pressed="false">Recalls on our products</button><button class="q" data-tip="Active FDA recalls on a product we hold. ● Class I: could cause serious harm or death. ▲ Class II: could cause temporary harm. Class III: unlikely to cause harm." aria-label="About recalls">?</button></th>
+          <th scope="col"><button data-col="signal" aria-pressed="false">Side effects not on label</button><button class="q" data-tip="Reactions reported to the FDA far more often than expected with this drug, and not found in its label. The FDA updates these reports every quarter, so they are for your quarterly review." aria-label="About side effects">?</button></th>
+          <th scope="col">Look at first <button class="q" data-tip="The reaction with the biggest cautious estimate for this drug: even the low end says it is reported at least this many times more often than expected. For semaglutide, NAION comes first because the FDA added a warning on 9 Nov." aria-label="About look at first">?</button></th>
+          <th scope="col">Case <button class="q tip-left" data-tip="Where your review stands. There are no real cases yet: these states are examples." aria-label="About cases">?</button></th>
+        </tr></thead>
+        <tbody id="mx-body"></tbody>
+        <tfoot><tr><td colspan="5"><span class="st green"><i>✓</i>No change</span> on any of our 13 drugs in the last 14 days. <a href="#changes">Changes</a> <span class="sep">·</span> Click a drug or cell to filter the list. <span class="sep">·</span> Case states are an <span class="ex">example</span></td></tr></tfoot>
+      </table>
+    </div>
+
+    <aside class="panel" aria-live="polite" aria-labelledby="panel-title">
+      <div class="panel-h"><h2 id="panel-title" class="t-section">Everything that needs you</h2><button class="clear" id="panel-clear" hidden>Show all</button></div>
+      <div class="panel-b" id="panel-body"></div>
+    </aside>
+  </div>
+</main>
+
+<!-- ================= RECALLS ================= -->
+<main id="s-recalls" class="screen" aria-labelledby="rec-h">
+  <div class="page-h"><h1 id="rec-h" class="t-title">Recalls on products we hold</h1><span class="req">E5 recall as a case · E2 source · E4 action</span></div>
+  <div class="counts">
+    <span><b>25</b>on our products</span>
+    <span class="st red"><i>●</i><b style="color:var(--text)">2</b>Class I · Due today</span>
+    <span class="st amber"><i>▲</i><b style="color:var(--text)">19</b>Class II · Due by 3 Dec</span>
+    <span><b>4</b>Class III · Due by 26 Dec</span>
+    <span><b>1</b>checked</span>
+    <span>126 active FDA recalls nationwide <a href="https://api.fda.gov/drug/enforcement.json?search=status:%22Ongoing%22&amp;limit=1" target="_blank" rel="noopener">source</a></span>
+    <span data-tip="Our working rule, not an FDA rule: Class I within 1 day, Class II within 7 days, Class III and side effects within 30 days." tabindex="0" class="tip-left"><a href="#trust">Due dates: our rule</a></span>
+  </div>
+  <div class="split">
+    <table class="tbl" aria-label="Recalls, Class I first">
+      <thead><tr><th>Class</th><th>Product</th><th>Problem</th><th>Recall</th><th class="r">FDA report</th><th>Case <span class="ex">example</span></th></tr></thead>
+      <tbody id="rec-body"></tbody>
+    </table>
+    <section class="detail" id="rec-detail" aria-live="polite"></section>
+  </div>
+</main>
+
+<!-- ================= SIDE EFFECTS ================= -->
+<main id="s-signals" class="screen" aria-labelledby="sig-h">
+  <div class="page-h"><h1 id="sig-h" class="t-title">Side effects not on the label</h1><span class="req">E6 review as a case · E9 why is this number big · E3 label passage · E2 source</span></div>
+  <p class="lede">36 reactions for our drugs, up to 3 per drug, reported far more often than expected and not found in the label. 0 checked. The FDA updates these reports every quarter, so they are <b style="color:var(--text);font-weight:500">for your quarterly review</b>, due by 26 Dec. One is urgent: the FDA added an eye-nerve (NAION) warning for all GLP-1 drugs on 9 Nov.</p>
+  <div class="split">
+    <table class="tbl" aria-label="Side effects, strongest first">
+      <thead><tr><th>Drug</th><th>Reaction</th><th class="r">Reports</th><th class="r">More than expected</th><th>Worth knowing</th><th>Due</th></tr></thead>
+      <tbody id="sig-body"></tbody>
+    </table>
+    <section class="detail" id="sig-detail" aria-live="polite"></section>
+  </div>
+</main>
+
+<!-- ================= CHANGES ================= -->
+<main id="s-changes" class="screen" aria-labelledby="chg-h">
+  <div class="page-h"><h1 id="chg-h" class="t-title">Changes</h1><span class="req">E10 changed since you last looked, re-open with reason</span></div>
+  <div class="empty">
+    <span class="st green" style="font-size:20px"><i style="font-size:16px">✓</i></span>
+    <div><div class="t-section">Nothing new from the FDA in 14 days.</div>
+    <p class="muted" style="margin:2px 0 0">No new recalls on our products, no new side effects, no label changes for our 13 drugs. No case needs to re-open. Next recall update expected Wed 2 Dec.</p></div>
+  </div>
+  <table class="tbl" style="margin-top:16px" aria-label="Changes by source">
+    <thead><tr><th>Source</th><th>How often</th><th>Newest data</th><th class="r">New for our drugs</th><th>Re-open a case?</th></tr></thead>
+    <tbody>
+      <tr><td class="k">FDA recalls</td><td>Weekly</td><td>Updated 28 Oct 2026</td><td class="r">0</td><td class="none">No</td></tr>
+      <tr><td class="k">FDA side-effect reports</td><td>Quarterly</td><td>Apr to Jun 2026 quarter</td><td class="r">0</td><td class="none">No</td></tr>
+      <tr><td class="k">Drug labels</td><td>Daily</td><td>3 Nov 2026</td><td class="r">0</td><td class="none">No</td></tr>
+      <tr><td class="k">Drug name list</td><td>Monthly</td><td>2 Nov 2026</td><td class="r">0</td><td class="none">No</td></tr>
+    </tbody>
+  </table>
+
+  <section class="exwrap" aria-label="Example of a busy day">
+    <div style="display:flex;gap:10px;align-items:baseline"><h2 class="t-section">How this screen looks on a busy day</h2><span class="ex">example</span></div>
+    <p class="muted" style="margin:2px 0 0;font-size:14px">Not real data. Shown so you can judge the layout.</p>
+    <ul class="feed">
+      <li><span class="st red"><i>●</i>Re-open</span><span class="k">semaglutide</span><span>Label now carries the FDA eye-nerve (NAION) warning. Your case said "not on label", which is no longer true.</span><a href="#signals" data-id="semaglutide|Optic ischaemic neuropathy">Open case</a></li>
+      <li><span class="st amber"><i>▲</i>New</span><span class="k">oxycodone</span><span>New Class II recall on a product we hold. Case opened, due by 3 Dec.</span><a href="#recalls">Open case</a></li>
+      <li><span class="st amber"><i>▲</i>Re-open</span><span class="k">dulaglutide</span><span>Early satiety reports rose in the new quarter. Your case was "Watching"; the count passed your re-check line.</span><a href="#signals" data-id="dulaglutide|Early satiety">Open case</a></li>
+      <li><span class="st green"><i>✓</i>No action</span><span class="k">Drug name list</span><span>Monthly refresh. No name changes for our 13 drugs.</span><a href="#trust">Source</a></li>
+    </ul>
+  </section>
+</main>
+
+<!-- ================= REPORT ================= -->
+<main id="s-report" class="screen" aria-labelledby="rep-h">
+  <div class="page-h"><h1 id="rep-h" class="t-title">Committee report, November 2026</h1><span class="req">E11 monthly report</span>
+    <button class="btn no-print" style="margin-left:auto" onclick="window.print()">Save as PDF</button></div>
+  <p class="lede">For the pharmacy and therapeutics committee. Every line opens its list or case. "None yet" means no case has reached that step.</p>
+  <div class="two">
+    <section>
+      <h2 class="t-section" style="margin-bottom:8px">Recalls</h2>
+      <table class="tbl"><tbody>
+        <tr><td>Active FDA recalls nationwide</td><td class="r">126</td><td><a href="https://api.fda.gov/drug/enforcement.json?search=status:%22Ongoing%22&amp;limit=1" target="_blank" rel="noopener">FDA source</a></td></tr>
+        <tr><td>On products we hold</td><td class="r">25</td><td><a href="#recalls">Recall list</a></td></tr>
+        <tr><td><span class="st red"><i>●</i>Class I</span></td><td class="r">2</td><td><a href="#recalls" data-id="D-0245-2025">Fentanyl patch</a>, <a href="#recalls" data-id="D-0788-2026">Morphine syringe</a></td></tr>
+        <tr><td><span class="st amber"><i>▲</i>Class II</span></td><td class="r">19</td><td><a href="#recalls" data-id="class2">Recall list</a></td></tr>
+        <tr><td>Class III</td><td class="r">4</td><td><a href="#recalls">Recall list</a></td></tr>
+        <tr><td>Checked</td><td class="r">1 of 25</td><td></td></tr>
+        <tr><td>Affects us</td><td class="r none">None yet</td><td class="muted">No decisions recorded</td></tr>
+        <tr><td>Median days to close</td><td class="r none">None yet</td><td class="muted">No case is done</td></tr>
+      </tbody></table>
+    </section>
+    <section>
+      <h2 class="t-section" style="margin-bottom:8px">Side effects not on the label</h2>
+      <table class="tbl"><tbody>
+        <tr><td>Found for our drugs</td><td class="r">36</td><td><a href="#signals">Side effect list</a></td></tr>
+        <tr><td>Reviewed</td><td class="r">0 of 36</td><td></td></tr>
+        <tr><td>Taken to committee</td><td class="r none">None yet</td><td></td></tr>
+        <tr><td>Proposed for this meeting <span class="ex">example</span></td><td class="r">1</td><td><a href="#signals" data-id="semaglutide|Optic ischaemic neuropathy">Semaglutide, NAION</a></td></tr>
+        <tr><td>Committee outcomes</td><td class="r none">None yet</td><td></td></tr>
+      </tbody></table>
+      <h2 class="t-section" style="margin:18px 0 8px">Overdue</h2>
+      <table class="tbl"><tbody>
+        <tr><td>Past their due date</td><td class="r none">None yet</td><td class="muted">Counted once cases have open dates</td></tr>
+      </tbody></table>
+    </section>
+  </div>
+  <p class="foot">Sources: FDA recalls (updated 28 Oct 2026) · FDA side-effect reports (Apr to Jun 2026 quarter) · drug labels (3 Nov 2026).</p>
+</main>
+
+<!-- ================= DRUG LOOKUP ================= -->
+<main id="s-drug" class="screen" aria-labelledby="drug-h">
+  <div class="page-h"><h1 id="drug-h" class="t-title">Drug lookup</h1><span class="req">E12 "Is this drug OK? Any recall?"</span></div>
+  <div class="search"><label for="drug-in" class="t-label muted">Drug</label><input id="drug-in" list="drug-list" placeholder="Type a drug name, e.g. morphine" autocomplete="off"><datalist id="drug-list"></datalist></div>
+  <div class="chips" id="chips"></div>
+  <div id="drug-out"></div>
+</main>
+
+<!-- ================= SOURCES AND AUDIT ================= -->
+<main id="s-trust" class="screen" aria-labelledby="trust-h">
+  <div class="page-h"><h1 id="trust-h" class="t-title">Sources and audit</h1><span class="req">E14 data health · E2 audit trail · E15 cost</span></div>
+  <p class="lede"><span class="st green"><i>✓</i>All 4 sources checked today</span> · no failed pulls. Every number on this site comes from one of these.</p>
+  <table class="tbl" aria-label="Sources">
+    <thead><tr><th>Source</th><th>What it gives us</th><th>How often</th><th>Newest data</th><th>Last check</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="k">FDA recalls <span class="gl">openFDA enforcement</span></td><td>Recalls, class, reason, firm</td><td>Weekly</td><td>Updated 28 Oct 2026, newest report 21 Oct</td><td>Today 06:00</td><td><span class="st green"><i>✓</i>Up to date</span></td></tr>
+      <tr><td class="k">FDA side-effect reports <span class="gl">FAERS</span></td><td>Report counts per drug and reaction</td><td>Quarterly</td><td>Apr to Jun 2026 (received to 30 Jun)</td><td>Today 06:00</td><td><span class="st green"><i>✓</i>Up to date</span></td></tr>
+      <tr><td class="k">Drug labels <span class="gl">DailyMed</span></td><td>Label text we search for each reaction</td><td>Daily</td><td>3 Nov 2026</td><td>Today 06:00</td><td><span class="st green"><i>✓</i>Up to date</span></td></tr>
+      <tr><td class="k">Drug name list <span class="gl">RxNorm</span></td><td>Matches product names to our 13 drugs</td><td>Monthly</td><td>2 Nov 2026</td><td>Today 06:00</td><td><span class="st green"><i>✓</i>Up to date</span></td></tr>
+    </tbody>
+  </table>
+  <p class="foot">Data note: 2 side effects have few reports (under 15), so their numbers may change. They are marked ▲ Few reports. FDA labels do not yet carry the 9 Nov NAION warning.</p>
+
+  <div class="two" style="margin-top:22px">
+    <section>
+      <div style="display:flex;gap:10px;align-items:baseline;margin-bottom:8px"><h2 class="t-section">Decision history</h2><span class="ex">example</span></div>
+      <table class="tbl"><thead><tr><th>When</th><th>Who</th><th>Case</th><th>Decision and why</th></tr></thead><tbody>
+        <tr><td>26 Nov 07:42</td><td>J. Patel</td><td><a href="#recalls" data-id="D-0094-2024">Oxaydo 7.5 mg</a></td><td>Not us. We stock a different oxycodone 7.5 mg product.</td></tr>
+        <tr><td>26 Nov 07:31</td><td>J. Patel</td><td><a href="#recalls" data-id="D-0245-2025">Fentanyl 25 mcg/h patch</a></td><td>Case opened. Checking ward stock.</td></tr>
+        <tr><td>26 Nov 07:30</td><td>J. Patel</td><td><a href="#recalls" data-id="D-0788-2026">Morphine 2 mg/mL syringe</a></td><td>Case opened. Checking theatre and ward stock.</td></tr>
+      </tbody></table>
+      <p class="foot">A surveyor can see who decided, when and why for every case.</p>
+    </section>
+
+    <section>
+      <div style="display:flex;gap:10px;align-items:baseline;margin-bottom:2px"><h2 class="t-section">Cost of data loads</h2></div>
+      <p class="muted" style="margin:0 0 10px;font-size:13px;line-height:18px">Measured 9 Nov 2026 in Foundry Resource Management. Unit: compute-seconds. No dollar rate on the Developer Tier.</p>
+      <table class="tbl" aria-label="30-day compute"><thead><tr><th>Last 30 days</th><th class="r">Compute-seconds</th><th style="width:38%"></th></tr></thead><tbody id="cost30"></tbody></table>
+      <table class="tbl" style="margin-top:12px" aria-label="First loads"><thead><tr><th>First load of each source</th><th class="r">Compute-seconds</th></tr></thead><tbody>
+        <tr><td>Drug labels</td><td class="r">1,051</td></tr>
+        <tr><td>FDA side-effect reports</td><td class="r">796</td></tr>
+        <tr><td>NDC product list</td><td class="r">476</td></tr>
+        <tr><td>Drug products</td><td class="r">442</td></tr>
+        <tr><td>Recalls</td><td class="r">439</td></tr>
+        <tr><td>Drug names</td><td class="r">165</td></tr>
+      </tbody></table>
+      <table class="tbl" style="margin-top:12px" aria-label="Cost of one change"><thead><tr><th>One change in a source</th><th class="r">Compute-seconds</th></tr></thead><tbody>
+        <tr><td>New FDA side-effect quarter</td><td class="r">≈ 1,340</td></tr>
+        <tr><td>Label change</td><td class="r">≈ 1,275</td></tr>
+        <tr><td>Recall update</td><td class="r">≈ 480</td></tr>
+        <tr><td class="k">Per month, after the "write only when something changed" fix</td><td class="r k">≈ 24,500</td></tr>
+        <tr><td class="muted">Per month before the fix</td><td class="r muted">≈ 43,000</td></tr>
+      </tbody></table>
+      <p class="foot">Per-load ledger coming: one row per load, filled automatically. <span class="ex">planned</span></p>
+    </section>
+  </div>
+</main>
+
+<script>
+const DATA = {"recalls":[{"recall_number":"D-0245-2025","cls":"Class I","drug":"fentanyl","firm":"Alvogen, Inc","product_fda_text":"Fentanyl Transdermal System CII, 25mcg/h, packaged in a pouch, further packaged in 5-count carton, Rx only, Distributed by: Alvogen, Inc., Pine Brook, NJ 07058, Manufactured by: Kindeva Drug Delivery ","reason_fda_text":"Defective delivery system - patches could be multi-stacked, adhered one on top of the other, in a single product pouch.","fda_report_date":"2025-02-26","recall_start":"2025-01-31","quantity":"112,128 cartons (5 pouches/carton)","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0788-2026","cls":"Class I","drug":"morphine","firm":"Fresenius Kabi USA, LLC","product_fda_text":"Morphine Sulfate Injection, USP, 2 mg /mL, 1 mL single-dose Simplist prefilled syringes, For Intramuscular or Intravenous use, Rx only, Fresenius Kabi, Lake Zurich, IL. Unit of Use NDC Number 76045-00","reason_fda_text":"Labeling: Label Mixup: MicroVault labeled as Morphine 2 mg/1 mL, contains a Prefilled Syringe of Dilaudid 0.5 mg/0.5 mL.","fda_report_date":"2026-08-26","recall_start":"2026-08-04","quantity":"625500 syringes","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0527-2026","cls":"Class II","drug":"buprenorphine","firm":"ENDO USA, Inc.","product_fda_text":"Buprenorphine Hydrochloride, Injection, 0.3mg/mL, 5x1 mL Single Dose Vials, Rx only, Manufactured for: Endo USA, Malvern, PA 19855, NDC 42023-179-05.","reason_fda_text":"Crystallization; identified as Buprenorphine free base","fda_report_date":"2026-05-20","recall_start":"2026-03-13","quantity":"34,293 vials","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0596-2026","cls":"Class II","drug":"buprenorphine","firm":"Par Health USA, LLC","product_fda_text":"Buprenorphine HCl, CIII, Injection, 0.3 mg/mL, 5 x 1 mL Single Dose Vials per Carton, Rx Only, For Intramuscular or Intravenous use, Manufactured for: Endo USA, Malvern, PA 19355,  NDC 42023-179-05","reason_fda_text":"Crystallization; identified as Buprenorphine free base","fda_report_date":"2026-06-24","recall_start":"2026-06-12","quantity":"46,334 units","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0876-2026","cls":"Class II","drug":"buprenorphine","firm":"Par Health USA, LLC","product_fda_text":"Buprenorphine Hydrochloride, Injection 0.3 mg/mL, Rx Only, 5 x 1 mL Single Dose Vials, Manufactured for: Endo USA, Malvern, PA, NDC 42023-179-05","reason_fda_text":"Crystallization","fda_report_date":"2026-10-07","recall_start":"2026-09-08","quantity":"154210 bottles","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0868-2026","cls":"Class II","drug":"exenatide","firm":"Amneal Pharmaceuticals of New York, LLC","product_fda_text":"Exenatide Injection, USP, 250 mcg/mL, 1.2 mL per prefilled pen, Rx Only, Subcutaneous Use Only, For Single Patient Use Only, Manufactured by: Amneal Pharmaceuticals Pvt. Ltd., Ahmedabad 382213, India;","reason_fda_text":"Defective Delivery System: Possibility of no medication in the prefilled pen.","fda_report_date":"2026-09-30","recall_start":"2026-08-28","quantity":"5,694 pens","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0541-2026","cls":"Class II","drug":"liraglutide","firm":"Lupin Pharmaceuticals Inc.","product_fda_text":"Liraglutide Injection, 18 mg/3 mL (6 mg/mL), Rx only, Manufactured for: Lupin Pharmaceuticals, Inc., Naples, FL 34108, Manufactured by: Lupin Limited, Nagpur 441108, INDIA, a) 2 Pens- NDC 70748-346-02","reason_fda_text":"Presence of particulate matter: a white thread-like structure in the cartridge","fda_report_date":"2026-05-27","recall_start":"2026-04-24","quantity":"217,621 pen injectors","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0249-2025","cls":"Class II","drug":"morphine","firm":"SUN PHARMACEUTICAL INDUSTRIES INC","product_fda_text":"Morphine Sulfate Extended-Release Tablets, 100 mg, 100-count bottles, Rx Only, Manufactured by: Ohm Laboratories Inc., New Brunswick, NJ 08901.  Distributed by: Sun Pharmaceutical Industries, Inc., Cr","reason_fda_text":"Failed Dissolution Specifications","fda_report_date":"2025-03-12","recall_start":"2025-02-06","quantity":"9840 bottles","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0392-2024","cls":"Class II","drug":"morphine","firm":"Hikma Pharmaceuticals USA Inc.","product_fda_text":"Infumorph (Preservative-free Morphine Sulfate Sterile Solution), 20 mL ampul, Rx only, Manufactured by Hikma Berkeley Heights, NJ 07922, NDC 0641-6039-01","reason_fda_text":"The filter included in the carton has an expiration date that has expired prior to the expiration date of the actual product lot.","fda_report_date":"2024-03-27","recall_start":"2024-03-12","quantity":"22,644 ampuls","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0254-2026","cls":"Class II","drug":"oxycodone","firm":"SpecGx, LLC","product_fda_text":"Oxycodone and Acetaminophen CII Tablets USP, 10mg/325 mg, 100 tablets, Rx only, SpecGx LLC, Webster Groves, MO 63119, NDC 0406-0523-01.","reason_fda_text":"Failed Tablet/Capsule Specification: There is a potential for the imprint to be missing on tablets.","fda_report_date":"2026-01-14","recall_start":"2025-12-16","quantity":"287,988 Bottles.","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0255-2026","cls":"Class II","drug":"oxycodone","firm":"SpecGx, LLC","product_fda_text":"Oxycodone and Acetaminophen CII Tablets USP, 7.5 mg/325 mg, 100 tablets, Rx only, SpecGx LLC, Webster Groves, MO 63119, NDC 0406-0522-01.  Case label: SpecGx LLC, NDC 0406052201, Exp. 2027/03, Lot: 05","reason_fda_text":"Failed Tablet/Capsule Specification: There is a potential for the imprint to be missing on tablets.","fda_report_date":"2026-01-14","recall_start":"2025-12-16","quantity":"74,544 bottles","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0338-2026","cls":"Class II","drug":"oxycodone","firm":"Amerisource Health Services LLC","product_fda_text":"Oxycodone Hydrochloride Tablets, USP (CII), 5 mg,  100-Count (10 x 10) blister cards per carton,  Rx Only, The drug product contained in this package is from NDC # 10702-018, KVK-Tech Inc.  Distribute","reason_fda_text":"Defective container: card seal defects (weak/non-existent seals), leading to the tablets falling out of their cavities.","fda_report_date":"2026-02-18","recall_start":"2026-01-14","quantity":"31,676 packages","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0244-2026","cls":"Class II","drug":"semaglutide","firm":"Novo Nordisk Inc.","product_fda_text":"Wegovy (semaglutide) Injection, 0.5 mg/0.5 mL, 4 Single-Dose Prefilled Pens, Manufactured by: Novo Nordisk A/S, DK-2880 Bagsvaerd, Denmark, Product of Denmark, Novo Nordisk A/S, Novo Nordisk Inc., Pla","reason_fda_text":"Presence of Particulate Matter: Hair was found in a prefilled syringe","fda_report_date":"2026-01-07","recall_start":"2025-12-19","quantity":"N/A","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0245-2026","cls":"Class II","drug":"semaglutide","firm":"Novo Nordisk Inc.","product_fda_text":"Wegovy (semaglutide) Injection, 1 mg/0.5 mL, 4 Single-Dose Prefilled Pens, Manufactured by: Novo Nordisk A/S, DK-2880 Bagsvaerd, Denmark, Product of Denmark, Novo Nordisk A/S, Novo Nordisk Inc., Plain","reason_fda_text":"Presence of Particulate Matter: Hair was found in a prefilled syringe","fda_report_date":"2026-01-07","recall_start":"2025-12-19","quantity":"N/A","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0392-2026","cls":"Class II","drug":"semaglutide","firm":"New Life Pharma LLC","product_fda_text":"Semaglutide Inj, 2mg x 10, Sterile Multi-Dose Vial, Rx only, Nomida, 25055 W Valley Pkwy, Suite 106, Olathe, KS 66061, NDC 84223-001-07.","reason_fda_text":"Lack of Assurance of Sterility","fda_report_date":"2026-03-11","recall_start":"2026-02-26","quantity":"820 vials","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0393-2025","cls":"Class II","drug":"semaglutide","firm":"Cardinal Health Inc.","product_fda_text":"Wegovy (semaglutide) injection, 2.4 mg/0.75 mL, 4 Single-Dose Prefilled Pens per Carton, For Subcutaneous Use Only, Rx Only, Single-Dose Only, Novo Nordisk Inc., Plainsboro, NJ 08536, Manufactured by:","reason_fda_text":"Temperature abuse: Wegovy product was potentially exposed to temperatures outside of the products labeled storage conditions due to a shipping error involving a Cardinal Health distribution center. More specifically, product was removed from refrigerated storage for an extended period of time and inappropriately released.","fda_report_date":"2025-05-07","recall_start":"2025-04-09","quantity":"48 Cartons","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0393-2026","cls":"Class II","drug":"semaglutide","firm":"New Life Pharma LLC","product_fda_text":"Semaglutide Inj., 2 mg x 5, Sterile Multi-Dose Vial, Rx only, Nomida, 25055 W Valley Pkwy, Suite 106, Olathe, KS 66061, NDC 84223-001-06","reason_fda_text":"Lack of Assurance of Sterility","fda_report_date":"2026-03-11","recall_start":"2026-02-26","quantity":"2 vials","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0394-2026","cls":"Class II","drug":"tirzepatide","firm":"New Life Pharma LLC","product_fda_text":"Tirzepatide Inj, 10mg, Sterile Multi-Dose Vial, Rx only, Nomida, 25055 W Valley Pkwy, Suite 106, Olathe, KS 66061, NDC 84223-002-03.","reason_fda_text":"Lack of Assurance of Sterility","fda_report_date":"2026-03-11","recall_start":"2026-02-26","quantity":"23 vials","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0395-2026","cls":"Class II","drug":"tirzepatide","firm":"New Life Pharma LLC","product_fda_text":"Tirzepatide Inj, 15mg x 4, Sterile Multi-Dose Vial, Rx only, Nomida, 25055 W Valley Pkwy, Suite 106, Olathe, KS 66061, NDC 84223-002-04.","reason_fda_text":"Lack of Assurance of Sterility","fda_report_date":"2026-03-11","recall_start":"2026-02-26","quantity":"45 vials","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0408-2026","cls":"Class II","drug":"tramadol","firm":"Amneal Pharmaceuticals, LLC","product_fda_text":"traMADol Hydrochloride Tablets, USP, 50 mg, 500-count bottles,  Rx only, Manufactured by: Amneal Pharmaceuticals Pvt. Ltd., Ahmedabad 382220, India, Distributed by: Amneal Pharmaceuticals LLC, Glasgow","reason_fda_text":"Failed Impurities/Degradation Specifications: N-nitroso-desmethyl-tramadol impurity (NDSRI) was found out of the specification at 24-month stability interval during Long term stability (25¿C/60%RH).","fda_report_date":"2026-04-08","recall_start":"2026-03-19","quantity":"29,542 bottles","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0487-2024","cls":"Class II","drug":"tramadol","firm":"Rubicon Research Private Limited","product_fda_text":"traMADol Hydrochloride Tablets, USP 50 mg, 1000-count bottle, Rx Only, Distributed by: Advagen Pharma Limited, 666 Plainsboro Road Suite 605, Plainsboro, NJ, 08536, USA, Manufactured by: Rubicon Resea","reason_fda_text":"Presence of Foreign Tablets: Pharmacist reported a tablet of baclofen in a bottle of 1000-count tramadol","fda_report_date":"2024-05-15","recall_start":"2024-04-26","quantity":"2,592 1000-count Bottles","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0840-2026","cls":"Class III","drug":"buprenorphine","firm":"American Health Packaging","product_fda_text":"Buprenorphine Sublingual Tablets (C-III), 2 mg, 30 Tablets (3x10), Rx only, Distributed by: American Health Packaging, Columbus, Ohio 43217, Carton NDC#: 60687-481-21, (Individual Dose NDC: 60687-481-","reason_fda_text":"Labeling: Label Mix-up","fda_report_date":"2026-09-09","recall_start":"2026-08-19","quantity":"10,953 cartons.","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0183-2025","cls":"Class III","drug":"methadone","firm":"West-Ward Columbus Inc","product_fda_text":"Methadone Hydrochloride Tablets, USP, 5mg, 10x10 Unit-Dose Tablets, Rx Only, Distributed by: Hikma Pharmaceuticals USA Inc., Berkeley Heights, NJ 07922, NDC 0054-0709-20","reason_fda_text":"Failed Tablet/Capsule Specifications: Illegible product identification for the unit dose configuration only.","fda_report_date":"2025-01-15","recall_start":"2024-12-19","quantity":"2591 100-count boxes","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0223-2026","cls":"Class III","drug":"morphine","firm":"Winder Laboratories, LLC","product_fda_text":"Morphine Sulfate Oral Solution 100 mg / 5 mL (20 mg* / mL), 30 mL, Rx Only, For Oral Use Only, Manufactured By: /winder Laboratories, LLC, Winder, GA 30680. NDC:  75826-131-01","reason_fda_text":"Correct Labeled Product Mispack-Size stated on carton label did not match the size of the bottle in the carton.","fda_report_date":"2025-12-17","recall_start":"2025-11-26","quantity":"3,528 30 mL Bottles","fda_status":"Ongoing","our_products_matched":"1"},{"recall_number":"D-0094-2024","cls":"Class III","drug":"oxycodone","firm":"Zyla Life Sciences US Inc.","product_fda_text":"Oxaydo (oxycodone HCl, USP) tablets, 7.5 mg, 100 Tablets per bottle, Rx only, Distributed by: Zyla Life Sciences US Inc., Wayne, PA 19087.  NDC: 69344-213-11","reason_fda_text":"Sub-potent Drug: Lower potency than labeled.","fda_report_date":"2023-11-15","recall_start":"2023-10-20","quantity":"3,792 bottles","fda_status":"Ongoing","our_products_matched":"1"}],"signals":[{"drug":"morphine","reaction":"Ewing's sarcoma","gloss":"a bone cancer","reports":"26","ic025":4.88,"at_least_x_expected":29,"prr":1684.1,"prr_low":732.0,"top_sender":"SANDOZ","top_sender_share_pct":19,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"19","labels_read_by_ai":"0","rank_for_drug":"1","window":"FAERS 2026Q1-2026Q2"},{"drug":"dulaglutide","reaction":"Early satiety","gloss":"feeling full very early","reports":"39","ic025":4.8,"at_least_x_expected":27,"prr":113.7,"prr_low":78.6,"top_sender":"ELI LILLY AND COMPANY","top_sender_share_pct":85,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"1","labels_read_by_ai":"0","rank_for_drug":"1","window":"FAERS 2026Q1-2026Q2"},{"drug":"semaglutide","reaction":"Cyclic vomiting syndrome","gloss":"repeated bouts of severe vomiting","reports":"145","ic025":4.69,"at_least_x_expected":25,"prr":481.7,"prr_low":261.0,"top_sender":"NOVO NORDISK","top_sender_share_pct":74,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"3","labels_read_by_ai":"3","rank_for_drug":"1","window":"FAERS 2026Q1-2026Q2"},{"drug":"semaglutide","reaction":"Optic ischaemic neuropathy","gloss":"NAION: sudden damage to the eye's nerve, vision loss","reports":"394","ic025":4.61,"at_least_x_expected":24,"prr":112.5,"prr_low":92.2,"top_sender":"NOVO NORDISK","top_sender_share_pct":68,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"3","labels_read_by_ai":"3","rank_for_drug":"2","window":"FAERS 2026Q1-2026Q2"},{"drug":"methadone","reaction":"Atelectasis","gloss":"part of a lung collapses","reports":"21","ic025":4.2,"at_least_x_expected":18,"prr":111.5,"prr_low":71.7,"top_sender":"AIPING PHARMACEUTICAL","top_sender_share_pct":5,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"23","labels_read_by_ai":"0","rank_for_drug":"1","window":"FAERS 2026Q1-2026Q2"},{"drug":"methadone","reaction":"Hyperammonaemia","gloss":"high ammonia in the blood","reports":"20","ic025":4.14,"at_least_x_expected":17,"prr":115.4,"prr_low":73.3,"top_sender":"ASCEND","top_sender_share_pct":5,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"23","labels_read_by_ai":"0","rank_for_drug":"2","window":"FAERS 2026Q1-2026Q2"},{"drug":"dulaglutide","reaction":"Malnutrition","gloss":"not enough nutrition","reports":"56","ic025":4.13,"at_least_x_expected":17,"prr":33.4,"prr_low":25.4,"top_sender":"ELI LILLY AND COMPANY","top_sender_share_pct":79,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"1","labels_read_by_ai":"0","rank_for_drug":"2","window":"FAERS 2026Q1-2026Q2"},{"drug":"liraglutide","reaction":"Diabetic metabolic decompensation","gloss":"diabetes going badly out of control","reports":"17","ic025":4.07,"at_least_x_expected":16,"prr":275.7,"prr_low":154.4,"top_sender":"BAUSCH AND LOMB","top_sender_share_pct":12,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"10","labels_read_by_ai":"0","rank_for_drug":"1","window":"FAERS 2026Q1-2026Q2"},{"drug":"methadone","reaction":"Electroencephalogram abnormal","gloss":"abnormal brain-wave test","reports":"16","ic025":4.02,"at_least_x_expected":16,"prr":301.5,"prr_low":174.6,"top_sender":"ASCEND","top_sender_share_pct":6,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"23","labels_read_by_ai":"0","rank_for_drug":"3","window":"FAERS 2026Q1-2026Q2"},{"drug":"dulaglutide","reaction":"Cyclic vomiting syndrome","gloss":"repeated bouts of severe vomiting","reports":"25","ic025":3.94,"at_least_x_expected":15,"prr":54.5,"prr_low":35.6,"top_sender":"NOVO NORDISK","top_sender_share_pct":60,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"1","labels_read_by_ai":"0","rank_for_drug":"3","window":"FAERS 2026Q1-2026Q2"},{"drug":"liraglutide","reaction":"Carotid arteriosclerosis","gloss":"hardened neck arteries","reports":"14","ic025":3.65,"at_least_x_expected":12,"prr":151.3,"prr_low":84.0,"top_sender":"ALKEM","top_sender_share_pct":7,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"10","labels_read_by_ai":"0","rank_for_drug":"2","window":"FAERS 2026Q1-2026Q2"},{"drug":"fentanyl","reaction":"Trigemino-cardiac reflex","gloss":"sudden slow heart rate set off by a facial nerve","reports":"12","ic025":3.57,"at_least_x_expected":11,"prr":null,"prr_low":null,"top_sender":"AUROBINDO","top_sender_share_pct":8,"flags":"prr_unstable_small_c","few_reports_flag":true,"label_status":"not_in_label","labels_searched":"6","labels_read_by_ai":"0","rank_for_drug":"1","window":"FAERS 2026Q1-2026Q2"},{"drug":"fentanyl","reaction":"Stridor","gloss":"noisy, high-pitched breathing from a narrowed airway","reports":"16","ic025":3.53,"at_least_x_expected":11,"prr":63.4,"prr_low":37.4,"top_sender":"ABBVIE","top_sender_share_pct":12,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"6","labels_read_by_ai":"0","rank_for_drug":"2","window":"FAERS 2026Q1-2026Q2"},{"drug":"liraglutide","reaction":"Listless","gloss":"low energy, lack of interest","reports":"14","ic025":3.48,"at_least_x_expected":11,"prr":81.3,"prr_low":46.5,"top_sender":"ALKEM","top_sender_share_pct":7,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"10","labels_read_by_ai":"0","rank_for_drug":"3","window":"FAERS 2026Q1-2026Q2"},{"drug":"fentanyl","reaction":"Microcephaly","gloss":"small head size in a baby","reports":"13","ic025":3.42,"at_least_x_expected":10,"prr":104.2,"prr_low":56.4,"top_sender":"ALVOGEN","top_sender_share_pct":31,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"6","labels_read_by_ai":"0","rank_for_drug":"3","window":"FAERS 2026Q1-2026Q2"},{"drug":"morphine","reaction":"Asphyxia","gloss":"lack of oxygen, suffocation","reports":"18","ic025":3.39,"at_least_x_expected":10,"prr":37.4,"prr_low":23.2,"top_sender":"MYLAN","top_sender_share_pct":17,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"19","labels_read_by_ai":"0","rank_for_drug":"2","window":"FAERS 2026Q1-2026Q2"},{"drug":"oxycodone","reaction":"Shrinking lung syndrome","gloss":"lungs lose volume (rare)","reports":"11","ic025":3.38,"at_least_x_expected":10,"prr":3026.9,"prr_low":390.9,"top_sender":"BAUSCH AND LOMB","top_sender_share_pct":36,"flags":"prr_unstable_small_c","few_reports_flag":true,"label_status":"not_in_label","labels_searched":"33","labels_read_by_ai":"2","rank_for_drug":"1","window":"FAERS 2026Q1-2026Q2"},{"drug":"buprenorphine","reaction":"Cardio-respiratory distress","gloss":"heart and breathing distress","reports":"11","ic025":3.35,"at_least_x_expected":10,"prr":407.7,"prr_low":177.0,"top_sender":"ETHYPHARM","top_sender_share_pct":18,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"26","labels_read_by_ai":"0","rank_for_drug":"1","window":"FAERS 2026Q1-2026Q2"},{"drug":"buprenorphine","reaction":"Superior mesenteric artery syndrome","gloss":"bowel squeezed by an artery","reports":"11","ic025":3.33,"at_least_x_expected":10,"prr":320.3,"prr_low":145.6,"top_sender":"PFIZER","top_sender_share_pct":18,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"26","labels_read_by_ai":"0","rank_for_drug":"2","window":"FAERS 2026Q1-2026Q2"},{"drug":"hydrocodone","reaction":"Gastric cancer","gloss":"stomach cancer","reports":"13","ic025":3.25,"at_least_x_expected":9,"prr":57.1,"prr_low":32.8,"top_sender":"ALVOGEN","top_sender_share_pct":8,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"23","labels_read_by_ai":"0","rank_for_drug":"1","window":"FAERS 2026Q1-2026Q2"},{"drug":"oxycodone","reaction":"Postoperative delirium","gloss":"confusion after surgery","reports":"10","ic025":3.07,"at_least_x_expected":8,"prr":172.0,"prr_low":78.1,"top_sender":"TEVA PHARMACEUTICALS INDUSTRIES LTD.","top_sender_share_pct":20,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"33","labels_read_by_ai":"2","rank_for_drug":"2","window":"FAERS 2026Q1-2026Q2"},{"drug":"hydromorphone","reaction":"Pneumonia","gloss":null,"reports":"74","ic025":3.01,"at_least_x_expected":8,"prr":11.3,"prr_low":9.2,"top_sender":"SANDOZ","top_sender_share_pct":23,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"13","labels_read_by_ai":"0","rank_for_drug":"1","window":"FAERS 2026Q1-2026Q2"},{"drug":"morphine","reaction":"Gastric cancer","gloss":"stomach cancer","reports":"14","ic025":2.97,"at_least_x_expected":7,"prr":30.4,"prr_low":17.7,"top_sender":"ALVOGEN","top_sender_share_pct":7,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"19","labels_read_by_ai":"0","rank_for_drug":"3","window":"FAERS 2026Q1-2026Q2"},{"drug":"oxycodone","reaction":"Paraplegia","gloss":"paralysis of the legs","reports":"12","ic025":2.92,"at_least_x_expected":7,"prr":40.8,"prr_low":22.3,"top_sender":"BAUSCH AND LOMB","top_sender_share_pct":33,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"33","labels_read_by_ai":"2","rank_for_drug":"3","window":"FAERS 2026Q1-2026Q2"},{"drug":"hydromorphone","reaction":"Respiratory tract infection","gloss":null,"reports":"15","ic025":2.87,"at_least_x_expected":7,"prr":22.9,"prr_low":13.9,"top_sender":"ORGANON","top_sender_share_pct":13,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"13","labels_read_by_ai":"0","rank_for_drug":"2","window":"FAERS 2026Q1-2026Q2"},{"drug":"tramadol","reaction":"Polyarthritis","gloss":"inflammation in many joints","reports":"10","ic025":2.86,"at_least_x_expected":7,"prr":57.1,"prr_low":30.4,"top_sender":"SANDOZ","top_sender_share_pct":30,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"11","labels_read_by_ai":"0","rank_for_drug":"1","window":"FAERS 2026Q1-2026Q2"},{"drug":"hydrocodone","reaction":"Mental disorder","gloss":null,"reports":"23","ic025":2.85,"at_least_x_expected":7,"prr":15.5,"prr_low":10.3,"top_sender":"PURDUE","top_sender_share_pct":52,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"23","labels_read_by_ai":"0","rank_for_drug":"2","window":"FAERS 2026Q1-2026Q2"},{"drug":"hydrocodone","reaction":"Post-traumatic stress disorder","gloss":null,"reports":"11","ic025":2.82,"at_least_x_expected":7,"prr":38.3,"prr_low":21.0,"top_sender":"Knoa Pharma","top_sender_share_pct":55,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"23","labels_read_by_ai":"0","rank_for_drug":"3","window":"FAERS 2026Q1-2026Q2"},{"drug":"semaglutide","reaction":"Early satiety","gloss":"feeling full very early","reports":"41","ic025":2.8,"at_least_x_expected":6,"prr":15.6,"prr_low":10.8,"top_sender":"ELI LILLY AND COMPANY","top_sender_share_pct":66,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"3","labels_read_by_ai":"3","rank_for_drug":"3","window":"FAERS 2026Q1-2026Q2"},{"drug":"buprenorphine","reaction":"Aspiration","gloss":"food or fluid breathed into the lungs","reports":"19","ic025":2.8,"at_least_x_expected":6,"prr":17.3,"prr_low":10.9,"top_sender":"CHEPLAPHARM","top_sender_share_pct":11,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"26","labels_read_by_ai":"0","rank_for_drug":"3","window":"FAERS 2026Q1-2026Q2"},{"drug":"hydromorphone","reaction":"Disability","gloss":null,"reports":"12","ic025":2.8,"at_least_x_expected":6,"prr":29.6,"prr_low":16.9,"top_sender":"Knoa Pharma","top_sender_share_pct":50,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"13","labels_read_by_ai":"0","rank_for_drug":"3","window":"FAERS 2026Q1-2026Q2"},{"drug":"tramadol","reaction":"Inflammatory marker increased","gloss":"blood test shows inflammation","reports":"10","ic025":2.73,"at_least_x_expected":6,"prr":41.2,"prr_low":22.0,"top_sender":"SANDOZ","top_sender_share_pct":30,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"11","labels_read_by_ai":"0","rank_for_drug":"2","window":"FAERS 2026Q1-2026Q2"},{"drug":"tramadol","reaction":"Electric shock sensation","gloss":"feeling of electric shocks","reports":"10","ic025":2.66,"at_least_x_expected":6,"prr":36.1,"prr_low":19.3,"top_sender":"SANDOZ","top_sender_share_pct":30,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"11","labels_read_by_ai":"0","rank_for_drug":"3","window":"FAERS 2026Q1-2026Q2"},{"drug":"tirzepatide","reaction":"Injection site coldness","gloss":"cold feeling where injected","reports":"29","ic025":2.66,"at_least_x_expected":6,"prr":24.6,"prr_low":14.2,"top_sender":"ELI LILLY AND CO","top_sender_share_pct":52,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"2","labels_read_by_ai":"0","rank_for_drug":"1","window":"FAERS 2026Q1-2026Q2"},{"drug":"tirzepatide","reaction":"Sleep disorder due to general medical condition, insomnia type","gloss":"trouble sleeping caused by an illness","reports":"97","ic025":2.6,"at_least_x_expected":6,"prr":12.4,"prr_low":9.6,"top_sender":"ELI LILLY AND CO","top_sender_share_pct":69,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"2","labels_read_by_ai":"0","rank_for_drug":"2","window":"FAERS 2026Q1-2026Q2"},{"drug":"tirzepatide","reaction":"Allodynia","gloss":"pain from a light touch","reports":"55","ic025":2.53,"at_least_x_expected":5,"prr":13.6,"prr_low":9.6,"top_sender":"ELI LILLY AND CO","top_sender_share_pct":67,"flags":null,"few_reports_flag":false,"label_status":"not_in_label","labels_searched":"2","labels_read_by_ai":"0","rank_for_drug":"3","window":"FAERS 2026Q1-2026Q2"}]};
+
+/* Short names written from the FDA product text; full FDA text is on the detail. */
+const SHORT = {
+ "D-0245-2025":["Fentanyl 25 mcg/h patch (Alvogen)","Patches stuck together in one pouch"],
+ "D-0788-2026":["Morphine 2 mg/mL syringe (Simplist)","Labelled morphine, holds Dilaudid 0.5 mg/0.5 mL"],
+ "D-0527-2026":["Buprenorphine 0.3 mg/mL vial (Endo)","Crystals in the solution"],
+ "D-0596-2026":["Buprenorphine 0.3 mg/mL vial (Par)","Crystals in the solution"],
+ "D-0876-2026":["Buprenorphine 0.3 mg/mL vial (Par, for Endo)","Crystals in the solution"],
+ "D-0868-2026":["Exenatide 250 mcg/mL pen (Amneal)","Pen may hold no medicine"],
+ "D-0541-2026":["Liraglutide 18 mg/3 mL pen (Lupin)","White thread-like particle in the cartridge"],
+ "D-0249-2025":["Morphine ER 100 mg tablet (Sun Pharma)","Failed dissolution test"],
+ "D-0392-2024":["Infumorph morphine 20 mL ampule (Hikma)","Filter in the carton expires before the drug"],
+ "D-0254-2026":["Oxycodone/acetaminophen 10/325 mg tablet (SpecGx)","Imprint may be missing on tablets"],
+ "D-0255-2026":["Oxycodone/acetaminophen 7.5/325 mg tablet (SpecGx)","Imprint may be missing on tablets"],
+ "D-0338-2026":["Oxycodone 5 mg tablet, blister card (Amerisource)","Weak blister seals, tablets fall out"],
+ "D-0244-2026":["Wegovy 0.5 mg/0.5 mL pen (Novo Nordisk)","Hair found in a prefilled syringe"],
+ "D-0245-2026":["Wegovy 1 mg/0.5 mL pen (Novo Nordisk)","Hair found in a prefilled syringe"],
+ "D-0392-2026":["Semaglutide 2 mg vial, pack of 10 (New Life Pharma)","Sterility not assured"],
+ "D-0393-2025":["Wegovy 2.4 mg/0.75 mL pen (Cardinal Health)","May have been stored at the wrong temperature"],
+ "D-0393-2026":["Semaglutide 2 mg vial, pack of 5 (New Life Pharma)","Sterility not assured"],
+ "D-0394-2026":["Tirzepatide 10 mg vial (New Life Pharma)","Sterility not assured"],
+ "D-0395-2026":["Tirzepatide 15 mg vial, pack of 4 (New Life Pharma)","Sterility not assured"],
+ "D-0408-2026":["Tramadol 50 mg tablet, 500-count (Amneal)","Nitrosamine impurity above the limit"],
+ "D-0487-2024":["Tramadol 50 mg tablet, 1000-count (Rubicon)","A baclofen tablet found in a bottle"],
+ "D-0840-2026":["Buprenorphine 2 mg sublingual tablet (American Health Packaging)","Label mix-up"],
+ "D-0183-2025":["Methadone 5 mg unit-dose tablet (West-Ward)","Unit-dose label hard to read"],
+ "D-0223-2026":["Morphine 100 mg/5 mL oral solution (Winder)","Carton size does not match the bottle"],
+ "D-0094-2024":["Oxaydo oxycodone 7.5 mg tablet (Zyla)","Lower strength than labelled"]
+};
+/* Example case states (not real). Consistent with the real "1 of 25 checked". */
+const CASE = {"D-0245-2025":"Checking","D-0788-2026":"Checking","D-0094-2024":"Done"};
+const DRUGS = {opioids:["fentanyl","morphine","oxycodone","hydrocodone","hydromorphone","methadone","tramadol","buprenorphine"],glp1:["semaglutide","liraglutide","dulaglutide","tirzepatide","exenatide"]};
+const ALL = [...DRUGS.opioids,...DRUGS.glp1];
+const NAION = "semaglutide|Optic ischaemic neuropathy";
+const CLS = {"Class I":{k:"red",s:"●",rank:1,due:"Due today",gloss:"could cause serious harm or death"},"Class II":{k:"amber",s:"▲",rank:2,due:"Due by 3 Dec",gloss:"could cause temporary harm"},"Class III":{k:"plain",s:"",rank:3,due:"Due by 26 Dec",gloss:"unlikely to cause harm"}};
+
+const R = DATA.recalls.map(r=>({...r,short:SHORT[r.recall_number][0],problem:SHORT[r.recall_number][1],c:CLS[r.cls]}))
+  .sort((a,b)=>a.c.rank-b.c.rank||ALL.indexOf(a.drug)-ALL.indexOf(b.drug));
+const S = DATA.signals.map(s=>({...s,id:s.drug+"|"+s.reaction,n:+s.reports})).sort((a,b)=>(b.id===NAION)-(a.id===NAION)||b.ic025-a.ic025);
+
+const esc = t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = n=>Number(n).toLocaleString("en-US");
+const fdate = d=>{const t=new Date(d+"T00:00:00");return t.getDate()+" "+t.toLocaleString("en-GB",{month:"short"})+" "+t.getFullYear()};
+const tag = (k,s,w)=>k==="plain"?`<span class="st plain">${w}</span>`:`<span class="st ${k}"><i>${s}</i>${w}</span>`;
+const clsTag = r=>tag(r.c.k,r.c.s,r.cls);
+const recallUrl = id=>`https://api.fda.gov/drug/enforcement.json?search=recall_number:%22${id}%22`;
+const faersUrl = s=>`https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name:%22${encodeURIComponent(s.drug)}%22+AND+patient.reaction.reactionmeddrapt.exact:%22${encodeURIComponent(s.reaction)}%22&limit=1`;
+const labelUrl = d=>`https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=${encodeURIComponent(d)}`;
+const company = n=>n.replace(/\b(AND COMPANY|AND CO|INC\.?|LTD\.?|PHARMACEUTICALS INDUSTRIES)\b/gi,"").trim().toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+const strength = s=>`≥ ${s.at_least_x_expected}×`;
+const strengthTip = s=>`Cautious estimate: even the low end says this reaction is reported at least ${s.at_least_x_expected} times more often with ${s.drug} than expected.`;
+const sigDue = s=>s.id===NAION?tag("amber","▲","Due by 26 Dec"):`<span class="muted">Due by 26 Dec</span>`;
+function flags(s){
+  let f="";
+  if(s.top_sender_share_pct>=50) f+=`<span class="flag" data-tip="Most of these reports came from one company. One sender can inflate a count, so read with care.">▲ ${s.top_sender_share_pct}% from one company (${esc(company(s.top_sender))})</span>`;
+  if(s.few_reports_flag) f+=`<span class="flag">▲ Few reports, number may change</span>`;
+  return f;
+}
+const caseOf = id=>CASE[id]||"Not started";
+
+/* ---------- HOME matrix ---------- */
+const mxBody = document.getElementById("mx-body");
+function recallCell(d){
+  const rs=R.filter(r=>r.drug===d); if(!rs.length) return `<span class="none">None</span>`;
+  const parts=[];
+  ["Class I","Class II","Class III"].forEach(c=>{const n=rs.filter(r=>r.cls===c).length; if(!n) return;
+    const k=CLS[c]; const w=(n>1?n+" ":"")+c+(parts.length||c==="Class III"?"":`<span class="long">${n>1?" recalls":" recall"}</span>`);
+    parts.push(k.k==="plain"?`<span class="st plain">${w}</span>`:`<span class="st ${k.k}"><i>${k.s}</i>${w}</span>`)});
+  return parts.join('<span class="sep">·</span>');
+}
+function caseCell(d){
+  const rs=R.filter(r=>r.drug===d);
+  const st=rs.map(r=>caseOf(r.recall_number));
+  if(st.includes("Checking")) return "Checking";
+  const done=st.filter(x=>x==="Done").length;
+  return done?`<span class="muted">${done} of ${rs.length} done</span>`:`<span class="muted">Not started</span>`;
+}
+function buildMatrix(){
+  let h="";
+  [["Opioids",DRUGS.opioids],["GLP-1 drugs",DRUGS.glp1]].forEach(([g,list])=>{
+    h+=`<tr class="grp"><td colspan="5">${g} · ${list.length} drugs</td></tr>`;
+    list.forEach(d=>{
+      const ss=S.filter(s=>s.drug===d).sort((a,b)=>b.ic025-a.ic025);
+      const today=R.some(r=>r.drug===d&&r.cls==="Class I");
+      const top=ss[0];
+      const sig = !ss.length?`<span class="none">None</span>`:
+        `${ss.length} <span class="long">for quarterly review</span><span class="short">to review</span>`;
+      const str = d==="semaglutide"?`<span class="st amber"><i>▲</i>NAION: FDA warning 9 Nov</span>`:top?`${esc(top.reaction)}<span class="x" data-tip="${esc(strengthTip(top))}">${strength(top)}</span>`:`<span class="none">None</span>`;
+      h+=`<tr class="${today?"today":""}" data-drug="${d}">
+        <td class="drug cell" data-f="drug" tabindex="0">${d}</td>
+        <td class="cell" data-f="recall" tabindex="0">${recallCell(d)}</td>
+        <td class="cell" data-f="signal" tabindex="0">${sig}</td>
+        <td class="cell top1" data-f="signal" tabindex="0">${str}</td>
+        <td class="cell" data-f="drug" tabindex="0">${caseCell(d)}</td></tr>`;
+    });
+  });
+  mxBody.innerHTML=h;
+}
+
+/* ---------- HOME panel ---------- */
+const pBody=document.getElementById("panel-body"), pTitle=document.getElementById("panel-title"), pClear=document.getElementById("panel-clear");
+let filter={drug:null,kind:null};
+function recallItem(r){
+  return `<a class="item" href="#recalls" data-id="${r.recall_number}"><span class="tag">${clsTag(r)}</span><span class="nm" style="grid-column:2/4">${esc(r.short)}</span><span class="ds">${esc(r.problem)}</span><span class="ds"><span class="rn">${r.recall_number}</span> · ${r.cls==="Class I"?`<span class="st red"><i>●</i>Due today</span>`:r.c.due}${CASE[r.recall_number]?" · "+CASE[r.recall_number]:""}</span></a>`;
+}
+function sigItem(s){
+  const urgent=s.id===NAION;
+  return `<a class="item" href="#signals" data-id="${esc(s.id)}"><span class="tag">${urgent?tag("amber","▲","FDA warning"):`<span class="muted">${s.drug}</span>`}</span><span class="nm">${urgent?"semaglutide: ":""}${esc(s.reaction)}${s.gloss?`<span class="gl">${esc(s.gloss.replace(/^NAION: /,""))}</span>`:""}</span><span class="rt"><span data-tip="${esc(strengthTip(s))}" class="tip-left">${strength(s)}</span><span class="gl">${fmt(s.n)} reports</span></span></a>`;
+}
+function renderPanel(){
+  const {drug,kind}=filter;
+  const rs=R.filter(r=>!drug||r.drug===drug), ss=S.filter(s=>!drug||s.drug===drug);
+  let h="";
+  if(kind!=="signal"){
+    h+=`<h3><span>Recalls on our products · ${rs.length}</span><a href="#recalls">Recalls</a></h3>`;
+    h+= rs.length? rs.map(recallItem).join("") : `<p class="muted" style="margin:8px 0">No active recall on ${drug}.</p>`;
+  }
+  if(kind!=="recall"){
+    h+=`<h3><span>Side effects for quarterly review · ${ss.length}</span><a href="#signals">Side effects</a></h3>`;
+    h+= ss.length? ss.map(sigItem).join("") : `<p class="muted" style="margin:8px 0">No side effect stands out for ${drug}.</p>`;
+  }
+  pBody.innerHTML=h; pBody.scrollTop=0;
+  const what = kind==="recall"?"Recalls":kind==="signal"?"Side effects":"Everything";
+  pTitle.textContent = drug? `${what} for ${drug}` : (kind? `${what} that need you` : "Everything that needs you");
+  pClear.hidden=!drug&&!kind;
+  document.querySelectorAll(".mx td.cell").forEach(td=>{
+    const tr=td.parentElement, f=td.dataset.f;
+    const on = drug && tr.dataset.drug===drug && (f==="drug"?!kind:(f===kind));
+    td.classList.toggle("sel",!!on);
+  });
+  document.querySelectorAll(".mx thead [data-col]").forEach(b=>b.setAttribute("aria-pressed",String(!drug&&kind===b.dataset.col)));
+}
+mxBody.addEventListener("click",e=>{
+  const td=e.target.closest("td.cell"); if(!td) return;
+  const d=td.parentElement.dataset.drug, f=td.dataset.f, k=f==="drug"?null:f;
+  filter = (filter.drug===d&&filter.kind===k)?{drug:null,kind:null}:{drug:d,kind:k};
+  renderPanel();
+});
+mxBody.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("td.cell")){e.preventDefault();e.target.click()}});
+document.querySelectorAll(".mx thead [data-col]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.col;filter=(!filter.drug&&filter.kind===k)?{drug:null,kind:null}:{drug:null,kind:k};renderPanel()}));
+pClear.addEventListener("click",()=>{filter={drug:null,kind:null};renderPanel()});
+
+/* ---------- RECALLS ---------- */
+let curRec="D-0245-2025";
+function renderRecalls(){
+  let h="", last="";
+  R.forEach(r=>{
+    if(r.cls!==last){last=r.cls;const n=R.filter(x=>x.cls===r.cls).length;h+=`<tr class="grp" id="grp-${r.cls.replace(" ","")}"><td colspan="6">${r.cls}: ${r.c.gloss} · ${n} · ${r.c.due}</td></tr>`}
+    h+=`<tr class="pick ${r.recall_number===curRec?"sel":""}" data-id="${r.recall_number}" tabindex="0"><td style="white-space:nowrap">${clsTag(r)}</td><td class="k">${esc(r.short)}</td><td>${esc(r.problem)}</td><td style="white-space:nowrap">${r.recall_number}</td><td class="r" style="white-space:nowrap">${fdate(r.fda_report_date)}</td><td style="white-space:nowrap">${caseOf(r.recall_number)==="Not started"?`<span class="muted">Not started</span>`:caseOf(r.recall_number)==="Done"?tag("green","✓","Done"):caseOf(r.recall_number)}</td></tr>`;
+  });
+  document.getElementById("rec-body").innerHTML=h;
+  const r=R.find(x=>x.recall_number===curRec), st=caseOf(r.recall_number);
+  const steps = st==="Done"?[]:["Pulled","Units told","Replaced","Returned"];
+  document.getElementById("rec-detail").innerHTML=`
+    <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap">${clsTag(r)}<span class="muted t-label" style="font-weight:400">${r.c.gloss}</span>${r.cls==="Class I"?tag("red","●","Due today"):`<span class="muted t-label" style="font-weight:400">${r.c.due}</span>`}</div>
+    <h2 class="t-title">${esc(r.short)}</h2>
+    <div class="muted">${esc(r.problem)}</div>
+    <dl class="facts">
+      <dt>Recall number</dt><dd><a href="${recallUrl(r.recall_number)}" target="_blank" rel="noopener">${r.recall_number}</a></dd>
+      <dt>Firm</dt><dd>${esc(r.firm)}</dd>
+      <dt>FDA report</dt><dd>${fdate(r.fda_report_date)} <span class="muted">· recall started ${fdate(r.recall_start)}</span></dd>
+      <dt>Amount recalled</dt><dd><a href="${recallUrl(r.recall_number)}" target="_blank" rel="noopener">${esc(r.quantity==="N/A"?"Not given by the FDA":r.quantity.replace(/^(\d{4,})(?=\s)/,m=>fmt(m)))}</a></dd>
+      <dt>FDA status</dt><dd>${esc(r.fda_status)}</dd>
+    </dl>
+    <p class="t-label muted" style="margin:12px 0 0">FDA product text</p><p class="fda">${esc(r.product_fda_text)}</p>
+    <p class="t-label muted" style="margin:8px 0 0">FDA reason</p><p class="fda">${esc(r.reason_fda_text)}</p>
+    <div class="sec"><h3>Does it touch us?</h3>
+      <div class="match"><span class="st ${r.cls==="Class I"?"red":"amber"}"><i>${r.cls==="Class I"?"●":"▲"}</i></span><span>Matches <b style="font-weight:500">${r.our_products_matched} product we hold</b> on our formulary drug <b style="font-weight:500">${r.drug}</b>. Check the lot numbers in your stock against the FDA product text above.</span></div></div>
+    <div class="sec"><h3>Decision</h3>
+      <div class="decide">${["Affects us","Not us","Can't tell yet"].map(b=>`<button class="btn" aria-pressed="${st==="Done"&&b==="Not us"}" data-dec="${b}">${b}</button>`).join("")}</div>
+      <div class="confirm" id="rec-confirm">${st==="Done"?"Example: marked Not us on 26 Nov by J. Patel.":"Your decision is saved with your name and time."}</div></div>
+    ${steps.length?`<div class="sec"><h3>Steps <span class="ex">example</span></h3><ol class="steps">${steps.map(s=>`<li>${s}<span>Not yet</span></li>`).join("")}</ol></div>`:""}
+    <div class="sec"><h3>History <span class="ex">example</span></h3><ul class="hist">
+      ${st==="Checking"?`<li><time>26 Nov 07:31</time><span>Case opened by J. Patel. State: Checking.</span></li>`:st==="Done"?`<li><time>26 Nov 07:42</time><span>Not us. We stock a different oxycodone 7.5 mg product. State: Done.</span></li>`:`<li><time>26 Nov 06:00</time><span>Found on our products. State: Not started.</span></li>`}
+      <li><time>${fdate(r.fda_report_date)}</time><span>FDA report published.</span></li></ul></div>`;
+  document.querySelectorAll("#rec-detail [data-dec]").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll("#rec-detail [data-dec]").forEach(x=>x.setAttribute("aria-pressed","false"));
+    b.setAttribute("aria-pressed","true");
+    document.getElementById("rec-confirm").textContent=`Saved as "${b.dataset.dec}" (prototype only, not stored).`;
+  });
+}
+document.getElementById("rec-body").addEventListener("click",e=>{const tr=e.target.closest("tr.pick");if(tr){curRec=tr.dataset.id;renderRecalls()}});
+document.getElementById("rec-body").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("tr.pick")){curRec=e.target.dataset.id;renderRecalls()}});
+
+/* ---------- SIDE EFFECTS ---------- */
+let curSig=NAION;
+function renderSignals(){
+  document.getElementById("sig-body").innerHTML=S.map(s=>`<tr class="pick ${s.id===curSig?"sel":""}" data-id="${esc(s.id)}" tabindex="0">
+    <td style="white-space:nowrap">${s.drug}</td>
+    <td class="k">${esc(s.reaction)}${s.gloss?`<span class="gl">${esc(s.gloss)}</span>`:""}</td>
+    <td class="r"><a href="${faersUrl(s)}" target="_blank" rel="noopener">${fmt(s.n)}</a></td>
+    <td class="r" style="white-space:nowrap"><span data-tip="${esc(strengthTip(s))}" class="tip-left">${strength(s)}</span></td>
+    <td>${s.id===NAION?`<span class="flag">▲ FDA warning, 9 Nov</span>`:""}${flags(s)||(s.id===NAION?"":`<span class="none">None</span>`)}</td>
+    <td style="white-space:nowrap">${sigDue(s)}</td></tr>`).join("");
+  const s=S.find(x=>x.id===curSig), naion=s.id===NAION, nl=+s.labels_searched, ai=+s.labels_read_by_ai;
+  document.getElementById("sig-detail").innerHTML=`
+    <div style="display:flex;gap:10px;align-items:baseline">${naion?tag("amber","▲","Due by 26 Dec"):`<span class="muted t-label" style="font-weight:400">For your quarterly review · Due by 26 Dec</span>`}</div>
+    <h2 class="t-title">${s.drug}: ${esc(s.reaction)}</h2>
+    ${s.gloss?`<div class="muted">${esc(s.gloss)}</div>`:""}
+    <div class="evid">
+      <div><b><a href="${faersUrl(s)}" target="_blank" rel="noopener">${fmt(s.n)}</a></b><span>reports to the FDA, Jan to Jun 2026</span></div>
+      <div><b data-tip="${esc(strengthTip(s))}">${strength(s)}</b><span>more than expected (cautious)</span></div>
+      <div><b>#${s.rank_for_drug}</b><span>of 3 for ${s.drug}</span></div>
+    </div>
+    <div class="sec"><h3>Why is this number big?</h3>
+      <p style="margin:0;font-size:14px;line-height:20px">Compared with all other drugs, ${esc(s.reaction.toLowerCase())} is reported at least ${s.at_least_x_expected} times more often with ${s.drug}. ${s.prr?`Simple ratio: ${Math.floor(s.prr).toLocaleString("en-US")}× (low end ${Math.floor(s.prr_low).toLocaleString("en-US")}×).`:""}</p>
+      <p style="margin:8px 0 0;font-size:14px;line-height:20px">${s.top_sender_share_pct}% of reports came from the top sender${s.top_sender_share_pct>=50?` (${esc(company(s.top_sender))})`:""}.</p>
+      ${flags(s)}</div>
+    <div class="sec"><h3>Is it on the label?</h3>
+      <div class="match"><span class="st amber"><i>▲</i></span><span><b style="font-weight:500">Searched ${nl} label${nl>1?"s":""}: not found.</b>${ai?` ${ai} also read by the AI label reader: not found.`:""} <a href="${labelUrl(s.drug)}" target="_blank" rel="noopener">Open the labels</a></span></div>
+      ${naion?`<div class="callout"><b style="font-weight:500">FDA acted on 9 Nov 2026.</b> It added a warning on NAION for all GLP-1 drugs. The 3 semaglutide labels do not carry it yet. The AI found retinopathy (diabetic eye damage), which is a different condition. <a href="https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications" target="_blank" rel="noopener">FDA safety notices</a></div>`:""}</div>
+    <div class="sec"><h3>Decision</h3>
+      <div class="decide">${["No action needed","Watch","Take to committee"].map(b=>`<button class="btn" aria-pressed="false" data-dec="${b}">${b}</button>`).join("")}</div>
+      <div class="confirm" id="sig-confirm">Not started. Your decision is saved with your name and time.</div></div>
+    <p class="foot">Source: FDA side-effect reports, ${esc(s.window.replace("FAERS ","").replace("2026Q1-2026Q2","Jan to Jun 2026"))}. Drug labels as of 3 Nov 2026.</p>`;
+  document.querySelectorAll("#sig-detail [data-dec]").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll("#sig-detail [data-dec]").forEach(x=>x.setAttribute("aria-pressed","false"));
+    b.setAttribute("aria-pressed","true");
+    document.getElementById("sig-confirm").textContent=`Saved as "${b.dataset.dec}" (prototype only, not stored).`;
+  });
+}
+document.getElementById("sig-body").addEventListener("click",e=>{if(e.target.closest("a"))return;const tr=e.target.closest("tr.pick");if(tr){curSig=tr.dataset.id;renderSignals()}});
+document.getElementById("sig-body").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("tr.pick")){curSig=e.target.dataset.id;renderSignals()}});
+
+/* ---------- DRUG LOOKUP ---------- */
+let curDrug="morphine";
+function renderDrug(){
+  document.getElementById("chips").innerHTML=ALL.map(d=>`<button class="chip" aria-pressed="${d===curDrug}" data-d="${d}">${d}</button>`).join("");
+  const rs=R.filter(r=>r.drug===curDrug), ss=S.filter(s=>s.drug===curDrug), c1=rs.filter(r=>r.cls==="Class I").length;
+  const ans = `${curDrug[0].toUpperCase()+curDrug.slice(1)}: ${rs.length?`${rs.length} active recall${rs.length>1?"s":""} on products we hold${c1?`, ${c1} Class I`:""}`:"no active recall"}. ${ss.length?`${ss.length} side effects not on the label, for quarterly review.`:"No side effect stands out."}`;
+  document.getElementById("drug-out").innerHTML=`
+    <p class="t-title" style="margin:0 0 14px;max-width:70ch">${ans}</p>
+    <div class="two">
+      <section><h2 class="t-section" style="margin-bottom:8px">Recalls</h2>
+        ${rs.length?`<table class="tbl"><tbody>${rs.map(r=>`<tr><td>${clsTag(r)}</td><td class="k"><a href="#recalls" data-id="${r.recall_number}">${esc(r.short)}</a><span class="gl">${esc(r.problem)} · ${r.recall_number}</span></td><td style="white-space:nowrap">${caseOf(r.recall_number)}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">None. Nothing to pull.</p>`}</section>
+      <section><h2 class="t-section" style="margin-bottom:8px">Side effects not on the label</h2>
+        ${ss.length?`<table class="tbl"><tbody>${ss.map(s=>`<tr><td class="k"><a href="#signals" data-id="${esc(s.id)}">${esc(s.reaction)}</a>${s.gloss?`<span class="gl">${esc(s.gloss)}</span>`:""}</td><td class="r">${fmt(s.n)} reports</td><td class="r" style="white-space:nowrap">${strength(s)}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">None stand out in the FDA reports.</p>`}</section>
+    </div>
+    <p class="foot"><a href="${labelUrl(curDrug)}" target="_blank" rel="noopener">Open the ${curDrug} labels</a> · Case states are examples.</p>`;
+}
+document.getElementById("chips").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(b){curDrug=b.dataset.d;renderDrug()}});
+document.getElementById("drug-list").innerHTML=ALL.map(d=>`<option value="${d}">`).join("");
+document.getElementById("drug-in").addEventListener("change",e=>{const v=e.target.value.trim().toLowerCase();if(ALL.includes(v)){curDrug=v;renderDrug()}});
+
+/* ---------- COST ---------- */
+const COST=[["Pipelines",7700],["Screen use",3400],["Ontology indexing",3030],["AI label reader",2310],["Analysis",1840],["Checks",142]];
+document.getElementById("cost30").innerHTML=COST.map(([k,v])=>`<tr><td>${k}</td><td class="r">${fmt(v)}</td><td><span class="hbar" style="width:${Math.max(2,v/7700*100)}%"></span></td></tr>`).join("")+`<tr><td class="k">Total</td><td class="r k">18,430</td><td></td></tr>`;
+
+/* ---------- ROUTER ---------- */
+const SCREENS=["home","recalls","signals","changes","report","drug","trust"];
+function route(){
+  const h=(location.hash||"#home").slice(1).split("?")[0];
+  const id=SCREENS.includes(h)?h:"home";
+  SCREENS.forEach(s=>document.getElementById("s-"+s).classList.toggle("on",s===id));
+  document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(id==="recalls") renderRecalls();
+  if(id==="signals") renderSignals();
+  if(id==="drug") renderDrug();
+  window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-id],[data-go]"); if(!el||el.closest("tr.pick")) return;
+  const id=el.dataset.id, go=el.dataset.go||(el.getAttribute("href")||"").slice(1);
+  if(id){
+    if(go==="recalls"){ if(id==="class2"){curRec=R.find(r=>r.cls==="Class II").recall_number}else curRec=id; }
+    if(go==="signals") curSig=id;
+  }
+  if(el.dataset.go){e.preventDefault(); if(location.hash==="#"+go) route(); else location.hash=go;}
+  else if(location.hash==="#"+go){e.preventDefault();route()}
+});
+window.addEventListener("hashchange",route);
+buildMatrix(); renderPanel(); route();
+</script>
+</body>
+</html>

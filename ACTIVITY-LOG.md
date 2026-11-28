@@ -3,13 +3,20 @@
 ## ⏩ Pick up here (always current)
 | | |
 |---|---|
-| **Last session** | 2026-11-28 — round 3 slice 2: Recalls trends, Changes from events, Cost per day, Sources freshness (Compass v82) |
-| **Where we are** | Demo 2, M5: [design E](docs/02-design-thinking/site-designs-v2/E-tool/index.html) round 2 built (open with a local server: `python3 -m http.server 8765 --directory docs/02-design-thinking/site-designs-v2/E-tool`). M2: AI reader cost explained. Future scope listed ([design-e-future-scope](docs/09-roadmap/design-e-future-scope.md)) |
-| **Next 3 actions** | 1. (you) Try it: Recalls → Trends, Changes, Cost, Sources; drag the date back · 2. (you) Go on slice 3 (Side effects + Drugs) · 3. (Claude) C7 + ledger accuracy test |
-| **Waiting on** | Your review of slice 2 · slice 3 go · check FAERS Q3 on FDA page · D065 · F1/F2 go · your commit |
+| **Last session** | 2026-11-28 — round 3 slice 3: Side effects, Drugs, Report follow the date + FAERS analytics (Compass v83) |
+| **Where we are** | Demo 2, M5: [design E](docs/02-design-thinking/site-designs-v2/E-tool/index.html) round 3 must items built (all tabs follow the as-of date). Open with a local server: `python3 -m http.server 8765 --directory docs/02-design-thinking/site-designs-v2/E-tool` |
+| **Next 3 actions** | 1. (you) Try Side effects → Trends and Drugs; drag the date to 15 Jul · 2. (Claude) C7 + ledger accuracy test · 3. (Claude) manager + safety-officer persona test, fix round |
+| **Waiting on** | Your review of slice 3 · check FAERS Q3 on FDA page · D065 · F1/F2 go · Foundry sender merge go · your commit |
 | **Say this to Claude to restart** | _"Read ACTIVITY-LOG; here is my feedback on design E"_ |
 
 ---
+
+## 2026-11-28 (evening) — Round 3 slice 3: Side effects, Drugs, Report follow the date
+- **Built:** [faers_analytics_export.py](tools/timeline/faers_analytics_export.py) → `faers.js`; `faers-ui.js` replaces the Side effects, Drugs and Report screens. Side effects: Queue + Trends; Drugs: all-13 table, report profile, new in Q2; Report follows the date.
+- **PV fixes:** B5 sender names merged (NAION 68 → 96% one company; set at ≥ 50% unchanged); B6 possible duplicates on screen (17 of 36, 5 case series; tramadol trio 10 reports ≈ 3 people).
+- **Changed on the fly:** batch rule gained a volume route after the merge (D069); two-drug shared reports split from duplicates (23 → 17).
+- **Checks:** 12 screens × 3 dates, no errors; Help shots re-shot, all callouts found; Drugs page up to 53 ms on a past date (layout), others ≤ 30 ms.
+- **Records:** [A042](docs/05-approaches/A042-as-of-date-and-tab-analytics.md) slice 3 result · D069 · DQ49–DQ51 handled, DQ57–DQ59 · Compass v83 · T5.7 done, T5.8 added.
 
 ## 2026-11-28 (later) — Round 3 slice 2: Recalls, Changes, Cost, Sources follow the date
 - **Built:** `analytics.js` (new) — Recalls queue/Trends, Changes from source dates, Cost per day by stage, Sources freshness + next expected; `asof.js` extended (events, firms, reason groups, label versions).

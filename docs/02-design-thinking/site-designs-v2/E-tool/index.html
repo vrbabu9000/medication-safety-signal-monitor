@@ -441,6 +441,31 @@ header.bar > .prod{order:-1}
 .pastnote{margin:-4px 0 12px;padding:8px 12px;border-radius:8px;background:var(--amber-fill);border:1px solid var(--amber-line);color:var(--amber);font-size:13px;font-weight:500}
 .decide .btn[disabled]{opacity:.5;cursor:not-allowed}
 #s-recalls .md[hidden],#r-trends[hidden]{display:none}
+
+/* ---- round 3 slice 3: side effects + drugs analytics ---- */
+#s-signals .md[hidden],#s-trends[hidden]{display:none}
+#s-trends{overflow:auto}
+.figs.f5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.cks.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.sbar{display:flex;height:18px;border-radius:4px;overflow:hidden;background:#F2F4F7;min-width:0}
+.sbar i{display:block;height:100%;font-size:10.5px;font-style:normal;line-height:18px;text-align:center;overflow:hidden;white-space:nowrap;font-variant-numeric:tabular-nums}
+.prof{display:grid;grid-template-columns:120px 1fr 56px;gap:6px 10px;align-items:center;font-size:13px}
+.prof .pl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof .pn,.srow .pn{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.proflg{display:flex;flex-wrap:wrap;gap:4px 0;margin-top:10px}
+.srow{display:grid;grid-template-columns:128px 1fr 64px 76px;gap:10px;align-items:center;padding:3px 0;font-size:13px;color:inherit;text-decoration:none;border-radius:4px}
+a.srow:hover{background:var(--hov)}
+.srow.cls{font-weight:600;padding-bottom:6px}
+.srow.cls + .srow:not(.cls){border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.srow.hdr{font-size:11px;color:#667085;padding:0 0 4px}.srow.hdr .pn{font-size:11px}
+.dgrp{padding:8px 0;border-top:1px solid var(--line)}.dgrp:first-child{border-top:0;padding-top:0}
+.dgrp a{font-size:13px}
+.samel{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}.samel li{display:flex;gap:10px;align-items:baseline;font-size:13px}
+.t13 td{vertical-align:middle}.t13 tr.sel td{background:var(--accent-soft)}
+.wk13{display:block;width:176px;height:26px}
+.dprof{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;padding:12px 16px 16px}
+.dprof .tterms{margin:0;padding:0 0 0 20px}
+#d13 .card{margin-bottom:16px}
 </style>
 </head>
 <body>
@@ -525,6 +550,7 @@ header.bar > .prod{order:-1}
       <div class="list" id="s-list"></div>
       <div class="detail" id="s-detail" aria-live="polite"></div>
     </div>
+  <div class="wrap an" id="s-trends" hidden></div>
   </section>
 
   <!-- ============ CHANGES ============ -->
@@ -554,6 +580,7 @@ header.bar > .prod{order:-1}
           <div id="dchips" style="display:flex;flex-wrap:wrap;gap:6px" role="group" aria-label="Formulary drugs"></div>
         </div>
       </div>
+      <div id="d13"></div>
       <div id="dans"></div>
     </div>
   </section>
@@ -744,7 +771,7 @@ function renderAsofBar(){
   const n = (location.hash.replace('#','')||'overview').split('/')[0];
   const ps = $('paststrip');
   ps.hidden = !(V.past && !DATE_SCREENS.includes(n));
-  if(!ps.hidden) ps.innerHTML = `<span>▲ Past view on Overview, Recalls, Changes, Timeline, Cost, Sources</span><span class="mute">This screen shows today</span><button class="chip reset" onclick="setAsof(TODAY)">↺ Today</button>`;
+  if(!ps.hidden) ps.innerHTML = `<span>▲ Past view on every screen but Help</span><span class="mute">This screen shows today</span><button class="chip reset" onclick="setAsof(TODAY)">↺ Today</button>`;
   if(!$('asof-pop').hidden) syncAsofPop();
 }
 function buildAsofPop(){
@@ -1328,6 +1355,8 @@ try{ if(!sessionStorage.getItem('E.toast')){ sessionStorage.setItem('E.toast','1
 <script src="ai_reader.js"></script>
 <script src="timeline-ui.js"></script>
 <script src="analytics.js"></script>
+<script src="faers.js"></script>
+<script src="faers-ui.js"></script>
 <script>route();</script>
 </body>
 </html>

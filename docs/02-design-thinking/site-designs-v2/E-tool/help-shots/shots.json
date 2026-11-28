@@ -1,5 +1,5 @@
 {
- "made": "2026-11-28T15:13:04.335Z",
+ "made": "2026-11-28T16:31:38.956Z",
  "frame": {
   "w": 1440,
   "h": 900,
@@ -543,30 +543,30 @@
     },
     {
      "id": "figs",
-     "sel": "#s-detail .figs /≥ 24× More than expected 394 FDA reports 68% Top company share Jan–Jun 2026 reports/",
+     "sel": "#s-detail .figs /≥ 24× Vs other drugs, not risk 394 Reports, not patients ≈ 388 People, estimate 100% Serious outcome 96% One company · Novo Nordisk/",
      "side": "right",
      "len": 24,
      "box": {
       "x": 544,
       "y": 243,
       "w": 868,
-      "h": 72
+      "h": 88
      },
-     "text": "≥ 24× More than expected 394 FDA reports 68% Top company share Jan–Jun 2026 reports"
+     "text": "≥ 24× Vs other drugs, not risk 394 Reports, not patients ≈ 388 People, estimate 100% Serious outcome 96% One company · Novo Nordisk"
     },
     {
      "id": "overtime",
-     "sel": "#s-detail .sec /Over time ? FAERS · received 36 Jan 77 Feb 85 Mar 58 Apr 40 May 98 Jun First · last report 2 Jan · 30 Jun Last month vs before ▲ +66% End Q1 2026 198 · ≥ 50× En/",
+     "sel": "#s-detail .sec /Over time ? FAERS · received · Q1 + Q2 2026 files 36 Jan 77 Feb 85 Mar 58 Apr 40 May 98 Jun First · last report 2 Jan · 30 Jun Last month vs before ▲ +66% End Q/",
      "side": "left",
      "len": 22,
      "pos": 0.3,
      "box": {
       "x": 544,
-      "y": 339,
+      "y": 355,
       "w": 868,
       "h": 180
      },
-     "text": "Over time ? FAERS · received 36 Jan 77 Feb 85 Mar 58 Apr 40 May 98 Jun First · last report 2 Jan · 30 Jun Last month vs before ▲ +66% End Q1 2026 198 · ≥ 50× En"
+     "text": "Over time ? FAERS · received · Q1 + Q2 2026 files 36 Jan 77 Feb 85 Mar 58 Apr 40 May 98 Jun First · last report 2 Jan · 30 Jun Last month vs before ▲ +66% End Q"
     },
     {
      "id": "labelcheck",
@@ -575,7 +575,7 @@
      "len": 24,
      "box": {
       "x": 544,
-      "y": 543,
+      "y": 767,
       "w": 868,
       "h": 98
      },
@@ -583,16 +583,17 @@
     },
     {
      "id": "care",
-     "sel": "#s-detail .sec /? Read with care 1 of 3 ▲ 68% One company ✓ 394 Report count ✓ Not flagged Illness treated Reviewer mark/",
+     "sel": "#s-detail .sec /? Read with care 1 of 4 ▲ 96% One company · 68% before merge ✓ 394 Report count ✓ Not flagged Illness treated Reviewer mark ✓ 98% unique Duplicates ▲ 638 d Even/",
      "side": "right",
      "len": 24,
      "box": {
       "x": 544,
-      "y": 665,
+      "y": 889,
       "w": 868,
-      "h": 98
+      "h": 11
      },
-     "text": "? Read with care 1 of 3 ▲ 68% One company ✓ 394 Report count ✓ Not flagged Illness treated Reviewer mark"
+     "clipped": true,
+     "text": "? Read with care 1 of 4 ▲ 96% One company · 68% before merge ✓ 394 Report count ✓ Not flagged Illness treated Reviewer mark ✓ 98% unique Duplicates ▲ 638 d Even"
     },
     {
      "id": "decide",
@@ -601,10 +602,11 @@
      "len": 22,
      "box": {
       "x": 544,
-      "y": 821,
+      "y": 1065,
       "w": 868,
-      "h": 32
+      "h": -165
      },
+     "clipped": true,
      "text": "No action Watch To committee"
     }
    ]
@@ -632,42 +634,44 @@
     },
     {
      "id": "figs",
-     "sel": "#s-detail .figs > div /85% Top company share/ [2]",
+     "sel": "#s-detail .figs > div /≈ 39 People, estimate/ [2]",
      "side": "bottom",
      "len": 22,
      "box": {
-      "x": 978,
+      "x": 891.4,
       "y": 244,
-      "w": 216.5,
+      "w": 173.2,
       "h": 70
      },
-     "text": "85% Top company share"
+     "text": "≈ 39 People, estimate"
     },
     {
      "id": "care",
-     "sel": "#s-detail .sec /? Read with care 1 of 3 ▲ 85% One company ✓ 39 Report count ✓ Not flagged Illness treated Reviewer mark/",
+     "sel": "#s-detail .sec /? Read with care 1 of 4 ▲ 100% One company · 85% before merge ✓ 39 Report count ✓ Not flagged Illness treated Reviewer mark ✓ 100% unique Duplicates ▲ 1,504 d E/",
      "side": "right",
      "len": 24,
      "box": {
       "x": 544,
-      "y": 665,
+      "y": 973,
       "w": 868,
-      "h": 98
+      "h": -73
      },
-     "text": "? Read with care 1 of 3 ▲ 85% One company ✓ 39 Report count ✓ Not flagged Illness treated Reviewer mark"
+     "clipped": true,
+     "text": "? Read with care 1 of 4 ▲ 100% One company · 85% before merge ✓ 39 Report count ✓ Not flagged Illness treated Reviewer mark ✓ 100% unique Duplicates ▲ 1,504 d E"
     },
     {
      "id": "company",
-     "sel": "#s-detail .sec .cks > div /▲ 85% One company/",
+     "sel": "#s-detail .sec .cks > div /▲ 100% One company · 85% before merge/",
      "side": "bottom",
      "len": 22,
      "box": {
       "x": 544,
-      "y": 699,
-      "w": 284,
-      "h": 64
+      "y": 1007,
+      "w": 167.2,
+      "h": -107
      },
-     "text": "▲ 85% One company"
+     "clipped": true,
+     "text": "▲ 100% One company · 85% before merge"
     }
    ]
   },
@@ -781,37 +785,40 @@
      "pos": 0.7,
      "box": {
       "x": 101,
-      "y": 238,
+      "y": 913,
       "w": 1314,
-      "h": 51
+      "h": -13
      },
+     "clipped": true,
      "text": "Morphine Opioid · formulary ● Class I recall 3 not on label Labels ↗"
     },
     {
      "id": "recalls",
-     "sel": "#dans .cols > div /Recall Class Problem Morphine 2 mg/mL syringe (Simplist) ● Class I Labelled morphine, holds Dilaudid 0.5 mg/0.5 mL Morphine 100 mg extended-release tablet (Sun /",
+     "sel": "#dans .cols > div /Recall · open Class Problem Infumorph 20 mL ampule, preservative-free morphine (Hikma) ▲ Class II Filter in the carton expires before the product Morphine 100 m/",
      "side": "bottom",
      "len": 22,
      "box": {
       "x": 101,
-      "y": 289,
+      "y": 964,
       "w": 657,
-      "h": 257
+      "h": -64
      },
-     "text": "Recall Class Problem Morphine 2 mg/mL syringe (Simplist) ● Class I Labelled morphine, holds Dilaudid 0.5 mg/0.5 mL Morphine 100 mg extended-release tablet (Sun "
+     "clipped": true,
+     "text": "Recall · open Class Problem Infumorph 20 mL ampule, preservative-free morphine (Hikma) ▲ Class II Filter in the carton expires before the product Morphine 100 m"
     },
     {
      "id": "effects",
-     "sel": "#dans .cols > div /Side effect ≥ N× Reports A bone cancer ≥ 29× 26 Lack of oxygen, suffocation ≥ 10× 18 Stomach cancer ≥ 7× 14/ [1]",
+     "sel": "#dans .cols > div /Side effect ≥ N× Reports ≈ People A bone cancer ▲ duplicates ≥ 29× 26 13 Lack of oxygen, suffocation ≥ 10× 18 13 Stomach cancer ≥ 7× 14 14/ [1]",
      "side": "bottom",
      "len": 22,
      "box": {
       "x": 758,
-      "y": 289,
+      "y": 964,
       "w": 657,
-      "h": 257
+      "h": -64
      },
-     "text": "Side effect ≥ N× Reports A bone cancer ≥ 29× 26 Lack of oxygen, suffocation ≥ 10× 18 Stomach cancer ≥ 7× 14"
+     "clipped": true,
+     "text": "Side effect ≥ N× Reports ≈ People A bone cancer ▲ duplicates ≥ 29× 26 13 Lack of oxygen, suffocation ≥ 10× 18 13 Stomach cancer ≥ 7× 14 14"
     }
    ]
   },
@@ -997,7 +1004,7 @@
    "callouts": [
     {
      "id": "recalls",
-     "sel": "#rep-r /Active · US 126 On formulary 25 ● Class I 2 ▲ Class II 19 Class III 4 Decided 1 / 25 Past due 0/",
+     "sel": "#rep-r /Open · 13 drugs 126 On formulary 25 ● Class I 2 ▲ Class II 19 Class III 4 Decided 1 / 25 Past due 0/",
      "side": "bottom",
      "len": 20,
      "pos": 0.3,
@@ -1007,11 +1014,11 @@
       "w": 648,
       "h": 257
      },
-     "text": "Active · US 126 On formulary 25 ● Class I 2 ▲ Class II 19 Class III 4 Decided 1 / 25 Past due 0"
+     "text": "Open · 13 drugs 126 On formulary 25 ● Class I 2 ▲ Class II 19 Class III 4 Decided 1 / 25 Past due 0"
     },
     {
      "id": "effects",
-     "sel": "#rep-s /For review 36 FDA action 1 One company ≥ 50% 12 Few reports 2 To committee 0 Past due 0/",
+     "sel": "#rep-s /For review 36 FDA action 1 One company ≥ 50% 12 Possible duplicates 17 Few reports 2 To committee 0 FAERS data Q1 + Q2 2026 files/",
      "side": "bottom",
      "len": 20,
      "pos": 0.3,
@@ -1019,13 +1026,13 @@
       "x": 767,
       "y": 122,
       "w": 648,
-      "h": 210
+      "h": 245
      },
-     "text": "For review 36 FDA action 1 One company ≥ 50% 12 Few reports 2 To committee 0 Past due 0"
+     "text": "For review 36 FDA action 1 One company ≥ 50% 12 Possible duplicates 17 Few reports 2 To committee 0 FAERS data Q1 + Q2 2026 files"
     },
     {
      "id": "minutes",
-     "sel": "#minutes /Morphine 2 mg/mL syringe (Simplist) · Labelled morphine, holds Dilaudid 0.5 mg/0.5 mL ● Class I D-0788-2026 ↗ Fentanyl 25 mcg/h patch (Alvogen) · Patches may be/",
+     "sel": "#minutes /Fentanyl 25 mcg/h patch (Alvogen) · Patches may be stuck together in one pouch ● Class I D-0245-2025 ↗ Morphine 2 mg/mL syringe (Simplist) · Labelled morphine, /",
      "side": "bottom",
      "len": 22,
      "pos": 0.3,
@@ -1033,9 +1040,9 @@
       "x": 101,
       "y": 480.5,
       "w": 1314,
-      "h": 117
+      "h": 156
      },
-     "text": "Morphine 2 mg/mL syringe (Simplist) · Labelled morphine, holds Dilaudid 0.5 mg/0.5 mL ● Class I D-0788-2026 ↗ Fentanyl 25 mcg/h patch (Alvogen) · Patches may be"
+     "text": "Fentanyl 25 mcg/h patch (Alvogen) · Patches may be stuck together in one pouch ● Class I D-0245-2025 ↗ Morphine 2 mg/mL syringe (Simplist) · Labelled morphine, "
     },
     {
      "id": "print",

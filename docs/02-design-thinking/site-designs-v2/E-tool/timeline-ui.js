@@ -185,4 +185,6 @@ window.signalOverTime = function(key){
     <div class="kvl"><span>First · last report</span><b>${dm(s.first)} · ${dm(s.last)}</b><span>Last month vs before</span><b>${trendTag(s.reports)}</b>
     <span>End Q1 2026</span><b>${q1?`${fmt(q1.n)} · ≥ ${q1.x}×`:'Below bar'}</b><span>End Q2 2026</span><b>${q2?`${fmt(q2.n)} · ≥ ${q2.x}×`:'–'}</b></div></div></div>`;
 };
+
+window.TLU = { monthBars, spark, trendTag, spikes, KNOWN, visW, visM, qOf, PUB, dm, mon, median };   // slice 3 (faers-ui.js) reuses these
 })();

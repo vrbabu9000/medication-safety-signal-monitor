@@ -344,4 +344,5 @@ H('cost-day', 'Cost', 'Cost per day', 'Compute-seconds per day, split by pipelin
 H('fresh', 'Sources', 'Data age per source', 'How old each source was on each day, 8 weeks to the chosen date.',
   `<p>One row per source. Green = within its cycle (labels 1 day, recalls and products 7, names 31, side-effect reports 92). Amber = overdue. Grey = not loaded yet. A dark dot is a pull. A blue triangle on the side-effect row is an FDA quarterly file release.</p>
    <p><b>Next expected</b> in the table: the FAERS Q3 2026 file is estimated at quarter end + 30 days (Q1 came out 28 days after, Q2 30 days after). If that date has passed and the file is not loaded, the table says so.</p>`);
+window.AN = { bandBars, legend, tgx, C, store2, median, pct, dmY, mLab, monthsTo, addDays };   // slice 3 (faers-ui.js)
 })();

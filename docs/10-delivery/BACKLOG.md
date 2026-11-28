@@ -35,7 +35,8 @@ Full plan with gates: [demo2-plan-v1.md](demo2-plan-v1.md). No fixed date; done 
 | T5.4 | **Round 3 plan** (4 agent reviews, plan, add-drug dry run, product name) | Claude | 0 | 2.5 | M5 | ✅ done 2026-11-27 |
 | T5.5 | **Round 3 slice 1**: as-of date + bugs B1–B4, B7 + Overview + AI before/after | Claude | 0.5 | 6 | M5 | ✅ done 2026-11-28 (est. 12 h) |
 | T5.6 | Round 3 slice 2 (Recalls, Changes, Cost, Sources analytics) | Claude | 0.5 | 5 | M5 | ✅ done 2026-11-28 (est. 15 h) |
-| T5.7 | Round 3 slice 3 (Side effects + Drugs analytics, PV fixes B5–B6) | Claude | 0.5 | 15 | M5 | ⏸️ your go |
+| T5.7 | Round 3 slice 3 (Side effects + Drugs analytics, PV fixes B5–B6) | Claude | 0.5 | 5 | M5 | ✅ done 2026-11-28 (est. 15 h) |
+| T5.8 | Round 3 persona test (manager + safety officer) + fix round | Claude | 0.5 | 3 | M5 | ⏸️ next |
 | T6.1–T6.5 | **M6 Demo 2:** new narrative, cue card + skill + deck, red team + hard-question drill, 2 rehearsals, commit | Claude + you | 4.25 | 9 | M6 | ⚪ |
 | | **Total Demo 2** | | **~18** | **~80** | | |
 

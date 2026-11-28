@@ -1,6 +1,6 @@
 # 🧭 COMPASS — Where we are, where we're going
 
-**Compass v82** · _Last updated: 2026-11-28_ · History: [docs/00-compass/history](docs/00-compass/history/) · Tracker: [BACKLOG](docs/10-delivery/BACKLOG.md) (run the ⏱️ Delivery Lead to refresh)
+**Compass v83** · _Last updated: 2026-11-28_ · History: [docs/00-compass/history](docs/00-compass/history/) · Tracker: [BACKLOG](docs/10-delivery/BACKLOG.md) (run the ⏱️ Delivery Lead to refresh)
 
 ## North Star
 _Purpose (boss, 2026-10-13): an exploratory showcase of design thinking, system design and usefulness. The reasoning trail is half the deliverable._
@@ -18,6 +18,7 @@ and can click any flag to see the exact source behind it.
 | 🔨 **Step (round 3, v80)** | **Plan:** one as-of date in the top bar for every tab + analytics per tab ([plan](docs/02-design-thinking/site-designs-v2/E-tool/analytics-review/00-PLAN.md), [A042](docs/05-approaches/A042-as-of-date-and-tab-analytics.md), D067 proposed). 9 bugs found (DQ47–DQ53). Product name added to top bar. Add-drug dry run: tapentadol. Waiting for your go on slice 1 (≈ 12 h) |
 | 🔨 **Step (round 3 slice 1, v81)** | **Built:** as-of date in the top bar drives Overview + Timeline (1.3–15 ms per redraw); recall intervals + FAERS publish dates (B1–B4); Help: AI reader before → after + as-of entry (B7). D067 accepted for the prototype. Next: slice 2 (Recalls, Changes, Cost, Sources analytics) on your go; C7 + ledger test due today |
 | 🔨 **Step (round 3 slice 2, v82)** | **Built:** Recalls (queue follows date + Trends: per month vs expected, drugs × months, reasons), Changes rebuilt from source dates, Cost per day by stage, Sources freshness + next expected ([A042](docs/05-approaches/A042-as-of-date-and-tab-analytics.md), D068). 0.8–8 ms per redraw. Next: slice 3 (Side effects + Drugs) on your go; C7 + ledger test still due |
+| 🔨 **Step (round 3 slice 3, v83)** | **Built:** Side effects (Queue + Trends: how bad, who reports, spike weeks by sender, possible duplicates, names merged), Drugs (all 13 drugs table + report profile + new in Q2), Report — all follow the as-of date; PV fixes B5 (sender names merged) + B6 (duplicates shown) ([A042](docs/05-approaches/A042-as-of-date-and-tab-analytics.md), D069). Round 3 must items done. Next: persona test (manager + safety officer) + fix round; C7 + ledger test still due |
 | 🎯 **Next milestone** | M5 slice 2: D052 properties on Signal (outlier badges, cautious estimate) + R3 recall link + "?" help + T5.5 timing · next-day R1 indexing check ontology walk-through + refactor → M5 wiring; then M4 before wiring pages; propagate the new DailyMed label downstream · open: your M1 teach-back · M3 T4.2–T4.3 |
 | ⛔ **Blockers** | Pharmacist reviewer not named (answer key, long label sections, synonym bands) — kept as a documented gap · Your call: push syn_v3 to Foundry now or after the hand-in (repo mirror is ahead of Foundry) · Outside reviewer: invite via Control Panel → Add new user (5-user plan, default Viewer on the project) — [sharing guide](docs/10-delivery/sharing-with-reviewers.md) · Website hosting on Developer Tier not yet tried (localhost works) · Branch settled: Demo 2 work on branch `demo2` from main (D051). Links into `docs/12-demo-prep/` work only on local `demo-prep` |
 | ⏱️ **Time** | **No fixed Demo 2 date** (your call, 2026-11-09; in line with D031 v4). Plan by gates. BACKLOG v5: ~18 h you · ~80 h Claude |
@@ -74,6 +75,7 @@ See [docs/06-decisions/DECISIONS.md](docs/06-decisions/DECISIONS.md). Active dec
 ## Change log of the compass
 | Ver | Date | What moved | Decisions changed |
 |---|---|---|---|
+| v83 | 2026-11-28 | Round 3 slice 3 built: Side effects + Drugs + Report follow the date; FAERS seriousness, reporters, merged senders, duplicates, batch weeks (DQ57–DQ59) | D069 accepted |
 | v82 | 2026-11-28 | Round 3 slice 2 built: Recalls trends, Changes from events, Cost per day, Sources freshness; FAERS Q3 likely out (DQ56) | D068 accepted |
 | v81 | 2026-11-28 | Round 3 slice 1 built: global as-of date (Overview + Timeline), bugs B1–B4 and B7 fixed, Help AI before/after | D067 accepted (prototype) |
 | v80 | 2026-11-27 | Round 3 plan: as-of date on every tab + per-tab analytics; 4 agent reviews; 9 bugs; AI reader flips 0 verdicts | D067 proposed |

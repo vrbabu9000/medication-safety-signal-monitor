@@ -18,8 +18,8 @@
     { hash: '#signals/semaglutide-optic-ischaemic-neuropathy', el: '#s-detail .figs', t: 'NAION on semaglutide', b: 'Reported at least 24× more than expected, 394 reports. The FDA changed GLP-1 labels on 9 Nov.' },
     { hash: '#signals/semaglutide-optic-ischaemic-neuropathy', el: byText('#s-detail .sec', /Read with care/), t: 'Read with care', b: '68% of the reports came from one company. A flag, not a verdict: it tells you how much weight the number can bear.' },
     { hash: '#drug/morphine', el: '#dans .card', t: 'One drug, one page', b: 'Morphine: its 4 recalls and 3 side effects not on the label. Rows open the full item.' },
-    { hash: '#cost', el: '#ctiles', t: 'What the data costs', b: 'Computer time in compute-seconds: ≈ 14,095 since 4 Nov over 75 loads.' },
-    { hash: '#cost', el: '#loads .mapbtn', t: 'Open a load’s pipeline map', b: 'The top row is the costliest load (4 Nov 21:41, ≈ 1,203). The map icon opens it.' },
+    { hash: '#cost', el: '#ctiles', t: 'What the data costs', b: 'Computer time in compute-seconds: ≈ 8,343 since 4 Nov over 75 loads, pipelines only.' },
+    { hash: '#cost', el: '#loads .mapbtn', t: 'Open a load’s pipeline map', b: 'The top row is the costliest load (4 Nov 12:06, ≈ 401). The map icon opens it.' },
     { hash: () => '#cost/load/' + topLoad(), el: '#drawer .map', t: 'The pipeline map', b: 'Coloured = ran in this load; darker = cost more. Here only the AI label reader ran.' },
     { hash: '#help/start', el: '#hart', t: 'Help is always one click away', b: 'Every ? opens a short note with Learn more →. This guide has the full walkthrough with screenshots.' },
   ];

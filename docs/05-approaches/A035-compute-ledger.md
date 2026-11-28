@@ -128,10 +128,23 @@ Fresh read of Resource Management → Analysis, read only, 28 Nov. Window **10�
 
 **Fix (D070, proposed):** calibrate on **Transforms only**, one rate for all jobs (≈ 1.5 compute-s per job-second, from this read). Fitted here it gives 1,698 vs 1,703 and 21 of 27 datasets within ±15%, but that is **in sample**: it needs one more read (next loads) to count as a pass. Past ledger totals (≈ 14,100) will drop by about 40% after recalibration; say so on the Cost screen.
 
-**Not in the ledger, same window (all sources 4.95K):** transforms 1,703 (34%) · ontology indexing 1,410 · object queries 1,461 (aggregation 791 + base 650) · Actions 279 · data health 99 · SQL 20. Biggest single resource: **MSSM Morning Run** app 1.43K (screen queries while building C4–C6).
+**Not in the ledger, same window (all sources 4.95K):** transforms 1,703 (34%) · ontology indexing 1,411 · object queries 1,441 (aggregation 791 + base 650) · Actions 279 · data health 99 · SQL 20. Biggest single resource: **MSSM Morning Run** app 1.43K (screen queries while building C4–C6).
+
+## Recalibration (D070, 28 Nov) — done
+| | Before (first calibration) | Now (D070) |
+|---|---|---|
+| Rate | 22 per-pipeline rates (0.7–5.4) + median 2.05 | **1.53** for every job = 1,703 ÷ 1,110 job-s (Transforms only, 10–27 Nov) |
+| Since 4 Nov | ≈ 14,095 | **≈ 8,343** (−41%) |
+| Costliest load | 4 Nov 21:41 AI reader rebuild ≈ 1,203 | **4 Nov 12:06 FAERS pull ≈ 401** (longest job, 262 s) |
+| AI reader, 9 runs | ≈ 4,096 (29%) | **≈ 1,182 (14%)**; with model tokens ≈ 3,492 |
+| Fit, 10–27 Nov | +28%, 5/27 within ±15% | 1,698 vs 1,703, 21/27 (in sample) |
+
+What changed: `FLAT_RATE` + mode in [ledger.ts](../../apps/morning-run/src/cost/ledger.ts) (history mode `perTransform` kept; 7 tests pass), page text in Ledger.tsx, [recalibrate_snapshot.py](../../tools/m2_cost/recalibrate_snapshot.py) → `ledger_2026-11-28.json` (26 Nov file kept), loads.js + ai_reader.js regenerated, design E Cost screen: new **All project compute** card (exact, 10–27 Nov; hidden in past views), Help text + shots (new `cost-loads` shot).
+
+Limits: the rate is fitted on one 18-day window, so it is not yet a pass. **Out-of-sample test:** the next Foundry read after new loads must be within ±15% (BACKLOG T1.8). One rate hides real differences (a bigger executor would cost more per second); none seen across 27 datasets. The monthly model on the Savings card (≈ 43,000 → 24,500) came from the 9 Nov all-source read and is not yet redone (T1.8).
 
 ## Verdict
-Kept. The ledger answers "how much did each load cost, earlier loads too" from Foundry's own receipts, automatically. S4 ran on 28 Nov and **failed** (+28%); cause found and fix proposed (D070, BACKLOG T1.7). Until then, label ledger numbers "estimate, about 40% high". Next: T1.7, then S5.
+Kept. The ledger answers "how much did each load cost, earlier loads too" from Foundry's own receipts, automatically. S4 ran on 28 Nov and **failed** (+28%); recalibrated the same day (D070): one Transforms-only rate, ≈ 8,343 since 4 Nov. Next: out-of-sample check on the next read (T1.8), then S5.
 
 ## Persona check
 - 🔧 Data Engineer: no new Foundry job, history back to day 1, and calibration ties it to Foundry's own numbers. Weak spot: preview endpoint.

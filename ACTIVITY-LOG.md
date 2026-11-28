@@ -3,13 +3,26 @@
 ## ⏩ Pick up here (always current)
 | | |
 |---|---|
-| **Last session** | 2026-11-28 (late) — C7 + ledger accuracy test, read only in Resource Management (Compass v84) |
+| **Last session** | 2026-11-28 (late) — ledger recalibrated; Cost $ at top; Sources Pull now; Drugs weekly checked (Compass v86) |
 | **Where we are** | Demo 2, M5: [design E](docs/02-design-thinking/site-designs-v2/E-tool/index.html) round 3 must items built (all tabs follow the as-of date). Open with a local server: `python3 -m http.server 8765 --directory docs/02-design-thinking/site-designs-v2/E-tool` |
-| **Next 3 actions** | 1. (you) Commit slice 3 + C7 records · 2. (you) Go or no on D070 (ledger recalibration, T1.7 ≈ 1.5 h) · 3. (Claude) manager + safety-officer persona test, fix round (T5.8) |
-| **Waiting on** | D070 go · your review of slice 3 · check FAERS Q3 on FDA page · D065 · F1/F2 go · Foundry sender merge go · your commit |
+| **Next 3 actions** | 1. (you) Commit · 2. (Claude, your sign-in) live Foundry check of the weekly view (T2.9) · 3. (you) D071 / D072 go; then persona test (T5.8) |
+| **Waiting on** | Next loads for the T1.8 ledger check · your review of slice 3 · check FAERS Q3 on FDA page · D065 · F1/F2 go · Foundry sender merge go · your commit |
 | **Say this to Claude to restart** | _"Read ACTIVITY-LOG; here is my feedback on design E"_ |
 
 ---
+
+## 2026-11-28 (late, 3) — Cost $ at top, Pull now, weekly view check
+- **Cost:** new first card Unit and price: compute-seconds + $ per compute-hour (placeholder $0.05 = cloud vCPU-hour floor; no public Foundry price) + total $; every compute number shows its $ ([A044](docs/05-approaches/A044-dollar-rate-and-units.md), D071 proposed).
+- **Sources:** ↻ Pull now per source: pipelines that would run, estimate, practice run ([A043](docs/05-approaches/A043-pull-now-from-sources.md), D072 proposed; real call needs `api:orchestration-write`).
+- **Drugs weekly view:** 13/13 weekly sums = totals; 4 spike weeks recounted independently, all equal. Foundry plan: [faers-analytics-in-foundry-v1](docs/04-architecture/faers-analytics-in-foundry-v1.md).
+- **Help:** rate + pull entries, shots re-taken (cost, cost-loads, sources).
+
+## 2026-11-28 (late, 2) — Ledger recalibrated (D070)
+- **Done:** one rate 1.53 compute-s per job-second (1,703 ÷ 1,110, Transforms only). `ledger.ts` FLAT_RATE (history mode kept), 7/7 tests, type check clean; [recalibrate_snapshot.py](tools/m2_cost/recalibrate_snapshot.py) → `ledger_2026-11-28.json`; loads.js + ai_reader.js regenerated.
+- **New numbers:** since 4 Nov ≈ 8,343 (was 14,095); costliest load FAERS pull ≈ 401 (was AI reader ≈ 1,203); AI reader ≈ 1,182 (14%).
+- **Design E Cost:** new All project compute card (exact 10–27 Nov, hidden in past views); Help + tour numbers redone; new `cost-loads` Help shot (loads table had moved below the fold).
+- **Fix:** screen queries are 1,441 (791 + 650), not 1,461 as first written in A035.
+- **Open:** out-of-sample check on next read + monthly model redo (T1.8).
 
 ## 2026-11-28 (late) — C7 + ledger accuracy test (S4)
 - **Read (read only, you signed in):** Resource Management → Analysis, 10–27 Nov, by resource and source. Saved: [rm_transforms_2026-11-10_27.csv](tools/m2_cost/out/rm_transforms_2026-11-10_27.csv), [c7_compare_2026-11-28.json](tools/m2_cost/out/c7_compare_2026-11-28.json).

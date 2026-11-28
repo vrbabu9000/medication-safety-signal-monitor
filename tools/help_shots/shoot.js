@@ -134,11 +134,13 @@ const SHOTS = [
     { id: 'print', sel: '#s-report .btn', side: 'left', len: 26, pad: 3 },
   ]},
   { id: 'cost', hash: '#cost', title: 'Cost', callouts: [
+    { id: 'unit', sel: '.ratebar .rb', side: 'left', len: 26, pos: .3 },
     { id: 'last', sel: '#ctiles > div', idx: 0, side: 'top', len: 16, pos: .82 },
     { id: 'total', sel: '#ctiles > div', idx: 1, side: 'top', len: 16, pos: .82 },
     { id: 'top', sel: '#ctiles > div', idx: 2, side: 'top', len: 16, pos: .82 },
     { id: 'topinc', sel: '#ctiles > div', idx: 3, side: 'top', len: 16, pos: .82 },
     { id: 'nothing', sel: '#ctiles > div', idx: 4, side: 'top', len: 16, pos: .82 },
+    { id: 'all', sel: '#call', side: 'left', len: 26, pos: .3 },
     { id: 'sort', sel: '#s-cost .seg', idx: 0, side: 'top', len: 20 },
     { id: 'filter', sel: '#s-cost .seg', idx: 1, side: 'top', len: 20 },
     { id: 'toprow', sel: '#loads tr', idx: 0, side: 'left', len: 26, pad: 0 },
@@ -147,6 +149,16 @@ const SHOTS = [
     { id: 'ai', sel: '#ai-tiles', side: 'left', len: 26, pos: .3 },
     { id: 'savings', sel: '#savings', side: 'left', len: 26, pos: .3 },
     { id: 'rate', sel: '#rate', side: 'bottom', len: 20, pad: 3 },
+    { id: 'pipes', sel: '#pipes', side: 'left', len: 26, pos: .2 },
+  ]},
+  // D070: the All project compute card pushed the loads table below the fold, so it gets its own scrolled shot
+  { id: 'cost-loads', hash: '#cost', title: 'Cost · loads and pipelines', after: "document.getElementById('loads').closest('.ccols').scrollIntoView({block:'start'})", callouts: [
+    { id: 'sort', sel: '#s-cost .seg', idx: 0, side: 'top', len: 20 },
+    { id: 'filter', sel: '#s-cost .seg', idx: 1, side: 'top', len: 20 },
+    { id: 'toprow', sel: '#loads tr', idx: 0, side: 'left', len: 26, pad: 0 },
+    { id: 'meter', sel: '#loads tr .costcell', idx: 0, side: 'bottom', len: 30, pad: 2 },
+    { id: 'map', sel: '#loads .mapbtn', idx: 0, side: 'right', len: 22, pad: 3 },
+    { id: 'savings', sel: '#savings', side: 'left', len: 26, pos: .3 },
     { id: 'pipes', sel: '#pipes', side: 'left', len: 26, pos: .2 },
   ]},
   { id: 'cost-load', hash: '#cost/load/@TOP', title: 'Load drawer · costliest load', callouts: [
@@ -159,6 +171,7 @@ const SHOTS = [
     { id: 'close', sel: '#dx', side: 'bottom', len: 22, pad: 3 },
   ]},
   { id: 'sources', hash: '#sources', title: 'Sources', callouts: [
+    { id: 'pull', sel: '#src .pullbtn', idx: 0, side: 'left', len: 22, pad: 2 },
     { id: 'overdue', sel: '#src-over', side: 'bottom', len: 20 },
     { id: 'table', sel: '#src', side: 'left', len: 22, pos: .3, pad: 0 },
     { id: 'late', sel: '#src tr', idx: 0, side: 'bottom', len: 20, pad: 0 },

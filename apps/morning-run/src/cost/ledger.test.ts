@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { buildLedger, calibrate, causeOf, dedupeJobs, type DatasetInfo, type JobRecord, seconds, summarize, wroteSomething } from "./ledger";
+import { buildLedger, calibrate, FLAT_RATE, causeOf, dedupeJobs, type DatasetInfo, type JobRecord, seconds, summarize, wroteSomething } from "./ledger";
 
 const D: DatasetInfo[] = [
   { name: "raw_dailymed_spl_index", rid: "r-idx", stage: "raw", transform: "raw_dailymed_spl.compute", sources: ["Drug labels (DailyMed)"], exact_30d_cs_9nov: 500 },
@@ -64,14 +64,23 @@ describe("compute ledger rules (A035)", () => {
     expect(causeOf(down, [down], by)).toBe("Rebuild by hand (feeds from Drug labels (DailyMed))");
   });
 
-  test("ledger rows: calibrated where we can, default rate otherwise; summary adds up", () => {
+  test("D070 default: one flat rate for every job (1.53 from the Transforms-only read)", () => {
+    const jobs = [job("j1", "b1", "2026-11-04T10:00:00Z", 100, ["r-idx", "r-xml"]), job("j3", "b2", "2026-11-04T10:05:00Z", 30, ["m-rl"])];
+    const { rows, mode } = buildLedger(jobs, [], D, END);
+    expect(mode).toBe("flat");
+    expect(FLAT_RATE.rate).toBeCloseTo(FLAT_RATE.exactCs / FLAT_RATE.jobSeconds, 2);
+    expect(rows.find((r) => r.jobRid === "j1")).toMatchObject({ basis: "flat rate", rate: 1.53, computeS: 153 });
+    expect(rows.find((r) => r.jobRid === "j3")).toMatchObject({ basis: "flat rate", rate: 1.53, computeS: 46 });
+  });
+
+  test("history mode: calibrated where we can, default rate otherwise; summary adds up", () => {
     const jobs = [
       job("j1", "b1", "2026-11-04T10:00:00Z", 100, ["r-idx", "r-xml"]),
       job("j2", "b1", "2026-11-04T10:03:00Z", 20, ["c-lv"]),
       job("j3", "b2", "2026-11-04T10:05:00Z", 30, ["m-rl"]),
     ];
     const txs = [{ datasetRid: "r-xml", created: "2026-11-04T10:00:30Z", status: "COMMITTED" }];
-    const { rows } = buildLedger(jobs, txs, D, END);
+    const { rows } = buildLedger(jobs, txs, D, END, "perTransform");
     const r1 = rows.find((r) => r.jobRid === "j1")!;
     expect(r1).toMatchObject({ basis: "calibrated", rate: 10, computeS: 1000, wrote: true, cause: "New pull: Drug labels (DailyMed)" });
     const r3 = rows.find((r) => r.jobRid === "j3")!;

@@ -1,9 +1,9 @@
 // A035 compute ledger page (dev route /ledger): every load since the first one, from Foundry's own receipts.
-// Read-only. Numbers are calibrated estimates (job seconds × rate per transform, calibrated on 9 Nov exact numbers).
+// Read-only. Numbers are estimates: job seconds × one rate (D070, FLAT_RATE in cost/ledger.ts).
 import { useOsdkClient } from "@osdk/react";
 import React, { useEffect, useState } from "react";
-import { loadLedger, WINDOW_END } from "@/cost/data";
-import { summarize } from "@/cost/ledger";
+import { loadLedger } from "@/cost/data";
+import { FLAT_RATE, summarize } from "@/cost/ledger";
 
 type Result = Awaited<ReturnType<typeof loadLedger>>;
 const n = (x: number) => x.toLocaleString("en-US");
@@ -28,8 +28,8 @@ function Ledger(): React.ReactElement {
     <div style={{ fontFamily: "system-ui", fontSize: 14, padding: 16, maxWidth: 1400 }}>
       <h1 style={{ fontSize: 22 }}>Compute ledger: every load since {s.firstDay}</h1>
       <p>
-        {n(s.loads)} loads · ≈ {n(s.computeS)} compute-seconds (calibrated estimate) · {n(s.wroteNothing.loads)} loads wrote nothing (≈{" "}
-        {n(s.wroteNothing.computeS)}) · read in {res.ms} ms with {res.calls} calls · calibration window ends {WINDOW_END}
+        {n(s.loads)} loads · ≈ {n(s.computeS)} compute-seconds (estimate: job seconds × {FLAT_RATE.rate}) · {n(s.wroteNothing.loads)} loads wrote nothing (≈{" "}
+        {n(s.wroteNothing.computeS)}) · read in {res.ms} ms with {res.calls} calls · rate from {FLAT_RATE.source}, {FLAT_RATE.window}
       </p>
       {res.issues.length > 0 && <pre style={{ color: "#b42318" }}>{JSON.stringify(res.issues, null, 1)}</pre>}
       <h2 style={{ fontSize: 16 }}>By day</h2>
@@ -56,7 +56,7 @@ function Ledger(): React.ReactElement {
           ))}
         </tbody>
       </table>
-      <h2 style={{ fontSize: 16 }}>Calibration (rate = exact 30-day compute ÷ job seconds); default {res.defaultRate}</h2>
+      <h2 style={{ fontSize: 16 }}>History only: first calibration (per pipeline, 9 Nov all-source read; failed S4 +28%); default {res.defaultRate}</h2>
       <table>
         <tbody>
           {res.rates.map((r) => (

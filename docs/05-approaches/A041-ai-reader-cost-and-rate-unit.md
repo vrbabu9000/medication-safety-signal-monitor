@@ -38,5 +38,8 @@
 - Put a hash of the prompt text in the cache key.
 - Run model calls in parallel (a fresh run is ≈ 85% waiting on the model).
 
+## Update 28 Nov (D070)
+Pipeline compute was ≈ 4,096 (29%) with the old AI-reader rate 5.3. With the single rate 1.53 it is **≈ 1,182 (14%)**; total with model tokens **≈ 3,492**. Still the costliest pipeline overall, but not the costliest load (that is the FAERS pull, ≈ 401). Cache saving stays ≈ 80% (58 vs 286 per run). The text above keeps the old numbers as history.
+
 ## Verdict
 Keep.

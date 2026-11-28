@@ -91,7 +91,7 @@
   /* multi(shot, [[items, opts], ...]): several crops of one screenshot, numbered on, one parts list. */
   function multi(shotId, groups, o = {}) {
     let n = 0, out = '', all = [];
-    groups.forEach(([items, go2]) => { out += fig(shotId, items, Object.assign({}, go2 || {}, { start: n, parts: false })); n += items.length; all = all.concat(items); });
+    groups.forEach(([items, go2]) => { out += fig((go2 && go2.shot) || shotId, items, Object.assign({}, go2 || {}, { start: n, parts: false })); n += items.length; all = all.concat(items); });
     return out + (o.head === '' ? '' : H(o.head || 'What each part means')) + `<ol class="hg-parts">${all.map(([, t, d], i) => `<li><span class="hg-n">${i + 1}</span><div><b>${t}</b>${d ? `<span class="d">${d}</span>` : ''}</div></li>`).join('')}</ol>`;
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.hg-fig.big').forEach(f => f.classList.remove('big')); });
@@ -151,7 +151,7 @@
       fig('drug', [['head', 'Drug summary'], ['recalls', 'Its recalls'], ['effects', 'Its side effects not on label']], { parts: false }))}
     ${step('See what the data costs', '4:35 – 4:55', dl([
       ['Click', `${ui('Cost')} in the rail, then ${ui('Map')} under ${v('Costliest load')}.`],
-      ['You see', `${v('≈ 14,095')} compute-seconds over ${v('75 loads')} since 4 Nov. The costliest load, ${v('4 Nov 21:41')}, used ${v('≈ 1,203')}: one pipeline, ${v('Labels: AI reader')}, 100% of that load.`],
+      ['You see', `${v('≈ 8,343')} compute-seconds over ${v('75 loads')} since 4 Nov. The costliest load, ${v('4 Nov 12:06')}, used ${v('≈ 401')}: one pipeline, ${v('Side-effect reports: pull')}, 100% of that load.`],
       ['It means', 'Compute-seconds are the computer time the data platform charged. The map shows which step of the data flow ran and how much it cost.']]) +
       fig('cost-load', [['facts', 'Load totals'], ['node', 'The pipeline that ran']], { parts: false }))}
     ${step('Know where help lives', '4:55 – 5:00', dl([
@@ -418,7 +418,7 @@
   G.timeline = { g: 'Screens', shots: ['changes'],
     l: `${H('What it is')}<p>On the Changes screen: every change in the 30 days up to the as-of date, newest first. Recalls reported and ended (13 drugs; formulary ones link to the queue), label versions (DailyMed), FDA actions, and data loads. Filter with All · Recalls · Labels · Loads.</p>
     ${fig('changes', [['timeline', 'Feed', 'Date, what changed, and a tag: Recall reported, ✓ Recall ended, Label version, ▲ FDA action or Load.']], { minW: 900 })}
-    ${ex(`<ul><li>${v('10 Nov')} Drug labels · 1 pipelines · ≈ 231 compute-s · Load</li><li>${v('9 Nov')} FDA label change, all GLP-1 drugs · ▲ FDA action</li><li>${v('30 Oct')} Liraglutide · Lupin label · v11 · Label version</li></ul><p>Drag the as-of date back and the feed shows the 30 days before that date. Label versions are a floor: only the newest version of each label is stored.</p>`)}
+    ${ex(`<ul><li>${v('10 Nov')} Drug labels · 1 pipelines · ≈ 135 compute-s · Load</li><li>${v('9 Nov')} FDA label change, all GLP-1 drugs · ▲ FDA action</li><li>${v('30 Oct')} Liraglutide · Lupin label · v11 · Label version</li></ul><p>Drag the as-of date back and the feed shows the 30 days before that date. Label versions are a floor: only the newest version of each label is stored.</p>`)}
     ${rel('since', 'tl', 'loads')}` };
 
   G.tl = { g: 'Screens', shots: ['timeline'],
@@ -483,11 +483,13 @@
   G['cost-sum'] = { g: 'Cost', shots: ['cost'],
     l: `${H('What it is')}<p>How much computer time the data platform used to load and process the data, counted in compute-seconds. The pilot runs on a tier that shows no dollar price, so cost is shown in compute-seconds; enter a contract rate to see dollars.</p>
     ${multi('cost', [[[
-      ['last', 'Last load', `${v('≈ 129')} · 18 Nov 23:19 · 5 pipelines · no new data.`],
-      ['total', 'Since 4 Nov', `${v('≈ 14,095')} · 75 loads · 121 runs · 21 at default rate.`],
-      ['top', 'Costliest load', `${v('≈ 1,203')} · 4 Nov 21:41 · ${ui('Map')} opens it.`],
-      ['topinc', 'Costliest change-aware', `${v('≈ 4,096')} · Labels: AI reader · Cached · 9 runs.`],
-      ['nothing', 'Wrote nothing', `${v('13')} runs that ended without writing, ≈ 445.`],
+      ['unit', 'Unit and price', `Unit ${v('compute-seconds')}. ${ui('$ per compute-hour')} sets one rate for every $ on Cost and Add drug. Default ${v('$0.05')} is a ${v('Placeholder')}: the cloud cost of one CPU for an hour, not a Foundry price.`],
+      ['last', 'Last load', `${v('≈ 155')} compute-s · ≈ $0.0022 at $0.05 · 18 Nov 23:19 · 5 pipelines · no new data.`],
+      ['total', 'Since 4 Nov', `${v('≈ 8,343')} · 75 loads · 121 runs · 1.53 per job-s.`],
+      ['top', 'Costliest load', `${v('≈ 401')} · 4 Nov 12:06 · ${ui('Map')} opens it.`],
+      ['topinc', 'Costliest change-aware', `${v('≈ 1,182')} · Labels: AI reader · Cached · 9 runs.`],
+      ['nothing', 'Failed · no change', `${v('8 · 5')} runs: 8 failed (≈ 277), 5 ran with no change (≈ 155).`],
+      ['all', 'All project compute', `Exact, 10–27 Nov: ${v('4,953')} in all; pipelines ${v('1,703')} (34%), screen queries 1,441, indexing 1,411, Actions 279, checks 119.`],
       ['ai', 'AI label reader', 'Model, pipeline compute, model tokens, total and cache saving for the AI step.'],
     ], { caption: 'Cost · summary tiles', crop: [60, 50, 1380, 400] }], [[
       ['sort', 'Sort', 'Cost ↓ (default) or Newest.'],
@@ -495,24 +497,23 @@
       ['toprow', 'Costliest load row', `${v('▲ Top cost')} marks the three costliest loads.`],
       ['meter', 'Cost bar', 'Length = share of the costliest load.'],
       ['map', 'Map icon', 'Opens the pipeline map for that load.'],
-    ], { caption: 'Cost · loads', crop: [60, 395, 880, 280] }], [[
+    ], { caption: 'Cost · loads', shot: 'cost-loads' }], [[
       ['savings', 'Savings', 'What skipping and caching saved, measured and modelled.'],
-      ['rate', 'Contract rate', 'Type a rate to convert compute to dollars.'],
       ['pipes', 'Pipelines, all loads', 'Total per pipeline across every load.'],
-    ], { caption: 'Cost · savings and pipelines' }]])}
-    ${note('How the estimate is made', 'Compute-seconds = job seconds × a rate per pipeline. The rates were calibrated on the platform\'s exact usage for 9 Nov. 21 runs of pipelines without a calibration use the median rate. Screen use and indexing are not included.')}
+    ], { caption: 'Cost · savings and pipelines', shot: 'cost-loads' }]])}
+    ${note('How the estimate is made', 'Compute-seconds = job seconds × 1.53, one rate for every pipeline. The rate is the platform\'s exact pipeline usage for 10–27 Nov (1,703 compute-s) divided by the job seconds in the same days (1,110). The first estimate used a rate per pipeline and was 28% too high when checked on 28 Nov. Screen use, indexing and Actions are not included here; the All project compute card shows them.')}
     ${rel('loads', 'cost-map', 'pipes', 'savings', 'ai-cost', 'g-cs', 'faq-dollars')}` };
 
   G['ai-cost'] = { g: 'Cost', shots: ['cost'],
     l: `${H('What it is')}<p>The AI step that reads drug labels is the costliest pipeline, so it has its own panel. It has two costs: platform compute to run the pipeline, and model tokens (the text the AI model reads and writes).</p>
-    ${fig('cost', [['ai', 'AI label reader tiles', `Model ${v('Claude Sonnet 5.5')} · pipeline compute ${v('≈ 4,096')} (9 runs, 29% of all) · model tokens ${v('≈ 2,310')} (232k tokens, 3 runs) · total ${v('≈ 6,406')} · cache ${v('−80%')} (202 cached vs 991 fresh).`]], { minW: 1100 })}
+    ${fig('cost', [['ai', 'AI label reader tiles', `Model ${v('Claude Sonnet 5.5')} · pipeline compute ${v('≈ 1,182')} (9 runs, 14% of all) · model tokens ${v('≈ 2,310')} (232k tokens, 3 runs) · total ${v('≈ 3,492')} · cache ${v('−80%')} (58 cached vs 286 fresh).`]], { minW: 1100 })}
     ${note('Cached runs', 'A cached run reuses earlier AI answers for label sections it has already read, and calls the model only for new sections. Fully cached runs use 0 tokens.')}
     ${rel('cost-sum', 'label-check', 'faq-ai', 'g-inc')}` };
 
-  G.loads = { g: 'Cost', shots: ['cost', 'cost-load'],
+  G.loads = { g: 'Cost', shots: ['cost-loads', 'cost-load'],
     l: `${H('What it is')}<p>One row per load. A load is one build on the data platform: one or more pipelines started together. ${v('75')} loads ran ${v('121')} pipeline runs since 4 Nov.</p>
-    ${fig('cost', [['sort', 'Sort', ''], ['filter', 'Filter', '"New data" = a source was pulled. "By hand" = a rebuild with no new source data.'], ['toprow', 'A load row', 'Date and time, trigger, pipelines, costliest pipeline, compute-s.'], ['meter', 'Cost bar', ''], ['map', 'Map icon', 'Opens the load drawer with the pipeline map.']], { crop: [60, 395, 880, 280] })}
-    ${ex(`<p>Top three loads by cost: ${v('4 Nov 21:41 · 1,203')}, ${v('6 Nov 14:20 · 890')}, ${v('4 Nov 19:45 · 880')}. All three were rebuilds by hand of one pipeline, ${v('Labels: AI reader')}. The cheapest way to cut cost is to avoid re-running the AI step by hand.</p>`)}
+    ${fig('cost-loads', [['sort', 'Sort', ''], ['filter', 'Filter', '"New data" = a source was pulled. "By hand" = a rebuild with no new source data.'], ['toprow', 'A load row', 'Date and time, trigger, pipelines, costliest pipeline, compute-s.'], ['meter', 'Cost bar', ''], ['map', 'Map icon', 'Opens the load drawer with the pipeline map.']], { crop: [60, 395, 880, 280] })}
+    ${ex(`<p>Top three loads by cost: ${v('4 Nov 12:06 · 401')} (FDA side-effect reports pulled), ${v('4 Nov 21:41 · 347')} (AI reader rebuilt by hand), ${v('5 Nov 02:31 · 309')} (drug labels pulled). Each is one pipeline. Long jobs cost the most: cost follows job seconds.</p>`)}
     ${rel('cost-map', 'load-pipes', 'pipes', 'g-load')}` };
 
   G['cost-map'] = { g: 'Cost', shots: ['cost-load'],
@@ -520,13 +521,13 @@
     ${fig('cost-load', [
       ['head', 'Load name', `${v('Load · 4 Nov 21:41')} and its trigger.`],
       ['close', 'Close', 'Or press Esc, or click outside.'],
-      ['facts', 'Load totals', `${v('≈ 1,203')} compute-s · ${v('1')} pipeline run · ${v('1 / 1')} wrote data · costliest ${v('Labels: AI reader')} (Cached, 100% of load).`],
+      ['facts', 'Load totals', `${v('≈ 401')} compute-s · ${v('1')} pipeline run · ${v('1 / 1')} wrote data · costliest ${v('Side-effect reports: pull')} (Full rebuild, 100% of load).`],
       ['scale', 'Colour scale', 'White = not run; light to dark teal = low to high cost in this load; ↻ = change-aware.'],
       ['map', 'Pipeline map', 'Five columns: Raw (pull) → Clean → AI → Ontology (objects the app reads) → Checks. Lines show what feeds what.'],
       ['node', 'A pipeline that ran', 'Name and compute-s. Hover for the full name and type.'],
       ['table', 'Pipelines in this load', 'Seconds, compute-s, share and result.'],
     ], { crop: [380, 0, 1060, 820] })}
-    ${ex(`<p>In the costliest load only ${v('↻ Labels: AI reader')} ran: ${v('227')} seconds of job time became ${v('≈ 1,203')} compute-s, about 5.3 compute-s per second. The AI step costs more per second than most steps.</p>`)}
+    ${ex(`<p>In the costliest load only ${v('Side-effect reports: pull')} ran: ${v('262')} seconds of job time became ${v('≈ 401')} compute-s (262 × 1.53). Every step uses the same rate, so a step costs more only when it runs longer.</p>`)}
     ${rel('loads', 'load-pipes', 'g-pipeline', 'g-ontology')}` };
 
   G['load-pipes'] = { g: 'Cost', shots: ['cost-load'],
@@ -535,17 +536,17 @@
     <dl class="hg-dl"><dt>Seconds</dt><dd>Job time.</dd><dt>Compute-s</dt><dd>Estimated platform cost.</dd><dt>Share</dt><dd>Part of this load's total.</dd><dt>Result</dt><dd>${v('✓ Wrote')} = new data saved · ${v('No change')} = ended without writing · ${v('● Failed')} = stopped with an error.</dd></dl>
     ${rel('cost-map', 'pipes', 'g-inc')}` };
 
-  G.pipes = { g: 'Cost', shots: ['cost'],
+  G.pipes = { g: 'Cost', shots: ['cost-loads'],
     l: `${H('What it is')}<p>Total cost per pipeline across every load, with how each one handles change.</p>
-    ${fig('cost', [['pipes', 'Pipelines table', 'Name, type, runs, total compute-s.']], { minW: 700 })}
+    ${fig('cost-loads', [['pipes', 'Pipelines table', 'Name, type, runs, total compute-s.']], { minW: 700 })}
     <dl class="hg-dl"><dt>↻ Skips if unchanged</dt><dd>Stops without writing when its input is the same.</dd><dt>↻ Cached</dt><dd>Reuses earlier AI answers; still rewrites its output.</dd><dt>↻ New data only</dt><dd>Processes only report quarters it has not seen.</dd><dt>Full rebuild</dt><dd>Redoes every row each run.</dd></dl>
-    ${ex(`<p>Top three: ${v('Labels: AI reader · Cached · 9 runs · 4,096')}, ${v('Labels: pull · Skips if unchanged · 5 · 1,444')}, ${v('Signals: score · Full rebuild · 9 · 1,145')}.</p>`)}
+    ${ex(`<p>Top three: ${v('Labels: AI reader · Cached · 9 runs · 1,182')}, ${v('Labels: pull · Skips if unchanged · 5 · 843')}, ${v('Signals: score · Full rebuild · 9 · 691')}.</p>`)}
     ${rel('savings', 'g-inc', 'cost-map')}` };
 
-  G.savings = { g: 'Cost', shots: ['cost'],
+  G.savings = { g: 'Cost', shots: ['cost-loads'],
     l: `${H('What it is')}<p>What change-aware pipelines saved. Two kinds of numbers: measured (from the job records) and modelled (marked ${ui('Model')}).</p>
-    ${fig('cost', [['savings', 'Savings', ''], ['rate', 'Contract rate', '']], { minW: 700 })}
-    <dl class="hg-dl"><dt>Runs that skipped writing</dt><dd>${v('13 · ≈ 445')} (measured).</dd><dt>Change-aware share of runs</dt><dd>${v('47 / 121')} (measured).</dd><dt>Month, rewrite everything</dt><dd>${v('≈ 43,000')} (model).</dd><dt>Month, write only changes</dt><dd>${v('≈ 24,500 · −43%')} (model).</dd></dl>
+    ${fig('cost-loads', [['savings', 'Savings', '']], { minW: 700 })}
+    <dl class="hg-dl"><dt>Failed runs · no-change runs</dt><dd>${v('8 · 5 · ≈ 432')} (measured).</dd><dt>Change-aware share of runs</dt><dd>${v('47 / 121')} (measured).</dd><dt>Month, rewrite everything</dt><dd>${v('≈ 43,000')} (model).</dd><dt>Month, write only changes</dt><dd>${v('≈ 24,500 · −43%')} (model).</dd></dl>
     ${rel('pipes', 'cost-sum', 'faq-dollars')}` };
 
   /* =====================================================================================
@@ -553,7 +554,7 @@
      ===================================================================================== */
   G.sources = { g: 'Sources', shots: ['sources'],
     l: `${H('What it is')}<p>The four public data sources, who publishes them, how often they update, and when each was last loaded. No patient records are used.</p>
-    ${fig('sources', [['overdue', 'Overdue summary', `${v('▲ 2 of 4 overdue')}.`], ['table', 'Sources table', 'Source, publisher, what it gives, cycle, newest data inside, last loaded, status, and a link to the site.'], ['late', 'An overdue source', `Drug labels: daily cycle, last loaded ${v('10 Nov')}, ${v('▲ Overdue · 16 d')}.`], ['history', 'Decision history', ''], ['example', 'Example tag', 'The rows shown are examples.']], { crop: 'full' })}
+    ${fig('sources', [['pull', 'Pull now', `Opens a check: pipelines that would run, estimate in compute-s and $, time. ${v('Practice · not sent')} until the app has write access (A043).`], ['overdue', 'Overdue summary', `${v('▲ 3 of 5 overdue')}.`], ['table', 'Sources table', 'Source, publisher, what it gives, cycle, newest data inside, last loaded, status, and a link to the site.'], ['late', 'An overdue source', `Drug labels: daily cycle, last loaded ${v('10 Nov')}, ${v('▲ Overdue · 16 d')}.`], ['history', 'Decision history', ''], ['example', 'Example tag', 'The rows shown are examples.']], { crop: 'full' })}
     <dl class="hg-dl"><dt>Drug labels</dt><dd>DailyMed (NIH) · daily · last ${v('10 Nov')} · ${v('▲ Overdue · 16 d')}</dd><dt>Recalls</dt><dd>openFDA (FDA) · weekly · last ${v('5 Nov')} · ${v('▲ Overdue · 21 d')}</dd><dt>Drug names</dt><dd>RxNorm (NIH) · monthly · last ${v('5 Nov')} · ${v('✓ Within cycle')}</dd><dt>Side-effect reports</dt><dd>FAERS (FDA) · quarterly · last ${v('4 Nov')} · ${v('✓ Within cycle')} · newest inside Jan–Jun 2026</dd></dl>
     ${rel('audit', 'faq-overdue', 'faq-phi', 'g-faers', 'g-openfda', 'g-dailymed', 'g-rxnorm')}` };
 
@@ -572,7 +573,7 @@
   G['faq-label'] = { g: 'FAQ', l: `<p>The reaction was not found in any current label of the drug, by word search and, where run, by the AI reader. A label update that adds it moves the item to "on label" at the next load.</p>${rel('label-check', 'faq-ai')}` };
   G['faq-read'] = { g: 'FAQ', l: `<p>Opening the item: clicking it in a list or on a chip. ${ui('Mark all read')} clears a whole list. Badges count urgent items only: Class I recalls, side effects with an FDA action, and new changes.</p>${rel('rail', 'queue')}` };
   G['faq-load'] = { g: 'FAQ', l: `<p>In this pilot, loads are started by hand, so the chip says ${v('Schedule: Manual')}. Each source has its own cycle (labels daily, recalls weekly, names monthly, side-effect reports quarterly). When a source goes past its cycle, it shows as overdue.</p>${rel('sources', 'topbar')}` };
-  G['faq-cost'] = { g: 'FAQ', l: `<p>It depends on what ran. The last load (18 Nov) cost ${v('≈ 129')} compute-s; the costliest (4 Nov 21:41) ${v('≈ 1,203')}; all 75 loads since 4 Nov ${v('≈ 14,095')}. Open Cost for every load.</p>${rel('cost-sum', 'loads')}` };
+  G['faq-cost'] = { g: 'FAQ', l: `<p>It depends on what ran. The last load (18 Nov) cost ${v('≈ 155')} compute-s; the costliest (4 Nov 12:06) ${v('≈ 401')}; all 75 loads since 4 Nov ${v('≈ 8,343')}. Indexing, screen queries and Actions add about twice the pipeline cost (All project compute). Open Cost for every load.</p>${rel('cost-sum', 'loads')}` };
   G['faq-add'] = { g: 'FAQ', l: `<p>Yes: Drugs → ${ui('+ Add drug')}. In the prototype nothing is saved. The estimated first load for a new drug is ${v('≈ 1,300–2,000')} compute-s.</p>${rel('add-drug')}` };
   G['faq-proof'] = faq('Does a flag mean the drug caused the side effect?', `<p>No. The FDA side-effect database (FAERS) collects reports that a reaction happened while a person took a drug. A high ≥ N× says the two are reported together unusually often. It is a reason to look closer, not proof of cause. The tool adds "read with care" flags to show when a number is weakest.</p>`, 'caution', 'faq-times', 'g-faers');
   G['faq-red'] = faq('Why is the status block red?', `<p>At least one Class I recall is open for a formulary product. Today: ${v('2')}. It stays red until the FDA ends those recalls or the products leave the formulary. Opening them clears the badges; deciding them does not turn the block green.</p>`, 'status', 'faq-class');
@@ -594,7 +595,7 @@
   const gl = (t, body, ...r) => ({ g: 'Glossary', t, s: '', l: body + (r.length ? rel(...r) : '') });
   G['g-formulary'] = { g: 'Glossary', l: `<p>The hospital's approved drug list. The pilot covers 13 drugs: 8 opioids (fentanyl, morphine, oxycodone, hydrocodone, hydromorphone, methadone, tramadol, buprenorphine) and 5 GLP-1 drugs (semaglutide, liraglutide, dulaglutide, tirzepatide, exenatide).</p>${rel('grid', 'add-drug')}` };
   G['g-opioid'] = { g: 'Glossary', l: `<p>Opioids: strong pain medicines, such as morphine and fentanyl. GLP-1 drugs: diabetes and weight-loss medicines, such as semaglutide (Wegovy, Ozempic) and tirzepatide.</p>` };
-  G['g-cs'] = { g: 'Glossary', l: `<p>Seconds of computer time charged by the data platform. Here: job seconds × a calibrated rate per pipeline. The costliest load used ≈ 1,203.</p>${rel('cost-sum')}` };
+  G['g-cs'] = { g: 'Glossary', l: `<p>Seconds of computer time charged by the data platform. Here: job seconds × 1.53 for pipelines. The costliest load used ≈ 401.</p>${rel('cost-sum')}` };
   G['g-inc'] = { g: 'Glossary', l: `<p>Change-aware (↻) pipelines skip, cache or take only new data, so an unchanged day costs less. A full rebuild reprocesses everything every run. ${v('47 / 121')} runs so far were change-aware.</p>${rel('pipes', 'savings')}` };
   G['g-nc'] = { g: 'Glossary', l: `<p>NAION, non-arteritic anterior ischaemic optic neuropathy: sudden loss of blood flow to the optic (eye) nerve, causing vision loss, usually in one eye. The FDA announced a label change for all GLP-1 drugs on 9 Nov 2026.</p>${rel('signals')}` };
   G['g-fda'] = gl('FDA', '<p>U.S. Food and Drug Administration. Publishes recalls and collects side-effect reports.</p>', 'g-openfda', 'g-faers');

@@ -153,6 +153,16 @@ table.mx .se,table.mx td:nth-child(2){white-space:normal}
 .empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--ink-2)}
 .ccol-r{display:flex;flex-direction:column;gap:16px;min-height:0}
 .rate{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line);font-size:13px}
+.usd{display:block;font-size:12px;font-weight:500;color:var(--t5,#0E7C6B)}
+.ctiles b .u,.u{font-size:12px;font-weight:500;color:var(--ink-3);margin-left:4px}
+.costcell .usd{display:inline;margin-left:6px;font-size:11.5px}
+.ratebar .rb{display:grid;grid-template-columns:1.1fr 1.6fr 1fr;gap:0}
+.ratebar .rb>div{padding:12px 16px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.ratebar .rb>div:first-child{border-left:0}
+.ratebar .l{font-size:13px;color:var(--ink-2);font-weight:500}.ratebar .s{font-size:12px;color:var(--ink-3)}
+.ratebar b{font-size:20px;line-height:28px;font-weight:600}
+.ratebar .rin{display:flex;align-items:center;gap:8px}.ratebar input{width:96px;height:32px;border:1px solid var(--line-2);border-radius:6px;padding:0 8px;font:inherit;font-size:16px;font-weight:600}
+@media (max-width:900px){.ratebar .rb{grid-template-columns:1fr}}
 .rate input{width:116px;height:30px;border:1px solid var(--line-2);border-radius:6px;padding:0 8px;font:inherit}
 
 /* ---------- queues (recalls, side effects) ---------- */
@@ -602,10 +612,17 @@ a.srow:hover{background:var(--hov)}
   <!-- ============ COST ============ -->
   <section class="screen" id="s-cost">
     <div class="wrap" style="flex:1;min-height:0">
+      <div class="card ratebar"><div class="hd"><button class="q" data-h="rate" aria-label="About unit and dollar rate">?</button><h2>Unit and price</h2><span class="aside" id="rate-tag"></span></div>
+        <div class="rb">
+          <div><span class="l">Unit</span><b>Compute-seconds</b><span class="s">1 vCPU for 1 s ≈ 1 compute-s</span></div>
+          <div><label class="l" for="rate">$ per compute-hour</label><span class="rin">$<input id="rate" inputmode="decimal" aria-describedby="rate-note" title="1 compute-hour = 3,600 compute-s"><button class="btn sm" id="rate-reset" type="button">Use $0.05</button></span><span class="s" id="rate-note"></span></div>
+          <div><span class="l">All loads since 4 Nov</span><b id="rb-tot"></b><span class="s" id="rb-tot-s"></span></div>
+        </div></div>
       <div class="card">
-        <div class="hd"><button class="q" data-h="cost-sum" aria-label="About cost summary">?</button><h2>Cost summary</h2><span class="aside f12 mute3">Compute-s · estimate from job records</span></div>
+        <div class="hd"><button class="q" data-h="cost-sum" aria-label="About cost summary">?</button><h2>Cost summary</h2><span class="aside f12 mute3">Pipelines only · job-s × 1.53</span></div>
         <div class="ctiles" id="ctiles"></div>
       </div>
+      <div class="card"><div class="hd"><button class="q" data-h="cost-all" aria-label="About all project compute">?</button><h2>All project compute</h2><span class="aside"><span class="st plain">Exact · 10–27 Nov</span></span></div><div class="ctiles an6" id="call"></div></div>
       <div class="card"><div class="hd"><button class="q" data-h="cost-day" aria-label="About cost per day">?</button><h2>Cost per day</h2><span class="aside f12 mute3">Compute-s by stage · estimate</span></div><div id="cday"></div></div>
       <div class="card"><div class="hd"><h2>AI label reader</h2><button class="q" data-h="ai-cost" aria-label="About AI label reader cost">?</button><span class="aside"><span class="st plain">Costliest pipeline</span><button class="btn sm" id="ai-runs">9 runs</button></span></div><div class="ctiles ai" id="ai-tiles"></div></div>
       <div class="ccols">
@@ -619,7 +636,6 @@ a.srow:hover{background:var(--hov)}
         <div class="card" style="flex:0 0 auto">
           <div class="hd"><button class="q" data-h="savings" aria-label="About savings">?</button><h2>Savings from change-aware runs</h2></div>
           <div class="kvl" id="savings"></div>
-          <div class="rate"><label for="rate">$ per compute-hour</label><input id="rate" inputmode="decimal" placeholder="Contract rate" title="1 compute-hour = 3,600 compute-s. No public rate: enter the contract rate."><span class="mute3 f12" id="rate-out">Set a contract rate to see $</span></div>
         </div>
         <div class="card" style="flex:1;min-height:0">
           <div class="hd"><button class="q" data-h="pipes" aria-label="About pipelines">?</button><h2>Pipelines, all loads</h2><span class="aside f12 mute3">Total compute-s</span></div>
@@ -673,6 +689,7 @@ a.srow:hover{background:var(--hov)}
 <script src="data.js"></script>
 <script src="asof.js"></script>
 <script src="loads.js"></script>
+<script src="project_compute.js"></script>
 <script>
 /* =================== constants (would come from the ontology at load) =================== */
 const R = window.RECALLS, S = window.SIGNALS, LOADS = window.LOADS, GRAPH = window.GRAPH;
@@ -815,6 +832,14 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !$('asof-pop').
 
 /* =================== per-viewer state (read / reviewed) — prototype only =================== */
 const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem('E.'+k)) ?? d; }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem('E.'+k, JSON.stringify(v)); }catch(e){} } };
+/* A044: one $ rate for the whole tool. Default = placeholder (cloud floor: AWS m7i.large $0.1008/h ÷ 2 vCPU), until a contract rate is typed. */
+const RATE_DEFAULT = 0.05;
+const rateSet = () => parseFloat(store.get('rateHr','')) > 0;
+const rateHr = () => rateSet() ? parseFloat(store.get('rateHr','')) : RATE_DEFAULT;
+const fmtUsd = x => x>=100 ? '$'+fmt(x) : x>=1 ? '$'+x.toFixed(2) : x>=0.01 ? '$'+x.toFixed(3) : x>0 ? '$'+x.toPrecision(2) : '$0';
+const usdOf = cs => fmtUsd(cs/3600*rateHr());
+const $u = cs => `<span class="usd">≈ ${usdOf(cs)}</span>`;
+const CS = '<span class="u">compute-s</span>';
 let READ = new Set(store.get('read',[]));
 let DECIDED = store.get('decided',{});           // id -> {d: decision, day}
 const URGENT = { recalls: R.filter(r=>r.cls===1).map(r=>r.id), signals: Object.keys(FDA_ACTED), changes: ['chg-2026-11-10-tramadol'] };
@@ -881,7 +906,9 @@ const HELP = {
   'rep-recalls':{g:'Screens', t:'Report: recalls', s:'Month figures for the committee.', l:'<p>Counts of active recalls on the formulary by class, decided items and items past the due rule.</p>'},
   'rep-signals':{g:'Screens', t:'Report: side effects', s:'Month figures for the committee.', l:'<p>Side effects not on the label, those with an FDA action, those to read with care, and those sent to committee.</p>'},
   minutes:{g:'Screens', t:'Lines for the minutes', s:'One line per item, with its source.', l:'<p>Class I recalls and FDA-action side effects, each with the record it rests on. Print or save as PDF for the meeting pack.</p>'},
-  'cost-sum':{g:'Cost', t:'Cost summary', s:'Computer time used by data loads, in compute-seconds.', l:'<p>Estimate = job seconds × a rate per pipeline, calibrated on Foundry\'s exact usage for 9 Nov. Covers pipeline builds; excludes screen use and indexing.</p>'},
+  'cost-sum':{g:'Cost', t:'Cost summary', s:'Computer time used by data loads, in compute-seconds.', l:'<p>Estimate = job seconds × 1.53, one rate for every pipeline (D070). The rate comes from Foundry\'s exact pipeline usage for 10–27 Nov: 1,703 compute-s over 1,110 job seconds. Covers pipeline builds only; indexing, screen queries and Actions are in All project compute.</p><p>The first estimate used a rate per pipeline and was 28% too high when checked against Foundry on 28 Nov (A035).</p>'},
+  rate:{g:'Cost', t:'Unit and price', s:'What the numbers count, and the $ rate used on every cost.', l:'<p>All cost numbers are Foundry <b>compute-seconds</b>: one virtual CPU busy for one second ≈ 1 compute-second. 3,600 compute-seconds = 1 compute-hour.</p><p>Dollars = compute-seconds ÷ 3,600 × the rate. Palantir does not publish a price; it is set per contract. Until a contract rate is typed, the tool uses a placeholder of $0.05 per compute-hour: the cloud cost of one CPU for an hour (AWS m7i.large on-demand, $0.1008 per hour for 2 CPUs, us-east-1). A platform price will be higher. Typing a rate changes every $ on the Cost screen and in Add drug. The rate is kept in this browser only.</p>'},
+  'cost-all':{g:'Cost', t:'All project compute', s:'Every kind of compute the project used, exact, for one window.', l:'<p>Read by hand from Foundry Resource Management for 10–27 Nov (UTC days). Pipelines were about a third; the rest is indexing (objects updated after builds and Actions), screen queries (mostly the Morning Run app while it was built) and Actions. Not split per load.</p>'},
   loads:{g:'Cost', t:'Loads', s:'One row per build. Sort by cost to find the expensive ones; the map icon opens the pipeline map.', l:'<p>A load is one Foundry build: one or more pipeline runs started together. 75 loads held 121 pipeline runs. "Trigger" names the source pulled in that build; "By hand" means no new source data was pulled. Compute-s = job seconds × a rate per pipeline, calibrated on Foundry\'s exact 9 Nov usage; 21 runs of pipelines with no calibration use the median rate (2.05 per second).</p>'},
   pipes:{g:'Cost', t:'Pipelines, all loads', s:'Total cost per pipeline across every load, with how each one handles change.', l:'<p><b>Skips if unchanged</b>: stops without writing when its input is the same (labels pull, app objects). <b>Cached</b>: reuses earlier AI answers and calls the model only for new label sections, but still rewrites its output. <b>New data only</b>: processes only report quarters it has not seen. <b>Full rebuild</b>: redoes every row each run.</p>'},
   savings:{g:'Cost', t:'Savings from change-aware runs', s:'What skipping and caching saved, and the monthly model.', l:'<p>Measured: runs that ended without writing and their cost. Model (A022, not measured): monthly compute if every run rewrote everything vs writing only what changed. Developer Tier shows no dollar price; enter a contract rate to convert.</p>'},
@@ -1121,13 +1148,15 @@ let sortBy='cost', lf='all';
 const costliest = l => l.pipes.slice().sort((a,b)=>b.cs-a.cs)[0];
 function renderCost(){
   const last=LOADS[LOADS.length-1], tot=LOADS.reduce((a,l)=>a+l.cs,0), top=LOADS.slice().sort((a,b)=>b.cs-a.cs)[0];
-  const runs=LOADS.flatMap(l=>l.pipes), nothing=runs.filter(p=>!p.wrote), pt=pipeTotals(), topInc=pt.find(p=>p.type!==FULL), dflt=runs.filter(p=>p.basis!=='calibrated').length;
+  const runs=LOADS.flatMap(l=>l.pipes), nothing=runs.filter(p=>!p.wrote), pt=pipeTotals(), topInc=pt.find(p=>p.type!==FULL), RATE=1.53;
   $('ctiles').innerHTML = `
-    <div><span class="l">Last load</span><b>≈ ${fmt(last.cs)}</b><span class="s">${dmy(last.day)} ${last.start.slice(11)} · ${last.n} pipelines · ${last.new?'new data':last.wrote?'by hand':'no new data'} · <a href="#cost/load/${last.id}">Map</a></span></div>
-    <div><span class="l">Since 4 Nov</span><b>≈ ${fmt(tot)}</b><span class="s">${LOADS.length} loads · ${runs.length} runs · ${dflt} at default rate</span></div>
-    <div><span class="l">Costliest load</span><b>≈ ${fmt(top.cs)}</b><span class="s">${dmy(top.day)} ${top.start.slice(11)} · <a href="#cost/load/${top.id}">Map</a></span></div>
-    <div><span class="l">Costliest change-aware</span><b>≈ ${fmt(topInc.cs)}</b><span class="s">${esc(topInc.name)} · ${topInc.type} · ${topInc.runs} runs</span></div>
+    <div><span class="l">Last load</span><b>≈ ${fmt(last.cs)}${CS}</b>${$u(last.cs)}<span class="s">${dmy(last.day)} ${last.start.slice(11)} · ${last.n} pipelines · ${last.new?'new data':last.wrote?'by hand':'no new data'} · <a href="#cost/load/${last.id}">Map</a></span></div>
+    <div><span class="l">Since 4 Nov</span><b>≈ ${fmt(tot)}${CS}</b>${$u(tot)}<span class="s">${LOADS.length} loads · ${runs.length} runs · ${RATE} per job-s</span></div>
+    <div><span class="l">Costliest load</span><b>≈ ${fmt(top.cs)}${CS}</b>${$u(top.cs)}<span class="s">${dmy(top.day)} ${top.start.slice(11)} · <a href="#cost/load/${top.id}">Map</a></span></div>
+    <div><span class="l">Costliest change-aware</span><b>≈ ${fmt(topInc.cs)}${CS}</b>${$u(topInc.cs)}<span class="s">${esc(topInc.name)} · ${topInc.type} · ${topInc.runs} runs</span></div>
     <div><span class="l">Wrote nothing</span><b>${nothing.length}</b><span class="s">≈ ${fmt(nothing.reduce((a,p)=>a+p.cs,0))} · no-change runs</span></div>`;
+  const ALL=window.PROJECT_COMPUTE, at=ALL.parts.reduce((a,p)=>a+p.cs,0);
+  $('call').innerHTML = `<div><span class="l">Total</span><b>${fmt(at)}${CS}</b>${$u(at)}<span class="s">${ALL.days} days · all sources</span></div>`+ALL.parts.map(p=>`<div><span class="l">${p.label}</span><b>${fmt(p.cs)}${CS}</b>${$u(p.cs)}<span class="s">${Math.round(p.cs/at*100)}% · ${p.sub}</span></div>`).join('');
   renderAI();
   let L = LOADS.filter(l=>lf==='all'||(lf==='new'?l.new:!l.new));
   L = L.slice().sort(sortBy==='cost'?(a,b)=>b.cs-a.cs:(a,b)=>b.start.localeCompare(a.start));
@@ -1138,15 +1167,13 @@ function renderCost(){
     <td class="f13">${l.new?esc(l.trigger.replace(/ \(.*\)/,'')):'<span class="mute">By hand</span>'}</td>
     <td class="num">${l.n}${l.failed?` <span class="tx-red f12">· ${l.failed} failed</span>`:''}</td>
     <td class="f13">${c.type!==FULL?`<span style="color:var(--t4)" title="${c.type}">↻</span> `:''}${esc(c.name)}</td>
-    <td><div class="costcell"><span class="w6">${fmt(l.cs)}</span><span class="meter"><i style="width:${(l.cs/max*100).toFixed(1)}%"></i></span></div></td>
+    <td><div class="costcell"><span class="w6">${fmt(l.cs)}${$u(l.cs)}</span><span class="meter"><i style="width:${(l.cs/max*100).toFixed(1)}%"></i></span></div></td>
     <td><button class="mapbtn" data-map="${l.id}" aria-label="Open pipeline map"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8M16 7.5l-3 8"/></svg></button></td></tr>`; }).join('');
   const pmax = pt[0].cs;
-  $('pipes').innerHTML = pt.map(p=>`<tr><td class="f13 k">${esc(p.name)}</td><td>${typeTag(p.type)}</td><td class="num">${p.runs}</td><td><div class="costcell"><span class="w6">${fmt(p.cs)}</span><span class="meter" style="width:70px"><i style="width:${(p.cs/pmax*100).toFixed(1)}%"></i></span></div></td></tr>`).join('');
+  $('pipes').innerHTML = pt.map(p=>`<tr><td class="f13 k">${esc(p.name)}</td><td>${typeTag(p.type)}</td><td class="num">${p.runs}</td><td><div class="costcell"><span class="w6">${fmt(p.cs)}${$u(p.cs)}</span><span class="meter" style="width:70px"><i style="width:${(p.cs/pmax*100).toFixed(1)}%"></i></span></div></td></tr>`).join('');
   const sk=nothing.reduce((a,p)=>a+p.cs,0);
-  $('savings').innerHTML = `<span>Runs that skipped writing</span><b>${nothing.length} · ≈ ${fmt(sk)}</b><span>Change-aware share of runs</span><b>${runs.filter(p=>p.type!==FULL).length} / ${runs.length}</b><span>Month, rewrite everything <span class="ex">Model</span></span><b>≈ 43,000</b><span>Month, write only changes <span class="ex">Model</span></span><b class="tx-green">≈ 24,500 · −43%</b>`;
-  const rate=$('rate'); rate.value=store.get('rateHr','')||''; const show=()=>{ const v=parseFloat(rate.value); store.set('rateHr',rate.value);
-    $('rate-out').innerHTML = v>0 ? `Last load ≈ $${(last.cs/3600*v).toFixed(2)} · since 4 Nov ≈ $${(tot/3600*v).toFixed(2)} · month ≈ $${(24500/3600*v).toFixed(2)}` : 'Set a contract rate to see $'; };
-  rate.oninput=show; show();
+  $('savings').innerHTML = `<span>Runs that skipped writing</span><b>${nothing.length} · ≈ ${fmt(sk)} · ${usdOf(sk)}</b><span>Change-aware share of runs</span><b>${runs.filter(p=>p.type!==FULL).length} / ${runs.length}</b><span>Month, rewrite everything <span class="ex">Model</span></span><b>≈ 43,000 · ${usdOf(43000)}</b><span>Month, write only changes <span class="ex">Model</span></span><b class="tx-green">≈ 24,500 · ${usdOf(24500)} · −43%</b>`;
+  renderRate(tot);
   document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sort===sortBy)));
   document.querySelectorAll('[data-lf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lf===lf)));
 }
@@ -1178,12 +1205,21 @@ function mapSvg(l){
       ${cs!=null?`<text x="${p.x+NW-6}" y="${p.y+16}" font-size="10.5" font-weight="600" text-anchor="end" fill="${ink}">${fmt(cs)}</text>`:''}</g>`; });
   return s+'</svg>';
 }
+function renderRate(tot){
+  const r=$('rate'); if(!r) return;
+  if(document.activeElement!==r) r.value = rateSet() ? store.get('rateHr','') : RATE_DEFAULT.toFixed(2);
+  $('rate-tag').innerHTML = rateSet() ? '<span class="st green">✓ Contract rate</span>' : '<span class="st amber">▲ Placeholder rate</span>';
+  $('rate-note').textContent = rateSet() ? `1 compute-hour = 3,600 compute-s` : 'Cloud floor · not a Foundry price';
+  $('rb-tot').innerHTML = `≈ ${usdOf(tot)}`; $('rb-tot-s').textContent = `≈ ${fmt(tot)} compute-s · pipelines`;
+  r.oninput = () => { const v=parseFloat(r.value); store.set('rateHr', v>0 ? String(v) : ''); renderCost(); };
+  $('rate-reset').onclick = () => { store.set('rateHr',''); r.blur(); renderCost(); r.value = RATE_DEFAULT.toFixed(2); };
+}
 function renderAI(){
   const A=window.AI_READER; if(!A||!$('ai-tiles')) return;
   const fresh=A.runs.filter(r=>r.cached===false), cached=A.runs.filter(r=>r.cached===true);
   const avg=a=>a.reduce((x,r)=>x+r.cs,0)/(a.length||1);
   const tok=A.runs.reduce((a,r)=>a+(r.tokensIn||0)+(r.tokensOut||0),0), MODEL_CS=2310, tot=LOADS.reduce((a,l)=>a+l.cs,0);
-  const rate=parseFloat(store.get('rateHr','')), usd=cs=>rate>0?` · ≈ $${(cs/3600*rate).toFixed(2)}`:'';
+  const usd=cs=>` · ≈ ${usdOf(cs)}`;
   $('ai-tiles').innerHTML = `
     <div><span class="l">Model</span><b class="f16" style="line-height:32px">Claude Sonnet 5.5</b><span class="s">AIP · prompt p2 · 21 sections</span></div>
     <div><span class="l">Pipeline compute</span><b>≈ ${fmt(A.totals.cs)}</b><span class="s">${A.totals.runs} runs · ${Math.round(A.totals.share*100)}% of all${usd(A.totals.cs)}</span></div>
@@ -1209,14 +1245,14 @@ function openLoad(id){
   const c = costliest(l), share = Math.round(c.cs/l.cs*100);
   $('drawer').innerHTML = `<div class="dh">${q('loads','load')}<h2>Load · ${dmy(l.day)} ${l.start.slice(11)}</h2><span class="f13 mute">${l.new?esc(l.trigger):'By hand'}</span><button class="x" id="dx" aria-label="Close">×</button></div>
     <div class="db">
-      <div class="dfacts"><div><span>Compute-s</span><b>≈ ${fmt(l.cs)}</b></div><div><span>Pipelines run</span><b>${l.n}${l.failed?` <span class="tx-red f13">· ${l.failed} failed</span>`:''}</b></div><div><span>Wrote data</span><b>${l.wrote} / ${l.n}</b></div><div><span>Costliest pipeline</span><b class="f13" style="display:block;line-height:20px">${esc(c.name)}</b><span>${c.type} · ${share}% of load</span></div></div>
+      <div class="dfacts"><div><span>Compute-s</span><b>≈ ${fmt(l.cs)}</b>${$u(l.cs)}</div><div><span>Pipelines run</span><b>${l.n}${l.failed?` <span class="tx-red f13">· ${l.failed} failed</span>`:''}</b></div><div><span>Wrote data</span><b>${l.wrote} / ${l.n}</b></div><div><span>Costliest pipeline</span><b class="f13" style="display:block;line-height:20px">${esc(c.name)}</b><span>${c.type} · ${share}% of load</span></div></div>
       <div><div class="hd" style="margin-bottom:8px">${q('cost-map','pipeline map')}<h3>Pipeline map</h3><span class="aside scale">Not run <i style="background:#fff;border:1px solid #E4E7EC"></i> Low ${TEAL.map(t=>`<i style="background:${t}"></i>`).join('')} High · ↻ Change-aware</span></div>
         <div class="map">${mapSvg(l)}</div></div>
       <div class="card"><div class="hd">${q('load-pipes','pipelines in this load')}<h3>Pipelines in this load</h3></div>
-        <table><thead><tr><th>Pipeline</th><th>Type</th><th class="num">Seconds</th><th class="num">Compute-s</th><th class="num">Share</th><th>Result</th></tr></thead><tbody>
-        ${l.pipes.slice().sort((a,b)=>b.cs-a.cs).map(p=>`<tr><td class="k f13">${esc(p.name)}</td><td>${typeTag(p.type)}</td><td class="num">${fmt(p.s)}</td><td class="num w6">${fmt(p.cs)}</td><td class="num">${Math.round(p.cs/l.cs*100)}%</td><td>${!p.ok?'<span class="st red">● Failed</span>':p.wrote?'<span class="st green">✓ Wrote</span>':'<span class="st plain">No change</span>'}</td></tr>`).join('')}
+        <table><thead><tr><th>Pipeline</th><th>Type</th><th class="num">Seconds</th><th class="num">Compute-s</th><th class="num">$</th><th class="num">Share</th><th>Result</th></tr></thead><tbody>
+        ${l.pipes.slice().sort((a,b)=>b.cs-a.cs).map(p=>`<tr><td class="k f13">${esc(p.name)}</td><td>${typeTag(p.type)}</td><td class="num">${fmt(p.s)}</td><td class="num w6">${fmt(p.cs)}</td><td class="num">${usdOf(p.cs)}</td><td class="num">${Math.round(p.cs/l.cs*100)}%</td><td>${!p.ok?'<span class="st red">● Failed</span>':p.wrote?'<span class="st green">✓ Wrote</span>':'<span class="st plain">No change</span>'}</td></tr>`).join('')}
         </tbody></table></div>
-      <p class="f12 mute3">Build ${l.id}… · estimate = job seconds × calibrated rate per pipeline</p>
+      <p class="f12 mute3">Build ${l.id}… · estimate = job seconds × 1.53 (one rate, D070) · $ at ${fmtUsd(rateHr())} per compute-hour${rateSet()?'':' (placeholder)'}</p>
     </div>`;
   $('drawer').hidden=false; $('scrim').hidden=false;
   $('dx').onclick=()=>{ history.replaceState(null,'','#cost'); closeDrawer(); };
@@ -1232,9 +1268,8 @@ function addCost(){
   const raw = pipeTotals().filter(p=>/^raw_/.test(p.t));
   const perRun = raw.reduce((a,p)=>a+(p.cs/(p.runs||1)),0);
   const later = Math.round(perRun/DRUGS.length);
-  const rate = parseFloat(store.get('rateHr',''));
-  const usd = cs => rate>0 ? '≈ $'+(cs/3600*rate).toFixed(2) : 'compute-s';
-  return {later, html:`<div class="acost"><div><span>First load</span><b>≈ 1,300–2,000</b><small>${rate>0?'≈ $'+(1300/3600*rate).toFixed(2)+'–'+(2000/3600*rate).toFixed(2):'compute-s'}</small></div><div><span>Each later load</span><b>≈ +${fmt(later)}</b><small>${usd(later)}</small></div><div><span>Formulary</span><b>${DRUGS.length} → ${DRUGS.length+1}</b><small>drugs</small></div></div>`};
+  const usd = cs => 'compute-s · ≈ '+usdOf(cs);
+  return {later, html:`<div class="acost"><div><span>First load</span><b>≈ 1,300–2,000</b><small>compute-s · ≈ ${usdOf(1300)}–${usdOf(2000).slice(1)}</small></div><div><span>Each later load</span><b>≈ +${fmt(later)}</b><small>${usd(later)}</small></div><div><span>Formulary</span><b>${DRUGS.length} → ${DRUGS.length+1}</b><small>drugs</small></div></div>`};
 }
 let acT=null, acSel=null, acIdx=-1, acItems=[];
 async function rxSuggest(term){
@@ -1357,6 +1392,7 @@ try{ if(!sessionStorage.getItem('E.toast')){ sessionStorage.setItem('E.toast','1
 <script src="analytics.js"></script>
 <script src="faers.js"></script>
 <script src="faers-ui.js"></script>
+<script src="pull.js"></script>
 <script>route();</script>
 </body>
 </html>

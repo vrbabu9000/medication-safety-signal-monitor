@@ -190,7 +190,7 @@ window.renderChanges = function () {
   rep.forEach(r => feed.push({ d: r.report, k: 'recall', t: `${r.f ? '' : ''}${cap(r.drug)} · ${r.f ? esc(r.name) : esc(r.firm)}`, tag: `<span class="st ${r.cls === 1 ? 'red' : r.cls === 2 ? 'amber' : 'plain'}">Recall reported</span>${r.f ? ' <span class="st plain">Formulary</span>' : ''}`, href: r.f ? '#recalls/' + r.id : fdaRecall(r.id), ext: !r.f, id: r.id }));
   end.forEach(r => feed.push({ d: r.end, k: 'recall', t: `${cap(r.drug)} · ${r.f ? esc(r.name) : esc(r.firm)}`, tag: '<span class="st green">✓ Recall ended</span>', href: fdaRecall(r.id), ext: true, id: r.id }));
   lab.forEach(l => feed.push({ d: l.date, k: 'label', t: `${cap(l.drug)} · ${esc(l.name)} · v${esc(l.v)}`, tag: '<span class="st plain">Label version</span>', href: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=' + l.setid, ext: true }));
-  lds.filter(l => l.new).forEach(l => feed.push({ d: l.day, k: 'load', t: `${esc(l.trigger.replace(/ \(.*\)/, ''))} · ${l.n} pipelines · ≈ ${fmt(l.cs)} compute-s`, tag: '<span class="st plain">Load</span>', href: '#cost/load/' + l.id }));
+  lds.filter(l => l.new).forEach(l => feed.push({ d: l.day, k: 'load', t: `${esc(l.trigger.replace(/ \(.*\)/, ''))} · ${l.n} pipelines · ≈ ${fmt(l.cs)} compute-s · ${usdOf(l.cs)}`, tag: '<span class="st plain">Load</span>', href: '#cost/load/' + l.id }));
   Object.entries(FDA_ACTED).forEach(([k, f]) => { if (f.iso > d30 && f.iso <= D) feed.push({ d: f.iso, k: 'fda', t: esc(f.what), tag: '<span class="st amber">▲ FDA action</span>', href: f.src, ext: true }); });
   feed.sort((a, b) => b.d.localeCompare(a.d));
   const shown = feed.filter(x => CF === 'all' || x.k === CF || (CF === 'recall' && x.k === 'fda'));
@@ -231,24 +231,27 @@ window.renderCost = function () {
   }
   // reuse the original screen, then correct numbers for the as-of date
   origRenderCost();
+  // D070: the exact all-source split is one hand read (28 Nov), so a past view hides it
+  if (past && $('call')) $('call').innerHTML = `<div style="grid-column:1/-1;padding:12px 16px"><span class="tg t">Today only</span> <span class="s">Read 28 Nov · 10–27 Nov</span></div>`;
   const runs = LD.flatMap(l => l.pipes), tot = LD.reduce((a, l) => a + l.cs, 0), last = LD[LD.length - 1], top = LD.slice().sort((a, b) => b.cs - a.cs)[0];
   const failed = runs.filter(p => !p.ok), noch = runs.filter(p => p.ok && !p.wrote);
   const sum = a => a.reduce((x, p) => x + p.cs, 0);
   $('savings').innerHTML = $('savings').innerHTML.replace(/<span>Runs that skipped writing<\/span><b>[^<]*<\/b>/, `<span>Failed runs · no-change runs</span><b>${failed.length} · ${noch.length} · ≈ ${fmt(sum(failed) + sum(noch))}</b>`);
   if (past) {
     $('ctiles').innerHTML = `
-      <div><span class="l">Last load${tgx('x')}</span><b>≈ ${fmt(last.cs)}</b><span class="s">${dmy(last.day)} ${last.start.slice(11)} · ${last.n} pipelines · <a href="#cost/load/${last.id}">Map</a></span></div>
-      <div><span class="l">Since 4 Nov</span><b>≈ ${fmt(tot)}</b><span class="s">${LD.length} loads · ${runs.length} runs</span></div>
-      <div><span class="l">Costliest load</span><b>≈ ${fmt(top.cs)}</b><span class="s">${dmy(top.day)} ${top.start.slice(11)} · <a href="#cost/load/${top.id}">Map</a></span></div>
-      <div><span class="l">Failed runs</span><b>${failed.length}</b><span class="s">≈ ${fmt(sum(failed))} compute-s</span></div>
+      <div><span class="l">Last load${tgx('x')}</span><b>≈ ${fmt(last.cs)}${CS}</b>${$u(last.cs)}<span class="s">${dmy(last.day)} ${last.start.slice(11)} · ${last.n} pipelines · <a href="#cost/load/${last.id}">Map</a></span></div>
+      <div><span class="l">Since 4 Nov</span><b>≈ ${fmt(tot)}${CS}</b>${$u(tot)}<span class="s">${LD.length} loads · ${runs.length} runs</span></div>
+      <div><span class="l">Costliest load</span><b>≈ ${fmt(top.cs)}${CS}</b>${$u(top.cs)}<span class="s">${dmy(top.day)} ${top.start.slice(11)} · <a href="#cost/load/${top.id}">Map</a></span></div>
+      <div><span class="l">Failed runs</span><b>${failed.length}</b><span class="s">≈ ${fmt(sum(failed))} compute-s · ${usdOf(sum(failed))}</span></div>
       <div><span class="l">No-change runs</span><b>${noch.length}</b><span class="s">≈ ${fmt(sum(noch))} · wrote nothing</span></div>`;
+    if (window.renderRate) renderRate(tot);
     const ids = new Set(LD.map(l => l.id));
     document.querySelectorAll('#loads tr[data-load]').forEach(tr => { if (!ids.has(tr.dataset.load)) tr.remove(); });
     $('loads-n').textContent = document.querySelectorAll('#loads tr[data-load]').length;
   } else {
     // B8: split "wrote nothing" into failed vs no change
     const tiles = $('ctiles').children; const t = tiles[tiles.length - 1];
-    if (t) t.innerHTML = `<span class="l">Failed · no change</span><b>${failed.length} · ${noch.length}</b><span class="s">≈ ${fmt(sum(failed))} · ≈ ${fmt(sum(noch))} compute-s</span>`;
+    if (t) t.innerHTML = `<span class="l">Failed · no change</span><b>${failed.length} · ${noch.length}</b><span class="s">≈ ${fmt(sum(failed))} · ≈ ${fmt(sum(noch))} compute-s · ${usdOf(sum(failed) + sum(noch))}</span>`;
   }
   // cost per day by stage
   const days = []; for (let d = '2026-11-04'; d <= TODAY; d = addDays(d, 1)) days.push(d);
@@ -267,7 +270,7 @@ window.renderCost = function () {
   const cmax = Math.max(cum, 1), yc = v => H - v / cmax * (H - 16);
   if (cumPts.length > 1) s += `<polyline points="${cumPts.map(([x, v]) => x + ',' + yc(v).toFixed(1)).join(' ')}" fill="none" stroke="#101828" stroke-width="1.5" stroke-dasharray="1 0"/><text x="${cumPts[cumPts.length - 1][0] + 6}" y="${yc(cum) + 4}" font-size="10.5" font-weight="600" fill="#101828">≈ ${fmt(cum)} total</text>`;
   s += `<text x="0" y="${H + 28}" font-size="10" fill="#667085">Nov 2026</text></svg>`;
-  $('cday').innerHTML = `<div class="anbody">${s}</div><div class="stg">${STAGES.map(([k, n]) => `<span><i style="background:${SC[k]}"></i>${n}<b>≈ ${fmt(st[k] || 0)}</b><small>${tot ? Math.round((st[k] || 0) / tot * 100) : 0}%</small></span>`).join('')}<span class="mute3 f12">Line = running total · compute-s, estimate</span></div>`;
+  $('cday').innerHTML = `<div class="anbody">${s}</div><div class="stg">${STAGES.map(([k, n]) => `<span><i style="background:${SC[k]}"></i>${n}<b>≈ ${fmt(st[k] || 0)}</b><small>${tot ? Math.round((st[k] || 0) / tot * 100) : 0}% · ${usdOf(st[k] || 0)}</small></span>`).join('')}<span class="mute3 f12">Line = running total · compute-s, estimate</span></div>`;
 };
 
 /* ======================= SOURCES ======================= */
@@ -339,7 +342,7 @@ H('chg-30', 'Screens', 'Last 30 days', 'What changed in the 30 days up to the ch
 H('chg-month', 'Screens', 'Changes per month', 'Recalls reported, recalls ended and label versions per month, 24 months.',
   `<p>Stacked bars per month up to the chosen date. The note below gives the normal range for recall changes since 2019. Label versions look low in older months because only the newest version per label is kept.</p>`);
 H('cost-day', 'Cost', 'Cost per day', 'Compute-seconds per day, split by pipeline stage, with a running total.',
-  `<p>Each bar is one day's loads, stacked by stage: raw pull, clean, ontology, AI reader, checks. The line is the running total. Days after the chosen date are left empty. All values are estimates from job records (seconds × a calibrated rate).</p>
+  `<p>Each bar is one day's loads, stacked by stage: raw pull, clean, ontology, AI reader, checks. The line is the running total. Days after the chosen date are left empty. All values are estimates from job records (job seconds × 1.53).</p>
    <p>Load history starts on 4 Nov 2026, the first build in Foundry.</p>`);
 H('fresh', 'Sources', 'Data age per source', 'How old each source was on each day, 8 weeks to the chosen date.',
   `<p>One row per source. Green = within its cycle (labels 1 day, recalls and products 7, names 31, side-effect reports 92). Amber = overdue. Grey = not loaded yet. A dark dot is a pull. A blue triangle on the side-effect row is an FDA quarterly file release.</p>

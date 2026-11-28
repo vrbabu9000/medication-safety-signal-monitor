@@ -1,7 +1,9 @@
 // A035 compute ledger: pure rules (no Foundry calls here; see data.ts).
 // A "load" = one Foundry job. Receipts come from Foundry (Datasets.jobs → Orchestration.Jobs.getBatch, plus dataset
-// transactions). Job seconds become compute-seconds with a rate calibrated per transform against Resource
-// Management's exact 30-day numbers read on 9 Nov 2026. Everything here is a "calibrated estimate", never exact.
+// transactions). Job seconds become compute-seconds with ONE rate for all jobs (D070, 28 Nov 2026): Resource
+// Management, Source = Transforms, 10–27 Nov (UTC days) = 1,703 compute-s over 1,110 job-seconds = 1.53.
+// The first method (a rate per transform from the 9 Nov all-source read) failed the S4 test (+28%) and is kept
+// only as history (mode "perTransform"). Everything here is an estimate, never exact.
 
 export type DatasetInfo = {
   name: string;
@@ -24,6 +26,15 @@ export type JobRecord = {
 
 export type TxRecord = { rid?: string; datasetRid: string; created: string; closed?: string; status: string };
 
+/** D070: one rate for all jobs, from a Transforms-only read. Change only after a new read (and log it in A035). */
+export const FLAT_RATE = {
+  rate: 1.53,
+  exactCs: 1703,
+  jobSeconds: 1110,
+  window: "2026-11-10..2026-11-27 (UTC days)",
+  source: "Resource Management → Analysis, Source = Transforms, read 2026-11-28",
+} as const;
+
 export type Calibration = { transform: string; exactCs: number; jobSeconds: number; jobs: number; rate: number };
 
 export type LedgerRow = {
@@ -38,7 +49,7 @@ export type LedgerRow = {
   seconds: number;
   rate: number;
   computeS: number;
-  basis: "calibrated" | "default rate";
+  basis: "flat rate" | "calibrated" | "default rate";
   wrote: boolean; // false = ran but wrote no new dataset version (e.g. L1/R1 "no change")
   status: string;
 };
@@ -144,10 +155,19 @@ export function causeOf(job: JobRecord, buildJobs: JobRecord[], byRid: Map<strin
   return own ? `Rebuild by hand (feeds from ${own.sources.join(", ")})` : "Rebuild by hand";
 }
 
-export function buildLedger(jobsIn: JobRecord[], txs: TxRecord[], datasets: DatasetInfo[], windowEnd: string): {
+export type LedgerMode = "flat" | "perTransform";
+
+export function buildLedger(
+  jobsIn: JobRecord[],
+  txs: TxRecord[],
+  datasets: DatasetInfo[],
+  windowEnd: string,
+  mode: LedgerMode = "flat",
+): {
   rows: LedgerRow[];
   rates: Calibration[];
   defaultRate: number;
+  mode: LedgerMode;
 } {
   const jobs = dedupeJobs(jobsIn);
   const byRid = new Map(datasets.map((d) => [d.rid, d]));
@@ -159,8 +179,8 @@ export function buildLedger(jobsIn: JobRecord[], txs: TxRecord[], datasets: Data
   }
   const rows = jobs.map((j): LedgerRow => {
     const t = transformOf(j, byRid);
-    const cal = rateOf.get(t);
-    const rate = cal ?? defaultRate;
+    const cal = mode === "perTransform" ? rateOf.get(t) : undefined;
+    const rate = mode === "flat" ? FLAT_RATE.rate : (cal ?? defaultRate);
     const s = seconds(j);
     const names = j.outputs.map((o) => byRid.get(o)?.name ?? o);
     const first = j.outputs.map((o) => byRid.get(o)).find(Boolean);
@@ -176,13 +196,13 @@ export function buildLedger(jobsIn: JobRecord[], txs: TxRecord[], datasets: Data
       seconds: s,
       rate,
       computeS: Math.round(s * rate),
-      basis: cal === undefined ? "default rate" : "calibrated",
+      basis: mode === "flat" ? "flat rate" : cal === undefined ? "default rate" : "calibrated",
       wrote: wroteSomething(j, txs),
       status: j.status,
     };
   });
   rows.sort((a, b) => b.started.localeCompare(a.started));
-  return { rows, rates, defaultRate };
+  return { rows, rates, defaultRate, mode };
 }
 
 export type Summary = {

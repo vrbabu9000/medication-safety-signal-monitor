@@ -76,3 +76,18 @@ Dropped. In the live data every drug is "No change", so a whole column said the 
 - Company names in "N% from one company" are title-cased from the data (e.g. "ELI LILLY AND COMPANY" → "Eli Lilly").
 - Data note on Sources: "2 side effects have few reports" is from the data flags (fentanyl trigemino-cardiac reflex, oxycodone shrinking lung syndrome). The brief's "one known data-quality note" was not named, so this may not be the same note.
 - 5 reactions have no gloss in the data (pneumonia, respiratory tract infection, mental disorder, post-traumatic stress disorder, disability): left without one, as the spec says.
+
+## Round 3 (26 Nov 2026)
+Some lines above are now out of date. Where they differ, this section wins.
+
+| # | Before | Now | Why |
+|---|---|---|---|
+| 1 | "✓ All 4 sources up to date · checked today 06:00"; Sources table "Today 06:00 ✓ Up to date"; "Nothing new from the FDA in 14 days"; "Next recall update expected Wed 2 Dec" | Home: "▲ Data last loaded 10 Nov · loads are started by hand, no schedule yet" + Sources link. Sources: real "Last loaded" dates (labels 10 Nov, recalls 5 Nov, drug names and products 5 Nov, FDA side-effect reports 4 Nov, which holds Jan to Jun 2026); status "▲ 16 days, expected daily", "▲ 21 days, expected weekly", "✓ Within its monthly cycle", "✓ Within its 3-month cycle"; lede "▲ 2 of 4 sources overdue". Changes and matrix footer: "Nothing new … at the last load (10 Nov)". The invented 2 Dec date is removed | The pilot has no schedule. Loads are started by hand (Foundry job history) |
+| 2 | Ledger line marked "planned" | Real load ledger (Foundry job records, 26 Nov): 121 loads since 4 Nov, ≈ 14,100 compute-seconds, 113 succeeded, 8 failed, 13 wrote nothing (≈ 445). Tables by day and by cause, with bars. The 9 Nov Resource Management numbers stay as "Exact, last 30 days to 9 Nov". Footnote on how the estimate is made and what it leaves out. Cost now has its own full-width section under Decision history | E15 with measured numbers |
+| 3 | Two columns: "3 for quarterly review" (the same in 12 of 13 rows) + "Look at first" | One column, "Side effects not on label, look at first": strongest reaction "≥ N×" + "+2 more"; semaglutide "▲ NAION: FDA warning 9 Nov +2 more"; exenatide "None". Matrix is now 4 columns | The count told her nothing |
+| 4 | Two buprenorphine vials named "(Par)" and "(Par, for Endo)" | "(Endo, May 2026)", "(Par Health, Jun 2026)", "(Par Health, Oct 2026)", with the month taken from the FDA report date | Two rows must never look the same |
+| – | NAION "Due by 3 Dec" (my 7-day choice) | "Due by 26 Dec" (changed by the coordinator), using the 30-day side-effect rule | Matches our rule |
+
+**Where the freed width went:** to the right panel (380 → 440 px at 1440, 318 → 356 px at 1280), so fewer recall names wrap and more items show without scrolling. At 1280 the recall cell now keeps the full words ("● Class I recall", "▲ 3 Class II recalls") where v2 had shortened them. "Our drug" stays as it is; it was already clear. Checked: home at 1440×900 and 1280×800 has no page scroll and nothing cut off. The 1280 footer was shortened to one line ("Click a cell to filter the list").
+
+**Still unsure:** the status day counts (16, 21) are counted to 26 Nov and are written into the page, so they will not update by themselves. "Drug products loaded the same day" sits in the drug-name-list row because both loaded on 5 Nov; drug products is not one of the 4 sources.

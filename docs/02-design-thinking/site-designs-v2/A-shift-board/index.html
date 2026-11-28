@@ -243,7 +243,7 @@ td.nw{white-space:nowrap}
   <div class="strip">
     <span class="t-label">Thursday 26 November 2026</span>
     <span class="t-label muted" style="font-weight:400">Formulary: 13 drugs</span>
-    <a class="fresh t-label" href="#trust"><span class="ok" aria-hidden="true">✓</span><span>All 4 sources checked today · no failed pulls</span></a>
+    <a class="fresh t-label" href="#trust"><span class="flag" aria-hidden="true">▲</span><span style="color:var(--amber)">Data last loaded 10 Nov · loads are started by hand, no schedule yet</span></a>
   </div>
 
 <!-- ======================= HOME ======================= -->
@@ -253,7 +253,7 @@ td.nw{white-space:nowrap}
       <div class="lead"><span class="mark red">● Due today</span><button class="help" aria-label="Help: this sentence"><span aria-hidden="true">?</span><span class="tip" role="tooltip">One sentence on how today looks. A red edge means something needs action today. On a quiet day the edge turns green.</span></button></div>
       <h1 class="t-verdict">2 recalls need action today.</h1>
       <p class="sub t-body">Morphine 2 mg/mL syringe (Simplist) and Fentanyl 25 mcg/h patch (Alvogen). Both are Class I: could cause serious harm or death.</p>
-      <p class="also t-table">Nothing new from the FDA in 14 days. 36 side effects not on the label are waiting for your quarterly review.</p>
+      <p class="also t-table">Last load (10 Nov): 1 new tramadol label, no new recalls. 36 side effects not on the label are waiting for your quarterly review.</p>
     </div>
     <div class="todo">
       <div class="head"><h2 class="t-section">To do</h2><span class="rule t-meta">Due dates follow our rule<button class="help r" aria-label="Help: due date rule"><span aria-hidden="true">?</span><span class="tip" role="tooltip">Our working rule, an assumption, not an FDA rule. Class I recall: due the same day. Class II: 7 days. Class III and side effects: 30 days.</span></button></span></div>
@@ -287,19 +287,19 @@ td.nw{white-space:nowrap}
 
     <section class="lane" aria-labelledby="l3">
       <div class="lhead">
-        <div class="row1"><h2 class="t-section" id="l3">Changes</h2><button class="help r" aria-label="Help: changes"><span aria-hidden="true">?</span><span class="tip" role="tooltip">New recalls, new FDA reports and label updates since yesterday. A closed case re-opens here when the facts behind it change.</span></button><span class="count">0</span></div>
-        <div class="row2"><span class="t-label">Since yesterday</span></div>
+        <div class="row1"><h2 class="t-section" id="l3">Changes</h2><button class="help r" aria-label="Help: changes"><span aria-hidden="true">?</span><span class="tip" role="tooltip">New recalls, new FDA reports and label updates since the last data load. Loads are started by hand for now. A closed case re-opens here when the facts behind it change.</span></button><span class="count">1</span></div>
+        <div class="row2"><span class="t-label">Since the last load (10 Nov)</span></div>
       </div>
       <div class="lbody">
         <div class="quiet">
-          <div class="big"><span class="okdot" aria-hidden="true">✓</span><div><p class="t-section">Nothing new since yesterday</p><p class="t-table muted" style="margin-top:2px">Nothing new from the FDA in 14 days. Next recall update expected Wed 2 Dec. No case needs to re-open.</p></div></div>
+          <div class="big"><span class="okdot" aria-hidden="true">✓</span><div><p class="t-section">1 new label at the last load</p><p class="t-table muted" style="margin-top:2px">1 new drug label at the last load (10 Nov): tramadol hydrochloride. No new recalls; side-effect results did not change. No case needs to re-open.</p></div></div>
         </div>
-        <p class="t-label muted" style="padding:14px 14px 0">Most recent changes</p>
+        <p class="t-label muted" style="padding:14px 14px 0">Recent loads and FDA news</p>
         <ul class="tl">
+          <li><time>10 Nov</time><span class="t-table">Drug labels loaded: 1 new label (tramadol hydrochloride). Newest label dated 3 Nov.</span></li>
           <li><time>9 Nov</time><span class="t-table"><span class="flag">▲</span> FDA added a NAION warning for all GLP-1 drugs. Labels not updated yet. <a href="#signals/naion">See the side effect</a></span></li>
-          <li><time>3 Nov</time><span class="t-table">Newest drug label arrived</span></li>
-          <li><time>2 Nov</time><span class="t-table">Drug name list updated</span></li>
-          <li><time>28 Oct</time><span class="t-table">FDA recall list updated. Newest recall reported 21 Oct.</span></li>
+          <li><time>5 Nov</time><span class="t-table">FDA recalls, drug products and drug names loaded. Newest recall reported 21 Oct.</span></li>
+          <li><time>4 Nov</time><span class="t-table">FDA side-effect reports loaded (Jan to Jun 2026).</span></li>
         </ul>
       </div>
       <div class="lfoot"><span class="t-meta okc">✓ Nothing to re-open</span><a class="t-label" href="#changes">Open changes</a></div>
@@ -346,20 +346,20 @@ td.nw{white-space:nowrap}
 <!-- ======================= CHANGES ======================= -->
 <section class="screen" id="screen-changes" aria-label="Changes">
   <div class="ph">
-    <div><h1 class="t-title">Changes</h1><p class="t-body muted">What is new from our sources since yesterday, and which cases should re-open. Today it is quiet. An example busy day is shown below so you can see how a change looks.</p></div>
+    <div><h1 class="t-title">Changes</h1><p class="t-body muted">What is new in our data since the last load, and which cases should re-open. Loads are started by hand; the last one was 10 Nov. It was quiet. An example busy day is shown below so you can see how a change looks.</p></div>
     <span class="req t-meta">Requirement E10</span>
   </div>
   <div class="wrap">
     <div class="cols2">
       <div class="panel">
-        <h2 class="t-section">Since yesterday <span class="mark green right">✓ Nothing new</span></h2>
+        <h2 class="t-section">Since the last load (10 Nov) <span class="mark green right">✓ Nothing to act on</span></h2>
         <div class="in">
-          <p class="t-body">Nothing new from the FDA in 14 days. Next recall update expected Wed 2 Dec.</p>
+          <p class="t-body">1 new drug label at the last load (10 Nov): tramadol hydrochloride. No new recalls; side-effect results did not change. <a href="#trust">2 of 4 sources are overdue for a load.</a></p>
           <ul class="tl" style="padding:10px 0 0">
+            <li><time>10 Nov</time><span class="t-table">Drug labels loaded. Newest label dated 3 Nov.</span></li>
             <li><time>9 Nov</time><span class="t-table"><b style="font-weight:500">FDA added a NAION warning for all GLP-1 drugs.</b> Our semaglutide labels do not show it yet. When they update, this side effect moves to "on the label". <a href="#signals/naion">See the side effect</a></span></li>
-            <li><time>3 Nov</time><span class="t-table">Newest drug label arrived</span></li>
-            <li><time>2 Nov</time><span class="t-table">Drug name list updated</span></li>
-            <li><time>28 Oct</time><span class="t-table">FDA recall list updated. Newest recall reported 21 Oct.</span></li>
+            <li><time>5 Nov</time><span class="t-table">FDA recalls, drug products and drug names loaded. Newest recall reported 21 Oct.</span></li>
+            <li><time>4 Nov</time><span class="t-table">FDA side-effect reports loaded (Jan to Jun 2026).</span></li>
           </ul>
         </div>
       </div>
@@ -448,22 +448,22 @@ td.nw{white-space:nowrap}
 <!-- ======================= SOURCES AND AUDIT ======================= -->
 <section class="screen" id="screen-trust" aria-label="Sources and audit">
   <div class="ph">
-    <div><h1 class="t-title">Sources and audit</h1><p class="t-body muted">Where every number comes from, whether this morning's check worked, and who decided what. For you, and for a surveyor.</p></div>
+    <div><h1 class="t-title">Sources and audit</h1><p class="t-body muted">Where every number comes from, when each source was last loaded, and who decided what. For you, and for a surveyor.</p></div>
     <span class="req t-meta">Requirements E14, E15, E2</span>
   </div>
   <div class="wrap">
     <div class="panel">
-      <h2 class="t-section">Sources <span class="mark green right">✓ All 4 checked today</span></h2>
+      <h2 class="t-section">Sources <span class="mark amber right">▲ 2 of 4 overdue</span></h2>
       <table>
-        <thead><tr><th>Source</th><th>What it gives us</th><th>FDA or NLM publishes</th><th>Newest data we hold</th><th>Our last check</th></tr></thead>
+        <thead><tr><th>Source</th><th>What it gives us</th><th>New data expected</th><th>Newest data inside</th><th>Last loaded</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td class="key">FDA side-effect reports <span class="t-meta">(FAERS)</span></td><td>Reports of side effects sent to the FDA</td><td>Every 3 months</td><td>Jan to Jun 2026, received up to 30 Jun 2026</td><td class="nw"><span class="okc">✓</span> Today 06:00</td></tr>
-          <tr><td class="key">FDA recalls <span class="t-meta">(openFDA)</span></td><td>Drug recalls with class, reason and quantity</td><td>Weekly</td><td>Updated 28 Oct 2026; newest recall reported 21 Oct 2026</td><td class="nw"><span class="okc">✓</span> Today 06:00</td></tr>
-          <tr><td class="key">Drug labels <span class="t-meta">(DailyMed)</span></td><td>Official label text, searched for each side effect</td><td>Daily</td><td>Newest label 3 Nov 2026</td><td class="nw"><span class="okc">✓</span> Today 06:00</td></tr>
-          <tr><td class="key">Drug name list <span class="t-meta">(RxNorm)</span></td><td>Links each product to our 13 drugs</td><td>Monthly</td><td>2 Nov 2026</td><td class="nw"><span class="okc">✓</span> Today 06:00</td></tr>
+          <tr><td class="key">Drug labels <span class="t-meta">(DailyMed)</span></td><td>Official label text, searched for each side effect</td><td>Daily</td><td>Newest label 3 Nov 2026</td><td class="nw">10 Nov 2026</td><td class="nw"><span class="flag">▲ 16 days, expected daily</span></td></tr>
+          <tr><td class="key">FDA recalls <span class="t-meta">(openFDA)</span></td><td>Drug recalls with class, reason and quantity</td><td>Weekly</td><td>Newest recall reported 21 Oct 2026</td><td class="nw">5 Nov 2026</td><td class="nw"><span class="flag">▲ 21 days, expected weekly</span></td></tr>
+          <tr><td class="key">Drug name list <span class="t-meta">(RxNorm)</span></td><td>Links each product and its NDC code to our 13 drugs</td><td>Monthly</td><td>Drug products and names</td><td class="nw">5 Nov 2026</td><td class="nw"><span class="okc">✓ Within its monthly cycle</span></td></tr>
+          <tr><td class="key">FDA side-effect reports <span class="t-meta">(FAERS)</span></td><td>Reports of side effects sent to the FDA</td><td>Every 3 months</td><td>Jan to Jun 2026</td><td class="nw">4 Nov 2026</td><td class="nw"><span class="okc">✓ Within its 3-month cycle</span></td></tr>
         </tbody>
       </table>
-      <p class="t-meta" style="padding:10px 16px 12px">Public data only. No patient records. The FDA has not published new recalls since 28 Oct; our check today found nothing newer.</p>
+      <p class="t-meta" style="padding:10px 16px 12px">Public data only. No patient records. Loads are started by hand in this pilot; there is no schedule yet. Today is 26 Nov.</p>
     </div>
 
     <div class="panel">
@@ -471,26 +471,52 @@ td.nw{white-space:nowrap}
       <table>
         <thead><tr><th>When</th><th>Who</th><th>Case</th><th>What happened</th><th>Based on</th></tr></thead>
         <tbody>
-          <tr><td>26 Nov 08:10</td><td>Safety officer</td><td><a href="#recalls/D-0788-2026">Morphine 2 mg/mL syringe (Simplist)</a></td><td>Started checking</td><td>FDA recall record D-0788-2026</td></tr>
-          <tr><td>25 Nov 15:40</td><td>Safety officer</td><td><a href="#recalls/D-0094-2024">Oxaydo (oxycodone) 7.5 mg tablet</a></td><td>Returned. Case done</td><td>Checklist</td></tr>
-          <tr><td>24 Nov 09:05</td><td>Safety officer</td><td><a href="#recalls/D-0094-2024">Oxaydo (oxycodone) 7.5 mg tablet</a></td><td>Decision: Affects us</td><td>FDA recall record D-0094-2024; matched 1 of our products</td></tr>
-          <tr><td>24 Nov 06:00</td><td>Morning run</td><td><a href="#recalls/D-0094-2024">Oxaydo (oxycodone) 7.5 mg tablet</a></td><td>Case opened</td><td>Recall matched to oxycodone on our formulary</td></tr>
+          <tr><td>26 Nov 08:10</td><td>You (example)</td><td><a href="#recalls/D-0788-2026">Morphine 2 mg/mL syringe (Simplist)</a></td><td>Started checking</td><td>FDA recall record D-0788-2026</td></tr>
+          <tr><td>25 Nov 15:40</td><td>You (example)</td><td><a href="#recalls/D-0094-2024">Oxaydo (oxycodone) 7.5 mg tablet</a></td><td>Returned. Case done</td><td>Checklist</td></tr>
+          <tr><td>24 Nov 09:05</td><td>You (example)</td><td><a href="#recalls/D-0094-2024">Oxaydo (oxycodone) 7.5 mg tablet</a></td><td>Decision: Affects us</td><td>FDA recall record D-0094-2024; matched 1 of our products</td></tr>
+          <tr><td>24 Nov 08:50</td><td>You (example)</td><td><a href="#recalls/D-0094-2024">Oxaydo (oxycodone) 7.5 mg tablet</a></td><td>Case opened</td><td>Recall matched to oxycodone at the 5 Nov load</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="panel" id="cost">
-      <h2 class="t-section">Cost of data loads <span class="t-meta right">Measured 9 Nov 2026 in Foundry Resource Management · unit: compute-seconds</span></h2>
+      <h2 class="t-section">Cost of data loads <span class="t-meta right">Unit: compute-seconds (seconds of computer time). Developer Tier has no dollar rate.</span></h2>
       <div class="in">
-        <p class="t-table muted">Kept here, out of the daily view. Developer Tier has no dollar rate, so cost is shown in compute-seconds (seconds of computer time).</p>
+        <h3 class="t-section">Load ledger, 4 to 26 Nov 2026</h3>
+        <p class="t-body" style="margin-top:2px">121 loads since 4 Nov, about <b style="font-weight:600">14,100</b> compute-seconds. 113 succeeded, <span class="flag">▲ 8 failed</span>.</p>
+        <p class="t-meta">Measured 26 Nov from Foundry's own job records. Calibrated estimate, pipeline builds only.</p>
         <div class="cols2" style="margin-top:14px">
           <div>
-            <h3 class="t-section">Last 30 days: 18,430</h3>
+            <h3 class="t-label">By day</h3>
+            <table style="margin-top:6px"><thead><tr><th>Day</th><th class="num">About</th><th style="width:50%">Compared with the busiest day</th></tr></thead><tbody id="ledger-day"></tbody></table>
+            <p class="t-meta" style="margin-top:6px">Nothing loaded since 18 Nov.</p>
+          </div>
+          <div>
+            <h3 class="t-label">By cause</h3>
+            <table style="margin-top:6px"><thead><tr><th>Cause</th><th class="num">Loads</th><th class="num">About</th></tr></thead><tbody>
+              <tr><td class="key">Rebuilds started by hand</td><td class="num">105</td><td class="num">9,990</td></tr>
+              <tr><td>New pull: drug labels</td><td class="num">5</td><td class="num">1,440</td></tr>
+              <tr><td>New pull: drug products</td><td class="num">4</td><td class="num">920</td></tr>
+              <tr><td>New pull: FDA side-effect reports</td><td class="num">1</td><td class="num">800</td></tr>
+              <tr><td>New pull: FDA recalls</td><td class="num">3</td><td class="num">440</td></tr>
+              <tr><td>New pull: drug name list</td><td class="num">2</td><td class="num">330</td></tr>
+              <tr><td>Old access test (first day)</td><td class="num">1</td><td class="num">180</td></tr>
+            </tbody></table>
+            <p class="t-table" style="margin-top:12px"><span class="okc">✓</span> 13 loads wrote nothing, about 445: no-change runs that stopped early. That is the saving from "write only when something changed".</p>
+          </div>
+        </div>
+        <p class="t-meta" style="margin-top:12px">Estimate = job seconds × a rate per step, calibrated against Resource Management on 9 Nov. Excludes ontology indexing, screen use and AI tokens. Parts are rounded.</p>
+
+        <h3 class="t-section" style="margin-top:26px;padding-top:16px;border-top:1px solid var(--rule)">Exact, last 30 days to 9 Nov</h3>
+        <p class="t-meta">Measured 9 Nov 2026 in Foundry Resource Management. Covers all compute, not only loads.</p>
+        <div class="cols2" style="margin-top:10px">
+          <div>
+            <h3 class="t-label">Last 30 days: 18,430</h3>
             <table style="margin-top:6px"><thead><tr><th>Part</th><th class="num">Compute-seconds</th><th style="width:40%">Share</th></tr></thead><tbody id="cost30"></tbody></table>
             <p class="t-meta" style="margin-top:6px">Parts are rounded, so they add up to 18,422.</p>
           </div>
           <div>
-            <h3 class="t-section">First load of each source</h3>
+            <h3 class="t-label">First load of each source</h3>
             <table style="margin-top:6px"><thead><tr><th>Source</th><th class="num">Compute-seconds</th></tr></thead><tbody>
               <tr><td>Drug labels</td><td class="num">1,051</td></tr>
               <tr><td>FDA side-effect reports</td><td class="num">796</td></tr>
@@ -503,7 +529,7 @@ td.nw{white-space:nowrap}
         </div>
         <div class="cols2" style="margin-top:20px">
           <div>
-            <h3 class="t-section">Cost of one change</h3>
+            <h3 class="t-label">Cost of one change</h3>
             <table style="margin-top:6px"><thead><tr><th>When this happens</th><th class="num">About</th></tr></thead><tbody>
               <tr><td>A new FDA side-effect report quarter</td><td class="num">1,340</td></tr>
               <tr><td>A drug label changes</td><td class="num">1,275</td></tr>
@@ -511,12 +537,11 @@ td.nw{white-space:nowrap}
             </tbody></table>
           </div>
           <div>
-            <h3 class="t-section">Monthly, before and after a fix</h3>
+            <h3 class="t-label">Monthly, before and after a fix</h3>
             <table style="margin-top:6px"><thead><tr><th>Approach</th><th class="num">About per month</th></tr></thead><tbody>
               <tr><td>Rewrite everything on every run</td><td class="num">43,000</td></tr>
               <tr><td class="key">Write only when something changed</td><td class="num"><b style="font-weight:600">24,500</b></td></tr>
             </tbody></table>
-            <p class="t-table" style="margin-top:12px"><span class="ex">planned</span> Per-load ledger coming: one row per load, filled automatically.</p>
           </div>
         </div>
       </div>
@@ -579,7 +604,7 @@ const RECALLS = [
 "cls": 2,
 "drug": "buprenorphine",
 "firm": "Par Health USA, LLC",
-"short": "Buprenorphine 0.3 mg/mL vial (Endo, Par Health)",
+"short": "Buprenorphine 0.3 mg/mL vial (Par Health, Jun 2026)",
 "why": "Crystals formed in the vial",
 "product": "Buprenorphine HCl, CIII, Injection, 0.3 mg/mL, 5 x 1 mL Single Dose Vials per Carton, Rx Only, For Intramuscular or Intravenous use, Manufactured for: Endo USA, Malvern, PA 19355,  NDC 42023-179-05",
 "reason": "Crystallization; identified as Buprenorphine free base",
@@ -594,7 +619,7 @@ const RECALLS = [
 "cls": 2,
 "drug": "buprenorphine",
 "firm": "Par Health USA, LLC",
-"short": "Buprenorphine 0.3 mg/mL vial (Endo, Par Health)",
+"short": "Buprenorphine 0.3 mg/mL vial (Par Health, Oct 2026)",
 "why": "Crystals formed in the vial",
 "product": "Buprenorphine Hydrochloride, Injection 0.3 mg/mL, Rx Only, 5 x 1 mL Single Dose Vials, Manufactured for: Endo USA, Malvern, PA, NDC 42023-179-05",
 "reason": "Crystallization",
@@ -1614,7 +1639,7 @@ function renderRecallDetail(id){
         <dt>FDA report date</dt><dd>${date(r.report)}</dd>
         <dt>Quantity recalled</dt><dd>${esc(r.qty)}</dd>
         <dt>FDA status</dt><dd>${esc(r.status)}</dd>
-        <dt>Source</dt><dd><a href="${fdaUrl(r.id)}" target="_blank" rel="noopener">FDA recall record</a> for ${r.id}, list updated 28 Oct 2026</dd>
+        <dt>Source</dt><dd><a href="${fdaUrl(r.id)}" target="_blank" rel="noopener">FDA recall record</a> for ${r.id}, recalls last loaded 5 Nov 2026</dd>
       </dl></div>
 
     <div class="sec"><h3 class="t-section">Does it affect us? <button class="help" aria-label="Help: does it affect us"><span aria-hidden="true">?</span><span class="tip" role="tooltip">We matched the recalled product to a drug on our formulary using the drug name list. Only you can see our shelves, so you confirm strength, form and lot.</span></button></h3>
@@ -1634,8 +1659,9 @@ function renderRecallDetail(id){
     <div class="sec"><h3 class="t-section">History${c.ex?' <span class="ex">example</span>':''}</h3>
       <ul class="hist">
         ${r.id==='D-0094-2024'?'<li><time>25 Nov 15:40</time><span>Returned. Case done</span></li><li><time>24 Nov 09:05</time><span>Decision: Affects us</span></li>':''}
-        ${r.id==='D-0788-2026'?'<li><time>26 Nov 08:10</time><span>Safety officer started checking</span></li>':''}
-        <li><time>${r.id==='D-0094-2024'?'24 Nov 06:00':'26 Nov 06:00'}</time><span>Case opened by the morning run: recall matched to ${cap(r.drug)}</span></li>
+        ${r.id==='D-0788-2026'?'<li><time>26 Nov 08:10</time><span>You started checking</span></li>':''}
+        ${c.ex?`<li><time>${r.id==='D-0094-2024'?'24 Nov 08:50':'26 Nov 08:05'}</time><span>You opened the case</span></li>`:''}
+        <li><time>5 Nov 2026</time><span>Recall loaded and matched to ${cap(r.drug)} on our formulary</span></li>
       </ul></div>`;
   document.querySelectorAll('#recall-detail [data-dec]').forEach(b=>b.addEventListener('click',()=>{
     document.querySelectorAll('#recall-detail [data-dec]').forEach(o=>o.setAttribute('aria-pressed','false'));
@@ -1729,6 +1755,8 @@ function renderDrug(d){
 (function(){
   const parts=[['Pipelines (loading and cleaning data)',7700],['Screen use',3400],['Ontology indexing (making data searchable)',3030],['AI label reader',2310],['Analysis',1840],['Checks',142]];
   document.getElementById('cost30').innerHTML = parts.map(p=>`<tr><td>${p[0]}</td><td class="num">${fmt(p[1])}</td><td><div class="meter"><span class="track"><i style="width:${(p[1]/7700*100).toFixed(1)}%"></i></span><span class="t-meta" style="width:34px;text-align:right">${Math.round(p[1]/18430*100)}%</span></div></td></tr>`).join('');
+  const days=[['4 Nov',5450],['5 Nov',4670],['6 Nov',1800],['10 Nov',1910],['18 Nov',270]];
+  document.getElementById('ledger-day').innerHTML = days.map(d=>`<tr><td>${d[0]}</td><td class="num">${fmt(d[1])}</td><td><div class="meter"><span class="track"><i style="width:${(d[1]/5450*100).toFixed(1)}%"></i></span></div></td></tr>`).join('');
   document.getElementById('rep-share').textContent = SIGNALS.filter(s=>s.share>=50).length;
   document.getElementById('rep-few').textContent = SIGNALS.filter(s=>s.few).length;
 })();

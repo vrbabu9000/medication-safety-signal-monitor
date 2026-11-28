@@ -93,7 +93,7 @@ main{padding:18px 24px 28px;max-width:1600px;margin:0 auto}
 .act .what{display:block;font-weight:500;margin-top:1px}
 .act .why{display:block;font-size:12px;line-height:16px;color:var(--muted);margin-top:2px}
 
-.home-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;margin-top:14px}
+.home-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:20px;margin-top:14px}
 .mxwrap{min-height:0;background:var(--well);border-radius:6px;overflow:hidden;align-self:start}
 .mx{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
 .mx th,.mx td{text-align:left;padding:0 10px;height:34px;border-bottom:1px solid var(--line2);white-space:nowrap}
@@ -172,7 +172,7 @@ td.r,.stand,.evid b,.counts b,.item .rt,.num,.mx .x{font-variant-numeric:tabular
 .hist li{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--line2)}
 .hist li:last-child{border-bottom:0}
 .hist time{color:var(--muted)}
-#s-trust .tbl td:nth-child(-n+2){white-space:nowrap}
+#s-trust .hist-t td:nth-child(-n+2){white-space:nowrap}
 .match{display:flex;gap:10px;padding:10px 12px;border-radius:5px;background:var(--bar);font-size:14px;line-height:20px}
 .evid{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0 0;border:1px solid var(--line);border-radius:6px}
 .evid div{padding:10px 12px;border-left:1px solid var(--line)}
@@ -201,7 +201,7 @@ td.r,.stand,.evid b,.counts b,.item .rt,.num,.mx .x{font-variant-numeric:tabular
 .foot{margin-top:12px;font-size:12px;line-height:16px;color:var(--muted)}
 
 @media (max-width:1360px){
-  .home-grid{grid-template-columns:minmax(0,1fr) 318px;gap:14px}
+  .home-grid{grid-template-columns:minmax(0,1fr) 356px;gap:14px}
   .stand{gap:4px 16px}
   .mx th,.mx td{padding:0 9px}
   .mx td.drug{width:116px}
@@ -211,7 +211,6 @@ td.r,.stand,.evid b,.counts b,.item .rt,.num,.mx .x{font-variant-numeric:tabular
   .panel-b{padding:0 12px 10px}
   .panel-h{padding:10px 12px 9px}
   .mx td.drug{width:108px}
-  .mx .long{display:none}
   .mx td.top1{white-space:normal;line-height:18px;padding-top:4px;padding-bottom:4px}
 }
 @media (max-height:840px){
@@ -265,14 +264,14 @@ td.r,.stand,.evid b,.counts b,.item .rt,.num,.mx .x{font-variant-numeric:tabular
     <div class="stand" aria-label="Where you stand">
       <span class="k">Recalls on our products</span><span class="v"><a href="#recalls">1 of 25 checked</a><span class="meter" aria-hidden="true"><span style="width:4%"></span></span></span>
       <span class="k">Side effects not on label</span><span class="v"><a href="#signals">0 of 36 checked</a><span class="meter" aria-hidden="true"><span style="width:0"></span></span></span>
-      <span class="fresh"><span class="st green"><i>✓</i>All 4 sources checked today</span><span class="muted"> · no failed pulls</span> <a href="#trust" class="t-label">Sources</a></span>
+      <span class="fresh"><span class="st amber"><i>▲</i>Data last loaded 10 Nov</span><span class="muted"> · loads are started by hand, no schedule yet</span> <a href="#trust" class="t-label">Sources</a></span>
     </div>
   </section>
 
   <ol class="todo" aria-label="To do, in order">
     <li class="lbl">To do</li>
-    <li><button class="act" data-go="recalls" data-id="D-0245-2025"><span class="due st red"><i>●</i>Due today</span><span class="what">Pull fentanyl 25 mcg/h patches</span><span class="why">Patches stuck together in one pouch · <span class="rn">D-0245-2025</span></span></button></li>
-    <li><button class="act" data-go="recalls" data-id="D-0788-2026"><span class="due st red"><i>●</i>Due today</span><span class="what">Pull morphine 2 mg/mL syringes</span><span class="why">Syringe may hold Dilaudid 0.5 mg · <span class="rn">D-0788-2026</span></span></button></li>
+    <li><button class="act" data-go="recalls" data-id="D-0245-2025"><span class="due st red"><i>●</i>Due today</span><span class="what">Check our stock of fentanyl 25 mcg/h patches</span><span class="why">Patches stuck together in one pouch · <span class="rn">D-0245-2025</span></span></button></li>
+    <li><button class="act" data-go="recalls" data-id="D-0788-2026"><span class="due st red"><i>●</i>Due today</span><span class="what">Check our stock of morphine 2 mg/mL syringes</span><span class="why">Syringe may hold Dilaudid 0.5 mg · <span class="rn">D-0788-2026</span></span></button></li>
     <li><button class="act" data-go="signals" data-id="semaglutide|Optic ischaemic neuropathy"><span class="due st amber"><i>▲</i>Due by 26 Dec</span><span class="what">Review semaglutide eye risk</span><span class="why">NAION: FDA warning for all GLP-1 drugs, 9 Nov</span></button></li>
     <li><button class="act" data-go="recalls" data-id="class2"><span class="due st amber"><i>▲</i>Due by 3 Dec</span><span class="what">Check 19 Class II recalls</span><span class="why">Could cause temporary harm · 0 of 19 checked</span></button></li>
   </ol>
@@ -283,12 +282,11 @@ td.r,.stand,.evid b,.counts b,.item .rt,.num,.mx .x{font-variant-numeric:tabular
         <thead><tr>
           <th scope="col">Our drug</th>
           <th scope="col"><button data-col="recall" aria-pressed="false">Recalls on our products</button><button class="q" data-tip="Active FDA recalls on a product we hold. ● Class I: could cause serious harm or death. ▲ Class II: could cause temporary harm. Class III: unlikely to cause harm." aria-label="About recalls">?</button></th>
-          <th scope="col"><button data-col="signal" aria-pressed="false">Side effects not on label</button><button class="q" data-tip="Reactions reported to the FDA far more often than expected with this drug, and not found in its label. The FDA updates these reports every quarter, so they are for your quarterly review." aria-label="About side effects">?</button></th>
-          <th scope="col">Look at first <button class="q" data-tip="The reaction with the biggest cautious estimate for this drug: even the low end says it is reported at least this many times more often than expected. For semaglutide, NAION comes first because the FDA added a warning on 9 Nov." aria-label="About look at first">?</button></th>
+          <th scope="col"><button data-col="signal" aria-pressed="false">Side effects not on label, look at first</button><button class="q" data-tip="Reactions reported to the FDA far more often than expected with this drug, and not found in its label. For your quarterly review. Shown: the strongest one; even the low end says it is reported at least this many times more often than expected. For semaglutide, NAION comes first because the FDA added a warning on 9 Nov." aria-label="About side effects">?</button></th>
           <th scope="col">Case <button class="q tip-left" data-tip="Where your review stands. There are no real cases yet: these states are examples." aria-label="About cases">?</button></th>
         </tr></thead>
         <tbody id="mx-body"></tbody>
-        <tfoot><tr><td colspan="5"><span class="st green"><i>✓</i>No change</span> on any of our 13 drugs in the last 14 days. <a href="#changes">Changes</a> <span class="sep">·</span> Click a drug or cell to filter the list. <span class="sep">·</span> Case states are an <span class="ex">example</span></td></tr></tfoot>
+        <tfoot><tr><td colspan="4">Last load (10 Nov): 1 new tramadol label, no new recalls. <a href="#changes">Changes</a> <span class="sep">·</span> Click a cell to filter the list. <span class="sep">·</span> Case states: <span class="ex">example</span></td></tr></tfoot>
       </table>
     </div>
 
@@ -301,7 +299,7 @@ td.r,.stand,.evid b,.counts b,.item .rt,.num,.mx .x{font-variant-numeric:tabular
 
 <!-- ================= RECALLS ================= -->
 <main id="s-recalls" class="screen" aria-labelledby="rec-h">
-  <div class="page-h"><h1 id="rec-h" class="t-title">Recalls on products we hold</h1><span class="req">E5 recall as a case · E2 source · E4 action</span></div>
+  <div class="page-h"><h1 id="rec-h" class="t-title">Recalls on our formulary products</h1><span class="req">E5 recall as a case · E2 source · E4 action</span></div>
   <div class="counts">
     <span><b>25</b>on our products</span>
     <span class="st red"><i>●</i><b style="color:var(--text)">2</b>Class I · Due today</span>
@@ -337,17 +335,17 @@ td.r,.stand,.evid b,.counts b,.item .rt,.num,.mx .x{font-variant-numeric:tabular
 <main id="s-changes" class="screen" aria-labelledby="chg-h">
   <div class="page-h"><h1 id="chg-h" class="t-title">Changes</h1><span class="req">E10 changed since you last looked, re-open with reason</span></div>
   <div class="empty">
-    <span class="st green" style="font-size:20px"><i style="font-size:16px">✓</i></span>
-    <div><div class="t-section">Nothing new from the FDA in 14 days.</div>
-    <p class="muted" style="margin:2px 0 0">No new recalls on our products, no new side effects, no label changes for our 13 drugs. No case needs to re-open. Next recall update expected Wed 2 Dec.</p></div>
+    <div><div class="t-section">1 new drug label at the last load (10 Nov): tramadol hydrochloride. No new recalls; side-effect results did not change.</div>
+    <p class="muted" style="margin:2px 0 0">No new recalls on our products, no new side effects, no label changes for our 13 drugs. No case needs to re-open.</p>
+    <p style="margin:6px 0 0"><span class="st amber"><i>▲</i>2 of 4 sources overdue</span><span class="muted"> · loads are started by hand, so newer FDA updates may be missing.</span> <a href="#trust">Sources</a></p></div>
   </div>
   <table class="tbl" style="margin-top:16px" aria-label="Changes by source">
-    <thead><tr><th>Source</th><th>How often</th><th>Newest data</th><th class="r">New for our drugs</th><th>Re-open a case?</th></tr></thead>
+    <thead><tr><th>Source</th><th>Expected</th><th>Last loaded</th><th class="r">New for our drugs</th><th>Re-open a case?</th></tr></thead>
     <tbody>
-      <tr><td class="k">FDA recalls</td><td>Weekly</td><td>Updated 28 Oct 2026</td><td class="r">0</td><td class="none">No</td></tr>
-      <tr><td class="k">FDA side-effect reports</td><td>Quarterly</td><td>Apr to Jun 2026 quarter</td><td class="r">0</td><td class="none">No</td></tr>
-      <tr><td class="k">Drug labels</td><td>Daily</td><td>3 Nov 2026</td><td class="r">0</td><td class="none">No</td></tr>
-      <tr><td class="k">Drug name list</td><td>Monthly</td><td>2 Nov 2026</td><td class="r">0</td><td class="none">No</td></tr>
+      <tr><td class="k">FDA recalls</td><td>Weekly</td><td>5 Nov 2026</td><td class="r">0</td><td class="none">No</td></tr>
+      <tr><td class="k">FDA side-effect reports</td><td>Every 3 months</td><td>4 Nov 2026 (Jan to Jun 2026 reports)</td><td class="r">0</td><td class="none">No</td></tr>
+      <tr><td class="k">Drug labels</td><td>Daily</td><td>10 Nov 2026</td><td class="r">0</td><td class="none">No</td></tr>
+      <tr><td class="k">Drug name list</td><td>Monthly</td><td>5 Nov 2026</td><td class="r">0</td><td class="none">No</td></tr>
     </tbody>
   </table>
 
@@ -373,7 +371,7 @@ td.r,.stand,.evid b,.counts b,.item .rt,.num,.mx .x{font-variant-numeric:tabular
       <h2 class="t-section" style="margin-bottom:8px">Recalls</h2>
       <table class="tbl"><tbody>
         <tr><td>Active FDA recalls nationwide</td><td class="r">126</td><td><a href="https://api.fda.gov/drug/enforcement.json?search=status:%22Ongoing%22&amp;limit=1" target="_blank" rel="noopener">FDA source</a></td></tr>
-        <tr><td>On products we hold</td><td class="r">25</td><td><a href="#recalls">Recall list</a></td></tr>
+        <tr><td>On our formulary products</td><td class="r">25</td><td><a href="#recalls">Recall list</a></td></tr>
         <tr><td><span class="st red"><i>●</i>Class I</span></td><td class="r">2</td><td><a href="#recalls" data-id="D-0245-2025">Fentanyl patch</a>, <a href="#recalls" data-id="D-0788-2026">Morphine syringe</a></td></tr>
         <tr><td><span class="st amber"><i>▲</i>Class II</span></td><td class="r">19</td><td><a href="#recalls" data-id="class2">Recall list</a></td></tr>
         <tr><td>Class III</td><td class="r">4</td><td><a href="#recalls">Recall list</a></td></tr>
@@ -397,7 +395,7 @@ td.r,.stand,.evid b,.counts b,.item .rt,.num,.mx .x{font-variant-numeric:tabular
       </tbody></table>
     </section>
   </div>
-  <p class="foot">Sources: FDA recalls (updated 28 Oct 2026) · FDA side-effect reports (Apr to Jun 2026 quarter) · drug labels (3 Nov 2026).</p>
+  <p class="foot">Sources, last loaded by hand: FDA recalls 5 Nov 2026 · FDA side-effect reports 4 Nov 2026 (Jan to Jun 2026 reports) · drug labels 10 Nov 2026.</p>
 </main>
 
 <!-- ================= DRUG LOOKUP ================= -->
@@ -411,22 +409,22 @@ td.r,.stand,.evid b,.counts b,.item .rt,.num,.mx .x{font-variant-numeric:tabular
 <!-- ================= SOURCES AND AUDIT ================= -->
 <main id="s-trust" class="screen" aria-labelledby="trust-h">
   <div class="page-h"><h1 id="trust-h" class="t-title">Sources and audit</h1><span class="req">E14 data health · E2 audit trail · E15 cost</span></div>
-  <p class="lede"><span class="st green"><i>✓</i>All 4 sources checked today</span> · no failed pulls. Every number on this site comes from one of these.</p>
+  <p class="lede"><span class="st amber"><i>▲</i>2 of 4 sources overdue</span> · loads are started by hand, no schedule yet. Every number on this site comes from one of these.</p>
   <table class="tbl" aria-label="Sources">
-    <thead><tr><th>Source</th><th>What it gives us</th><th>How often</th><th>Newest data</th><th>Last check</th><th>Status</th></tr></thead>
+    <thead><tr><th>Source</th><th>What it gives us</th><th>Expected</th><th>Last loaded</th><th>Status</th></tr></thead>
     <tbody>
-      <tr><td class="k">FDA recalls <span class="gl">openFDA enforcement</span></td><td>Recalls, class, reason, firm</td><td>Weekly</td><td>Updated 28 Oct 2026, newest report 21 Oct</td><td>Today 06:00</td><td><span class="st green"><i>✓</i>Up to date</span></td></tr>
-      <tr><td class="k">FDA side-effect reports <span class="gl">FAERS</span></td><td>Report counts per drug and reaction</td><td>Quarterly</td><td>Apr to Jun 2026 (received to 30 Jun)</td><td>Today 06:00</td><td><span class="st green"><i>✓</i>Up to date</span></td></tr>
-      <tr><td class="k">Drug labels <span class="gl">DailyMed</span></td><td>Label text we search for each reaction</td><td>Daily</td><td>3 Nov 2026</td><td>Today 06:00</td><td><span class="st green"><i>✓</i>Up to date</span></td></tr>
-      <tr><td class="k">Drug name list <span class="gl">RxNorm</span></td><td>Matches product names to our 13 drugs</td><td>Monthly</td><td>2 Nov 2026</td><td>Today 06:00</td><td><span class="st green"><i>✓</i>Up to date</span></td></tr>
+      <tr><td class="k">FDA recalls <span class="gl">openFDA enforcement</span></td><td>Recalls, class, reason, firm</td><td>Weekly</td><td>5 Nov 2026</td><td><span class="st amber"><i>▲</i>21 days, expected weekly</span></td></tr>
+      <tr><td class="k">FDA side-effect reports <span class="gl">FAERS</span></td><td>Report counts per drug and reaction</td><td>Every 3 months</td><td>4 Nov 2026 <span class="gl">holds Jan to Jun 2026 reports</span></td><td><span class="st green"><i>✓</i>Within its 3-month cycle</span></td></tr>
+      <tr><td class="k">Drug labels <span class="gl">DailyMed</span></td><td>Label text we search for each reaction</td><td>Daily</td><td>10 Nov 2026</td><td><span class="st amber"><i>▲</i>16 days, expected daily</span></td></tr>
+      <tr><td class="k">Drug name list <span class="gl">RxNorm</span></td><td>Matches product names to our 13 drugs</td><td>Monthly</td><td>5 Nov 2026 <span class="gl">drug products loaded the same day</span></td><td><span class="st green"><i>✓</i>Within its monthly cycle</span></td></tr>
     </tbody>
   </table>
-  <p class="foot">Data note: 2 side effects have few reports (under 15), so their numbers may change. They are marked ▲ Few reports. FDA labels do not yet carry the 9 Nov NAION warning.</p>
+  <p class="foot">Data note: 2 side effects have few reports (under 15), so their numbers may change. They are marked ▲ Few reports. At our 10 Nov load, the semaglutide labels did not yet carry the 9 Nov NAION warning.</p>
 
-  <div class="two" style="margin-top:22px">
+  <div style="margin-top:22px;max-width:960px">
     <section>
       <div style="display:flex;gap:10px;align-items:baseline;margin-bottom:8px"><h2 class="t-section">Decision history</h2><span class="ex">example</span></div>
-      <table class="tbl"><thead><tr><th>When</th><th>Who</th><th>Case</th><th>Decision and why</th></tr></thead><tbody>
+      <table class="tbl hist-t"><thead><tr><th>When</th><th>Who</th><th>Case</th><th>Decision and why</th></tr></thead><tbody>
         <tr><td>26 Nov 07:42</td><td>J. Patel</td><td><a href="#recalls" data-id="D-0094-2024">Oxaydo 7.5 mg</a></td><td>Not us. We stock a different oxycodone 7.5 mg product.</td></tr>
         <tr><td>26 Nov 07:31</td><td>J. Patel</td><td><a href="#recalls" data-id="D-0245-2025">Fentanyl 25 mcg/h patch</a></td><td>Case opened. Checking ward stock.</td></tr>
         <tr><td>26 Nov 07:30</td><td>J. Patel</td><td><a href="#recalls" data-id="D-0788-2026">Morphine 2 mg/mL syringe</a></td><td>Case opened. Checking theatre and ward stock.</td></tr>
@@ -434,11 +432,28 @@ td.r,.stand,.evid b,.counts b,.item .rt,.num,.mx .x{font-variant-numeric:tabular
       <p class="foot">A surveyor can see who decided, when and why for every case.</p>
     </section>
 
-    <section>
-      <div style="display:flex;gap:10px;align-items:baseline;margin-bottom:2px"><h2 class="t-section">Cost of data loads</h2></div>
-      <p class="muted" style="margin:0 0 10px;font-size:13px;line-height:18px">Measured 9 Nov 2026 in Foundry Resource Management. Unit: compute-seconds. No dollar rate on the Developer Tier.</p>
-      <table class="tbl" aria-label="30-day compute"><thead><tr><th>Last 30 days</th><th class="r">Compute-seconds</th><th style="width:38%"></th></tr></thead><tbody id="cost30"></tbody></table>
-      <table class="tbl" style="margin-top:12px" aria-label="First loads"><thead><tr><th>First load of each source</th><th class="r">Compute-seconds</th></tr></thead><tbody>
+  </div>
+
+  <section style="margin-top:26px" aria-labelledby="cost-h">
+    <h2 id="cost-h" class="t-section">Cost of data loads</h2>
+    <p class="muted" style="margin:0 0 10px;font-size:13px;line-height:18px">Load ledger from Foundry's own job records, measured 26 Nov 2026. A calibrated estimate, pipeline builds only. Unit: compute-seconds. No dollar rate on the Developer Tier.</p>
+    <table class="tbl" aria-label="Load ledger since 4 Nov"><thead><tr><th>Loads since 4 Nov</th><th class="r">Loads</th><th class="r">Compute-seconds</th><th>What it means</th></tr></thead><tbody>
+      <tr><td class="k">All loads</td><td class="r k">121</td><td class="r k">≈ 14,100</td><td class="muted">Every pipeline build since the first load</td></tr>
+      <tr><td><span class="st green"><i>✓</i>Succeeded</span></td><td class="r">113</td><td class="r"></td><td class="muted"></td></tr>
+      <tr><td><span class="st amber"><i>▲</i>Failed</span></td><td class="r">8</td><td class="r"></td><td class="muted">Re-run by hand</td></tr>
+      <tr><td>Wrote nothing</td><td class="r">13</td><td class="r">≈ 445</td><td class="muted">No change found, so the load stopped early: the saving from "write only when something changed"</td></tr>
+    </tbody></table>
+    <div class="two" style="margin-top:12px">
+      <table class="tbl" aria-label="Load cost by day"><thead><tr><th>By day</th><th class="r">Compute-seconds</th><th style="width:45%"></th></tr></thead><tbody><tr><td>4 Nov</td><td class="r">≈ 5,450</td><td><span class="hbar" style="width:100%"></span></td></tr><tr><td>5 Nov</td><td class="r">≈ 4,670</td><td><span class="hbar" style="width:86%"></span></td></tr><tr><td>6 Nov</td><td class="r">≈ 1,800</td><td><span class="hbar" style="width:33%"></span></td></tr><tr><td>10 Nov</td><td class="r">≈ 1,910</td><td><span class="hbar" style="width:35%"></span></td></tr><tr><td>18 Nov</td><td class="r">≈ 270</td><td><span class="hbar" style="width:5%"></span></td></tr><tr><td class="muted">Since 18 Nov</td><td class="r muted">0</td><td class="muted">No loads</td></tr></tbody></table>
+      <table class="tbl" aria-label="Load cost by cause"><thead><tr><th>By cause</th><th class="r">Compute-seconds</th><th style="width:35%"></th></tr></thead><tbody><tr><td>Rebuilds started by hand (105 loads)</td><td class="r">≈ 9,990</td><td><span class="hbar" style="width:100%"></span></td></tr><tr><td>New pull: drug labels (5 loads)</td><td class="r">≈ 1,440</td><td><span class="hbar" style="width:14%"></span></td></tr><tr><td>New pull: drug products (4 loads)</td><td class="r">≈ 920</td><td><span class="hbar" style="width:9%"></span></td></tr><tr><td>New pull: FDA side-effect reports (1 load)</td><td class="r">≈ 800</td><td><span class="hbar" style="width:8%"></span></td></tr><tr><td>New pull: recalls (3 loads)</td><td class="r">≈ 440</td><td><span class="hbar" style="width:4%"></span></td></tr><tr><td>New pull: drug name list (2 loads)</td><td class="r">≈ 330</td><td><span class="hbar" style="width:3%"></span></td></tr><tr><td>Old access test, first day (1 load)</td><td class="r">≈ 180</td><td><span class="hbar" style="width:2%"></span></td></tr></tbody></table>
+    </div>
+    <p class="foot">Estimate = job seconds × a rate per step, calibrated against Resource Management on 9 Nov. Excludes ontology indexing, screen use and AI tokens.</p>
+
+    <h3 class="t-section" style="margin:20px 0 2px">Exact, last 30 days to 9 Nov</h3>
+    <p class="muted" style="margin:0 0 10px;font-size:13px;line-height:18px">From Foundry Resource Management, measured 9 Nov 2026. Covers everything, not only pipeline builds.</p>
+    <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:20px;align-items:start">
+      <table class="tbl" aria-label="30-day compute"><thead><tr><th>By type</th><th class="r">Compute-seconds</th><th style="width:34%"></th></tr></thead><tbody id="cost30"></tbody></table>
+      <table class="tbl" aria-label="First loads"><thead><tr><th>First load of each source</th><th class="r">Compute-seconds</th></tr></thead><tbody>
         <tr><td>Drug labels</td><td class="r">1,051</td></tr>
         <tr><td>FDA side-effect reports</td><td class="r">796</td></tr>
         <tr><td>NDC product list</td><td class="r">476</td></tr>
@@ -446,16 +461,15 @@ td.r,.stand,.evid b,.counts b,.item .rt,.num,.mx .x{font-variant-numeric:tabular
         <tr><td>Recalls</td><td class="r">439</td></tr>
         <tr><td>Drug names</td><td class="r">165</td></tr>
       </tbody></table>
-      <table class="tbl" style="margin-top:12px" aria-label="Cost of one change"><thead><tr><th>One change in a source</th><th class="r">Compute-seconds</th></tr></thead><tbody>
+      <table class="tbl" aria-label="Cost of one change"><thead><tr><th>One change in a source</th><th class="r">Compute-seconds</th></tr></thead><tbody>
         <tr><td>New FDA side-effect quarter</td><td class="r">≈ 1,340</td></tr>
         <tr><td>Label change</td><td class="r">≈ 1,275</td></tr>
         <tr><td>Recall update</td><td class="r">≈ 480</td></tr>
         <tr><td class="k">Per month, after the "write only when something changed" fix</td><td class="r k">≈ 24,500</td></tr>
         <tr><td class="muted">Per month before the fix</td><td class="r muted">≈ 43,000</td></tr>
       </tbody></table>
-      <p class="foot">Per-load ledger coming: one row per load, filled automatically. <span class="ex">planned</span></p>
-    </section>
-  </div>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -465,9 +479,9 @@ const DATA = {"recalls":[{"recall_number":"D-0245-2025","cls":"Class I","drug":"
 const SHORT = {
  "D-0245-2025":["Fentanyl 25 mcg/h patch (Alvogen)","Patches stuck together in one pouch"],
  "D-0788-2026":["Morphine 2 mg/mL syringe (Simplist)","Labelled morphine, holds Dilaudid 0.5 mg/0.5 mL"],
- "D-0527-2026":["Buprenorphine 0.3 mg/mL vial (Endo)","Crystals in the solution"],
- "D-0596-2026":["Buprenorphine 0.3 mg/mL vial (Par)","Crystals in the solution"],
- "D-0876-2026":["Buprenorphine 0.3 mg/mL vial (Par, for Endo)","Crystals in the solution"],
+ "D-0527-2026":["Buprenorphine 0.3 mg/mL vial (Endo, May 2026)","Crystals in the solution"],
+ "D-0596-2026":["Buprenorphine 0.3 mg/mL vial (Par Health, Jun 2026)","Crystals in the solution"],
+ "D-0876-2026":["Buprenorphine 0.3 mg/mL vial (Par Health, Oct 2026)","Crystals in the solution"],
  "D-0868-2026":["Exenatide 250 mcg/mL pen (Amneal)","Pen may hold no medicine"],
  "D-0541-2026":["Liraglutide 18 mg/3 mL pen (Lupin)","White thread-like particle in the cartridge"],
  "D-0249-2025":["Morphine ER 100 mg tablet (Sun Pharma)","Failed dissolution test"],
@@ -540,18 +554,16 @@ function caseCell(d){
 function buildMatrix(){
   let h="";
   [["Opioids",DRUGS.opioids],["GLP-1 drugs",DRUGS.glp1]].forEach(([g,list])=>{
-    h+=`<tr class="grp"><td colspan="5">${g} · ${list.length} drugs</td></tr>`;
+    h+=`<tr class="grp"><td colspan="4">${g} · ${list.length} drugs</td></tr>`;
     list.forEach(d=>{
       const ss=S.filter(s=>s.drug===d).sort((a,b)=>b.ic025-a.ic025);
       const today=R.some(r=>r.drug===d&&r.cls==="Class I");
       const top=ss[0];
-      const sig = !ss.length?`<span class="none">None</span>`:
-        `${ss.length} <span class="long">for quarterly review</span><span class="short">to review</span>`;
-      const str = d==="semaglutide"?`<span class="st amber"><i>▲</i>NAION: FDA warning 9 Nov</span>`:top?`${esc(top.reaction)}<span class="x" data-tip="${esc(strengthTip(top))}">${strength(top)}</span>`:`<span class="none">None</span>`;
+      const more = ss.length>1?`<span class="x">+${ss.length-1} more</span>`:"";
+      const str = d==="semaglutide"?`<span class="st amber"><i>▲</i>NAION: FDA warning 9 Nov</span>${more}`:top?`${esc(top.reaction)}<span class="x" data-tip="${esc(strengthTip(top))}">${strength(top)}</span>${more}`:`<span class="none">None</span>`;
       h+=`<tr class="${today?"today":""}" data-drug="${d}">
         <td class="drug cell" data-f="drug" tabindex="0">${d}</td>
         <td class="cell" data-f="recall" tabindex="0">${recallCell(d)}</td>
-        <td class="cell" data-f="signal" tabindex="0">${sig}</td>
         <td class="cell top1" data-f="signal" tabindex="0">${str}</td>
         <td class="cell" data-f="drug" tabindex="0">${caseCell(d)}</td></tr>`;
     });
@@ -674,7 +686,7 @@ function renderSignals(){
     <div class="sec"><h3>Decision</h3>
       <div class="decide">${["No action needed","Watch","Take to committee"].map(b=>`<button class="btn" aria-pressed="false" data-dec="${b}">${b}</button>`).join("")}</div>
       <div class="confirm" id="sig-confirm">Not started. Your decision is saved with your name and time.</div></div>
-    <p class="foot">Source: FDA side-effect reports, ${esc(s.window.replace("FAERS ","").replace("2026Q1-2026Q2","Jan to Jun 2026"))}. Drug labels as of 3 Nov 2026.</p>`;
+    <p class="foot">Source: FDA side-effect reports, ${esc(s.window.replace("FAERS ","").replace("2026Q1-2026Q2","Jan to Jun 2026"))}. Drug labels last loaded 10 Nov 2026.</p>`;
   document.querySelectorAll("#sig-detail [data-dec]").forEach(b=>b.onclick=()=>{
     document.querySelectorAll("#sig-detail [data-dec]").forEach(x=>x.setAttribute("aria-pressed","false"));
     b.setAttribute("aria-pressed","true");
@@ -689,7 +701,7 @@ let curDrug="morphine";
 function renderDrug(){
   document.getElementById("chips").innerHTML=ALL.map(d=>`<button class="chip" aria-pressed="${d===curDrug}" data-d="${d}">${d}</button>`).join("");
   const rs=R.filter(r=>r.drug===curDrug), ss=S.filter(s=>s.drug===curDrug), c1=rs.filter(r=>r.cls==="Class I").length;
-  const ans = `${curDrug[0].toUpperCase()+curDrug.slice(1)}: ${rs.length?`${rs.length} active recall${rs.length>1?"s":""} on products we hold${c1?`, ${c1} Class I`:""}`:"no active recall"}. ${ss.length?`${ss.length} side effects not on the label, for quarterly review.`:"No side effect stands out."}`;
+  const ans = `${curDrug[0].toUpperCase()+curDrug.slice(1)}: ${rs.length?`${rs.length} active recall${rs.length>1?"s":""} on our formulary products${c1?`, ${c1} Class I`:""}`:"no active recall"}. ${ss.length?`${ss.length} side effects not on the label, for quarterly review.`:"No side effect stands out."}`;
   document.getElementById("drug-out").innerHTML=`
     <p class="t-title" style="margin:0 0 14px;max-width:70ch">${ans}</p>
     <div class="two">

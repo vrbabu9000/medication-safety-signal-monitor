@@ -3,11 +3,62 @@
 ## ⏩ Pick up here (always current)
 | | |
 |---|---|
-| **Last session** | 2026-11-26 (late) — site designs v2 for A + C; compute ledger built (Compass v75) |
-| **Where we are** | Demo 2, M5: case layer works end to end. UI round 2: A Shift board and C Formulary matrix rebuilt to [UI spec v2](docs/02-design-thinking/site-designs-v2/UI-SPEC.md) on the full live lists. M2: per-load compute ledger designed ([A035](docs/05-approaches/A035-compute-ledger.md)) |
-| **Next 3 actions** | 1. (you) Review [A v2](docs/02-design-thinking/site-designs-v2/A-shift-board/index.html) and [C v2](docs/02-design-thinking/site-designs-v2/C-formulary-matrix/index.html): what to change · 2. (Claude) C7 on 2026-11-28 = ledger accuracy test (S4); (you) decide on schedules · 3. (Claude) C7 on 2026-11-28 = first ledger accuracy test |
-| **Waiting on** | Your design review · your call on schedules · a pharmacist reader (Q-G) · your commit |
-| **Say this to Claude to restart** | _"Read ACTIVITY-LOG; here is my feedback on A v2 / C v2"_ or _"run ledger spike S1 (A035)"._ |
+| **Last session** | 2026-11-28 — round 3 slice 2: Recalls trends, Changes from events, Cost per day, Sources freshness (Compass v82) |
+| **Where we are** | Demo 2, M5: [design E](docs/02-design-thinking/site-designs-v2/E-tool/index.html) round 2 built (open with a local server: `python3 -m http.server 8765 --directory docs/02-design-thinking/site-designs-v2/E-tool`). M2: AI reader cost explained. Future scope listed ([design-e-future-scope](docs/09-roadmap/design-e-future-scope.md)) |
+| **Next 3 actions** | 1. (you) Try it: Recalls → Trends, Changes, Cost, Sources; drag the date back · 2. (you) Go on slice 3 (Side effects + Drugs) · 3. (Claude) C7 + ledger accuracy test |
+| **Waiting on** | Your review of slice 2 · slice 3 go · check FAERS Q3 on FDA page · D065 · F1/F2 go · your commit |
+| **Say this to Claude to restart** | _"Read ACTIVITY-LOG; here is my feedback on design E"_ |
+
+---
+
+## 2026-11-28 (later) — Round 3 slice 2: Recalls, Changes, Cost, Sources follow the date
+- **Built:** `analytics.js` (new) — Recalls queue/Trends, Changes from source dates, Cost per day by stage, Sources freshness + next expected; `asof.js` extended (events, firms, reason groups, label versions).
+- **Measured:** 0.8–8 ms per redraw; 14 screens × 3 dates no errors; Help screenshots re-shot, all callouts found.
+- **Found:** FAERS Q3 2026 file likely out but not loaded (DQ56); reason "Other" 23 of 97 (DQ54).
+- **Decisions:** D068 (events as default unit). Records: [A042](docs/05-approaches/A042-as-of-date-and-tab-analytics.md), Compass v82.
+
+---
+
+## 2026-11-28 — Round 3 slice 1: one date for Overview + Timeline
+- **Built:** as-of date button + popover in the top bar (`index.html`); Overview follows the date with Exact / ≈ / Today-only tags; Timeline uses the same date, draws only data known by then, tables obey it (`timeline-ui.js`); data `asof.js` from [asof_export.py](tools/timeline/asof_export.py); Help entries "As-of date" and "AI label reader: before → after" (`help-ai.js`).
+- **Fixed:** B1 recall survivor bias, B2 FAERS quarter-end cut, B3 tables ignoring date, B4 "126 · US" label, B7 AI overclaim.
+- **Measured:** ≈ 2 ms per drag frame; Overview 1.3–3 ms; Timeline up to 15 ms. Help screenshots re-shot, all callouts found.
+- **Records:** [A042](docs/05-approaches/A042-as-of-date-and-tab-analytics.md) slice 1 result, D067 accepted (prototype), DQ47/48/52 handled, Compass v81.
+
+---
+
+## 2026-11-27 (night) — Round 3 plan: one date, analytics on every tab
+- **Your ask:** timeline on every tab with the date next to "Today", fast refresh, chart drawn only to the date, work tracked per day, analytics per tab, AI reader before/after, product name, try adding a drug.
+- **Agents (4 in parallel):** [01 overview + date](docs/02-design-thinking/site-designs-v2/E-tool/analytics-review/01-overview-and-as-of-date.md), [02 recalls + changes](docs/02-design-thinking/site-designs-v2/E-tool/analytics-review/02-recalls-and-changes.md), [03 side effects + drugs](docs/02-design-thinking/site-designs-v2/E-tool/analytics-review/03-side-effects-and-drugs.md), [04 cost + sources + AI](docs/02-design-thinking/site-designs-v2/E-tool/analytics-review/04-cost-sources-ai-reader.md).
+- **Plan:** [00-PLAN](docs/02-design-thinking/site-designs-v2/E-tool/analytics-review/00-PLAN.md), [A042](docs/05-approaches/A042-as-of-date-and-tab-analytics.md).
+- **Done:** product name in top bar; tapentadol add-drug test ([dry_run.py](tools/add_drug/dry_run.py)).
+- **Found:** speed is fine (tab switch 3.3 ms); 9 bugs incl. survivor bias and quarter-end cut (DQ47–DQ53); AI reader flips 0 verdicts.
+- **Decisions:** D067 proposed; 3 learnings.
+
+---
+
+## 2026-11-27 (evening) — Design E round 2
+- **Your ask:** whole box lights up on hover (colour theory); "?" after the title; detailed Help with screenshots and arrows, a 5-minute demo walkthrough; a timeline / drag to past dates with spikes and report rates per drug and side effect, and its compute cost; AI reader model and cost visible, model swap as future; check the $ rate unit; add drug with cost first, formulary list and RxNorm autocomplete; do next 2–4; document; run agents in parallel.
+- **Agents (4 in parallel):** 🔎 research ([R-pricing-naion-rxnorm](docs/12-research/R-pricing-naion-rxnorm-2026-11-27.md)); 🤖 AI reader ([ai-reader-cost-and-rebuilds-v1](docs/04-architecture/ai-reader-cost-and-rebuilds-v1.md), `ai_reader.js`); 🔧 timeline data ([timeline-data-v1](docs/04-architecture/timeline-data-v1.md), `tools/timeline/timeline_export.py`, `timeline.js`, DQ45–DQ46); Help guide (`help-guide.js`, `help-shots/`, `tour.js`, `tools/help_shots/`).
+- **Built in design E:** hover rule + "?" after title ([A039](docs/05-approaches/A039-interaction-states-and-help-guide.md)); Timeline screen + drug and side-effect "over time" (`timeline-ui.js`, [A040](docs/05-approaches/A040-timeline-and-report-rates.md)); AI label reader card + runs drawer, $ per compute-hour ([A041](docs/05-approaches/A041-ai-reader-cost-and-rate-unit.md)); Add drug v2 ([A038](docs/05-approaches/A038-add-a-drug.md)); NAION link (FDA DSC 9 Nov 2026).
+- **Found:** AI reader = Claude Sonnet 5.5; ≈ 6,400 compute-s incl. model tokens; 9 runs all by hand, 3 called the model; cache −80%. Semaglutide April spike = one company's batch (DQ45). No vendor quotes per 1,000 compute-s.
+- **Decisions:** D064 (rate per compute-hour), D065 proposed (timeline rules), D066 (interaction + help). 3 learnings. [Future scope](docs/09-roadmap/design-e-future-scope.md).
+
+---
+
+## 2026-11-27 (later) — Design E: a tool, not a report
+- **Your ask:** no written prose; tool wording; better font, spacing, colour theory; reviewed-today and red badges; "?" on every header + a guide; cost per load with an ontology/pipeline map, which load and which incremental pipeline was expensive; can a user add a drug?
+- **Built:** [design E](docs/02-design-thinking/site-designs-v2/E-tool/index.html) ([notes](docs/02-design-thinking/site-designs-v2/E-tool/NOTES.md), [copy rules](docs/02-design-thinking/site-designs-v2/E-tool/UI-COPY-RULES.md)); `tools/m2_cost/loads_export.py` → 75 loads, 121 runs, 30-node pipeline graph.
+- **Tested:** 💼 [manager test](docs/02-design-thinking/site-designs-v2/E-tool/manager-test-round1.md) 7/10; 🧐 [evaluator](docs/02-design-thinking/site-designs-v2/E-tool/evaluator-round1.md): all numbers match; "Incremental" tag was wrong → fixed to 4 types read from code; 12 fixes applied.
+- **Decisions:** D062 (generated text), D063 proposed (unread). 2 learnings. [A037](docs/05-approaches/A037-design-e-tool.md), [A038](docs/05-approaches/A038-add-a-drug.md).
+
+---
+
+## 2026-11-27 — Merged design D, manager view
+- **Your ask:** merge A + C, keep A's look and colours; the boss is a healthcare manager, so the demo must let him draw insights (terms, sources).
+- **Built:** [design D](docs/02-design-thinking/site-designs-v2/D-merged-manager/index.html) ([notes](docs/02-design-thinking/site-designs-v2/D-merged-manager/NOTES.md)): headline + 5 key figures, C's 13-drug grid, 5 insights with evidence links, 2 decisions for him, How it works screen (flow, word list, what it does not do), sources say who publishes them, requirement codes removed, team voice.
+- **Decisions:** D061 (manager overview first; changes D058's first screen). 1 learning.
+- **Files:** [A036](docs/05-approaches/A036-merged-design-manager-view.md), INDEX, DECISIONS, COMPASS v77 (+ history v76), tracker.
 
 ---
 
@@ -16,7 +67,8 @@
 - **Compute:** answered "what was our plan" from A022 (18,430 compute-s in 30 days; per change FAERS ≈ 1,340, labels ≈ 1,275, recalls ≈ 480). Research ([sources](docs/12-research/foundry-compute-ledger-sources-v1.md)): exact usage exists only in Resource Management, and its dataset export is **ENTERPRISE** (checked read-only in Control Panel). New plan: ledger from dataset transaction receipts, calibrated to the 9 Nov exact numbers ([A035](docs/05-approaches/A035-compute-ledger.md), diagram [50 v2](docs/diagrams/png/50-compute-ledger-v2.png)).
 - **Ledger S1 (same evening):** your "Save it" → project access + Datasets/Orchestration read on the app; `/ledger-spike` read every job for 3 datasets back to 4 Nov; measured 2.3–2.6 / 5.3 compute-s per second; found the pilot has no schedules.
 - **Ledger S2–S3:** 51 dataset RIDs (project folders, read-only) + lineage → registry; rules + 7 tests; `/ledger` live: 121 loads since 4 Nov ≈ 14,100 compute-s; 105 rebuilds by hand; 13 wrote nothing; nothing since 18 Nov. Chart [51](docs/diagrams/png/51-compute-ledger-by-day-v1.png).
-- **Decisions:** no new D-number; 5 learnings added (export locked, IC025 → "≥ N×", "checked" not "up to date").
+- **Designs round 3:** true freshness, real ledger on Sources, C wording; 💊 persona think-aloud → pick A base + C grid; caught a false "nothing new" (10 Nov tramadol label), fixed.
+- **Decisions:** no new D-number; 7 learnings added (export locked, IC025 → "≥ N×", "checked" not "up to date").
 |---|
 | **Last session** | 2026-11-25 — C0 passed, C1/C2 done: MSSM Case saved (D060 v2, Compass v66) |
 | **Where we are** | Demo 2, M5: workflow agreed (D059), [screen inventory](docs/02-design-thinking/screen-inventory-v1.md), MSSM Case object live in Foundry (edits-only, 23 props, links to Recall / Signal / Drug, Triage Decision → Case). No Actions on it yet except Delete |

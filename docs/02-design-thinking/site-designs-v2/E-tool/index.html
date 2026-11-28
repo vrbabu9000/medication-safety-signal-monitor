@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medication Safety Signal Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="help-guide.css">
+<style>
+/* Design E · tokens. Colour: 60 neutral slate / 30 navy rail / 10 accent + status. Status hues carry meaning only.
+   Cost uses its own one-hue teal scale so it never reads as a status. Every text pair ≥ 4.5:1 (see NOTES). */
+:root{
+  --bg:#F2F4F7; --surface:#FFFFFF; --surface-2:#F9FAFB; --line:#E4E7EC; --line-2:#D0D5DD;
+  --ink:#101828; --ink-2:#475467; --ink-3:#667085;
+  --rail:#0C1D2E; --rail-2:#15304A; --rail-ink:#B9C6D4; --rail-hi:#FFFFFF; --rail-accent:#53B1FD;
+  --accent:#1849A9; --accent-2:#1570EF; --accent-soft:#EFF4FF; --accent-line:#B2CCFF;
+  --red:#B42318; --red-fill:#FEF3F2; --red-line:#FECDCA; --red-solid:#D92D20;
+  --amber:#93370D; --amber-fill:#FFFAEB; --amber-line:#FEDF89; --amber-mark:#DC6803;
+  --green:#067647; --green-fill:#ECFDF3; --green-line:#ABEFC6;
+  --t1:#E6F4F1; --t2:#A6DCD1; --t3:#7ACBBB; --t4:#0E7C6B; --t5:#0A4D43;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r:6px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:20px;font-feature-settings:'tnum' 1,'cv11' 1;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+h1,h2,h3,p{margin:0}
+/* type scale 12/13/14/16/20/28/40 */
+.f12{font-size:12px;line-height:16px}.f13{font-size:13px;line-height:18px}.f16{font-size:16px;line-height:24px}
+.f20{font-size:20px;line-height:28px}.w5{font-weight:500}.w6{font-weight:600}
+.mute{color:var(--ink-2)}.mute3{color:var(--ink-3)}
+.num{text-align:right}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:76px minmax(0,1fr);height:100vh}
+.rail{background:var(--rail);display:flex;flex-direction:column;padding:12px 0;gap:2px}
+.brand{display:flex;justify-content:center;padding:2px 0 14px;margin-bottom:6px;border-bottom:1px solid var(--rail-2)}
+.brand svg{width:30px;height:30px}
+.rail a{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;color:var(--rail-ink);font-size:11px;line-height:14px;font-weight:500;text-align:center;border-left:3px solid transparent}
+.rail a:hover{color:#fff;background:var(--rail-2);text-decoration:none}
+.rail a[aria-current="page"]{color:#fff;background:var(--rail-2);border-left-color:var(--rail-accent)}
+.rail svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rail .grow{flex:1}
+.badge{position:absolute;top:3px;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red-solid);color:#fff;font-size:11px;line-height:18px;font-weight:600;text-align:center;box-shadow:0 0 0 2px var(--rail)}
+.badge[hidden]{display:none}
+.main{display:flex;flex-direction:column;min-width:0;height:100vh;overflow:hidden}
+.bar{flex:0 0 56px;display:flex;align-items:center;gap:12px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar h1{font-size:20px;line-height:28px;font-weight:600}
+.bar .prod{order:-1;font-size:14px;font-weight:600;color:var(--ink-2,#475467);padding-right:12px;border-right:1px solid var(--line);white-space:nowrap}
+.bar .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:13px;line-height:18px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.chip.amber{border-color:var(--amber-line);background:var(--amber-fill);color:var(--amber)}
+.chip.amber:hover{text-decoration:none;border-color:var(--amber-mark)}
+.screen{display:none;flex:1;min-height:0;overflow:auto}
+.screen.on{display:flex;flex-direction:column}
+
+/* ---------- "?" + popover ---------- */
+.hd{display:flex;align-items:center;gap:8px;min-height:24px}
+.hd h2,.hd h3{font-size:16px;line-height:24px;font-weight:600}
+.hd .aside{margin-left:auto;display:flex;align-items:center;gap:8px}
+.q{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);font-size:12px;line-height:18px;font-weight:600;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.q:hover,.q[aria-expanded="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+#pop{position:fixed;z-index:60;width:300px;background:var(--ink);color:#fff;border-radius:8px;padding:12px 14px;box-shadow:0 12px 32px rgba(16,24,40,.28);font-size:13px;line-height:19px}
+#pop[hidden]{display:none}
+#pop b{display:block;font-weight:600;margin-bottom:2px}
+#pop a{display:inline-block;margin-top:8px;color:#B2DDFF;font-weight:500}
+
+/* ---------- shared bits ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;min-width:0}
+.card > .hd{padding:12px 16px;border-bottom:1px solid var(--line)}
+.card .body{flex:1;min-height:0;overflow:auto}
+.card .foot{padding:8px 16px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.st{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:4px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.st.red{color:var(--red);background:var(--red-fill);border-color:var(--red-line)}
+.st.amber{color:var(--amber);background:var(--amber-fill);border-color:var(--amber-line)}
+.st.green{color:var(--green);background:var(--green-fill);border-color:var(--green-line)}
+.st.plain{color:var(--ink-2);background:var(--surface-2);border-color:var(--line)}
+.st.inc{color:var(--t5);background:var(--t1);border-color:var(--t2)}
+.tx-red{color:var(--red)}.tx-amber{color:var(--amber)}.tx-green{color:var(--green)}
+.ex{display:inline-flex;align-items:center;height:18px;padding:0 6px;border:1px dashed var(--ink-3);border-radius:4px;font-size:11px;line-height:16px;color:var(--ink-2);font-weight:500;white-space:nowrap}
+.btn{height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--line-2);background:var(--surface);font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:#1849A9;filter:brightness(1.1)}
+.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{height:26px;padding:0 10px;font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:6px;overflow:hidden}
+.seg button{height:28px;padding:0 10px;border:0;border-left:1px solid var(--line-2);background:var(--surface);font-size:12px;font-weight:500;color:var(--ink-2);cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;z-index:2;background:var(--surface-2);font-size:12px;line-height:16px;font-weight:500;color:var(--ink-2);text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#F5F8FF}
+tr.sel td{background:var(--accent-soft)}
+tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.k{font-weight:500}
+.meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden;min-width:60px}
+.meter i{display:block;height:100%;background:var(--t4)}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;width:160px}
+.prog i{display:block;height:100%;background:var(--green)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red-solid);flex:0 0 auto}
+.dot.off{background:transparent}
+
+/* ---------- overview ---------- */
+.ov{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:16px;padding:16px 24px 20px}
+.ov-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:16px}
+.status{position:relative;padding:14px 20px 14px 24px;overflow:hidden}
+.status::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red-solid)}
+.status.ok::before{background:var(--green)}
+.status > .hd,.kpis > .hd{padding:0;border:0}
+.drawer .card{flex:0 0 auto}
+.status .big{display:flex;align-items:baseline;gap:12px;margin:6px 0 10px}
+.status .big b{font-size:40px;line-height:44px;font-weight:700;color:var(--red);letter-spacing:-.02em}
+.status .big span{font-size:20px;line-height:28px;font-weight:600}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border:1px solid var(--red-line);background:var(--red-fill);border-radius:6px;color:var(--ink);font-size:13px;font-weight:500}
+.pchip:hover{text-decoration:none;border-color:var(--red)}
+.pchip small{color:var(--red);font-size:12px;font-weight:500}
+.kpis{padding:14px 20px}
+.kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}
+.kgrid a{display:flex;flex-direction:column;gap:4px;padding:2px 16px;border-left:1px solid var(--line);color:var(--ink)}
+.kgrid a:first-child{border-left:0;padding-left:0}
+.kgrid a:hover{text-decoration:none}
+.kgrid a:hover .kl{color:var(--accent)}
+.kl{font-size:13px;line-height:18px;font-weight:500;color:var(--ink-2)}
+.kv{font-size:28px;line-height:32px;font-weight:600;letter-spacing:-.01em}
+.kv small{font-size:14px;font-weight:500;color:var(--ink-3);margin-left:2px}
+.ks{font-size:12px;line-height:16px;color:var(--ink-3)}
+.ov-main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;min-height:0}
+table.mx{table-layout:fixed}
+table.mx td{padding:6px 12px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+table.mx tr.g td{background:var(--surface-2);font-size:12px;line-height:16px;font-weight:600;color:var(--ink-2);padding:6px 12px}
+table.mx tr.today td:first-child{box-shadow:inset 3px 0 0 var(--red-solid)}
+table.mx .se,table.mx td:nth-child(2){white-space:normal}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--ink-3)}
+.hl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink)}
+.hl:hover{background:#F5F8FF;text-decoration:none}
+.hl .lab{font-size:13px;line-height:18px;color:var(--ink-2);font-weight:500}
+.hl .val{grid-row:span 2;align-self:center;font-size:20px;line-height:28px;font-weight:600;text-align:right;white-space:nowrap}
+.hl .sub{font-size:12px;line-height:16px;color:var(--ink-3)}
+.care{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--line-2);color:var(--ink-3);font-size:10px;font-weight:700;cursor:help;vertical-align:1px}
+.trend{padding:12px 16px 14px}
+.trend svg{display:block;width:100%;height:auto;margin-top:8px}
+.empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--ink-2)}
+.ccol-r{display:flex;flex-direction:column;gap:16px;min-height:0}
+.rate{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line);font-size:13px}
+.rate input{width:116px;height:30px;border:1px solid var(--line-2);border-radius:6px;padding:0 8px;font:inherit}
+
+/* ---------- queues (recalls, side effects) ---------- */
+.qbar{flex:0 0 auto;display:flex;align-items:center;gap:24px;padding:12px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.qstat{display:flex;flex-direction:column}
+.qstat b{font-size:20px;line-height:28px;font-weight:600}
+.qstat span{font-size:12px;line-height:16px;color:var(--ink-2);font-weight:500}
+.qbar .sep{width:1px;align-self:stretch;background:var(--line)}
+.qbar .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.md{flex:1;min-height:0;display:grid;grid-template-columns:440px minmax(0,1fr)}
+.list{overflow:auto;background:var(--surface);border-right:1px solid var(--line)}
+.grp{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:12px;line-height:16px;font-weight:600;color:var(--ink-2)}
+.grp .n{margin-left:auto;font-weight:500}
+.row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--ink);cursor:pointer}
+.row:hover{background:#F5F8FF;text-decoration:none}
+.row.sel{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.row .nm{font-weight:500}
+.row .ds{grid-column:2/3;font-size:12px;line-height:16px;color:var(--ink-3)}
+.row .rt{grid-row:span 2;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.row .rt b{font-weight:600}
+.row.unread .nm{font-weight:600}
+.detail{overflow:auto;padding:20px 28px 48px}
+.dhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dhead .case{margin-left:auto;font-size:13px;color:var(--ink-2)}
+.dtitle{font-size:20px;line-height:28px;font-weight:600;margin:12px 0 2px}
+.sec{margin-top:24px}
+.sec > .hd{margin-bottom:10px}
+dl.facts{display:grid;grid-template-columns:140px minmax(0,1fr);margin:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+dl.facts dt,dl.facts dd{margin:0;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;line-height:18px}
+dl.facts dt{background:var(--surface-2);color:var(--ink-2);font-weight:500}
+dl.facts > :nth-last-child(-n+2){border-bottom:0}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin-top:16px}
+.figs > div{padding:12px 16px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.figs > div:first-child{border-left:0}
+.figs b{font-size:20px;line-height:28px;font-weight:600}
+.figs span{font-size:12px;line-height:16px;color:var(--ink-2);font-weight:500}
+.decide{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.steps li{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.steps li.done{border-color:var(--green-line);background:var(--green-fill)}
+.steps b{font-size:13px;font-weight:600}
+.steps span{font-size:12px;color:var(--ink-3)}
+.box{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:12px 16px}
+.cks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cks > div{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--surface)}
+.cks b{display:block;font-size:13px;font-weight:600;margin-bottom:2px}
+
+/* ---------- generic pages ---------- */
+.wrap{padding:16px 24px 40px;display:flex;flex-direction:column;gap:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kvl{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.kvl > *{padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px;line-height:18px}
+.kvl > b{text-align:right;font-weight:600;font-size:14px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);align-items:center}
+.tl time{font-size:12px;color:var(--ink-3);font-weight:500}
+
+/* ---------- cost ---------- */
+.ctiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:4px 0}
+.ctiles > div{padding:12px 16px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.ctiles > div:first-child{border-left:0}
+.ctiles b{font-size:24px;line-height:32px;font-weight:600}
+.ctiles .l{font-size:13px;color:var(--ink-2);font-weight:500}
+.ctiles .s{font-size:12px;color:var(--ink-3)}
+.ccols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.costcell{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.costcell .meter{width:90px}
+.mapbtn{width:28px;height:28px;border-radius:6px;border:1px solid var(--line-2);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t4)}
+.mapbtn:hover{border-color:var(--t4);background:var(--t1)}
+.mapbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7}
+.scrim{position:fixed;inset:0;background:rgba(16,24,40,.35);z-index:40}
+.scrim[hidden],.drawer[hidden],.modal[hidden]{display:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(1000px,94vw);background:var(--surface);z-index:50;box-shadow:-16px 0 40px rgba(16,24,40,.2);display:flex;flex-direction:column}
+.drawer .dh{display:flex;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.drawer .dh h2{font-size:20px;line-height:28px;font-weight:600}
+.drawer .x{margin-left:auto;width:32px;height:32px;border-radius:6px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;font-size:18px}
+.drawer .db{flex:1;overflow:auto;padding:16px 20px 32px;display:flex;flex-direction:column;gap:16px}
+.dfacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r)}
+.dfacts > div{padding:10px 14px;border-left:1px solid var(--line)}
+.dfacts > div:first-child{border-left:0}
+.dfacts span{display:block;font-size:12px;color:var(--ink-2);font-weight:500}
+.dfacts b{font-size:16px;line-height:24px;font-weight:600}
+.map{border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);padding:8px}
+.map svg{display:block;width:100%;height:auto}
+.scale{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3)}
+.scale i{width:22px;height:10px;border-radius:2px;display:inline-block}
+
+/* ---------- help ---------- */
+.help{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr)}
+.hnav{overflow:auto;background:var(--surface);border-right:1px solid var(--line);padding:12px 0}
+.hnav input{margin:0 16px 12px;width:calc(100% - 32px);height:34px;border:1px solid var(--line-2);border-radius:6px;padding:0 10px;font:inherit}
+.hnav h4{margin:12px 16px 4px;font-size:12px;color:var(--ink-3);font-weight:600}
+.hnav a{display:block;padding:6px 16px;color:var(--ink);font-size:13px}
+.hnav a[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:500;box-shadow:inset 3px 0 0 var(--accent)}
+.hart{overflow:auto;padding:28px 40px}
+.hart article{max-width:680px}
+.hart h2{font-size:20px;line-height:28px;font-weight:600;margin-bottom:8px}
+.hart p,.hart li{font-size:14px;line-height:22px;color:var(--ink)}
+.hart p + p{margin-top:10px}
+.hart .grp-l{font-size:12px;color:var(--ink-3);font-weight:600;margin-bottom:4px}
+.hart ol{padding-left:20px}
+
+/* ---------- modal + toast ---------- */
+.modal{position:fixed;z-index:55;top:50%;left:50%;transform:translate(-50%,-50%);width:520px;max-width:94vw;background:var(--surface);border-radius:10px;box-shadow:0 24px 48px rgba(16,24,40,.3)}
+.modal .mh{display:flex;align-items:center;gap:8px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal .mb{padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.modal .mf{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.field label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+.field input,.field select{width:100%;height:36px;border:1px solid var(--line-2);border-radius:6px;padding:0 10px;font:inherit;background:#fff}
+.plan{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--r)}
+.plan li{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.plan li:last-child{border-bottom:0}
+#toast{position:fixed;right:24px;bottom:24px;z-index:70;display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:8px;box-shadow:0 12px 32px rgba(16,24,40,.3);font-size:13px}
+#toast[hidden]{display:none}
+#toast a{color:#B2DDFF;font-weight:500}
+
+
+/* ---------- round 2: interaction states (A039) ----------
+   One rule for every clickable surface: hover lights the WHOLE box in the hue it already owns.
+   Neutral/blue boxes -> accent tint (same hue as --accent, 97% lightness) + accent border + accent label.
+   Status boxes keep their own hue (red chip -> deeper red fill), so hover never changes meaning.
+   Cost boxes use the teal scale. Pressed = one step deeper. Focus-visible = hover + ring (keyboard parity). */
+:root{--hov:#EFF4FF; --hov-2:#E0EAFF; --hov-line:#84ADFF; --hov-ink:#1849A9; --lift:0 1px 2px rgba(24,73,169,.06),0 4px 12px rgba(24,73,169,.10)}
+.kgrid a,.hl,.pchip,.row,tr.click td,.mapbtn,.btn,.seg button,.chip.link,.hnav a,.fig-link{transition:background-color .12s ease,border-color .12s ease,box-shadow .12s ease,color .12s ease}
+/* key numbers: each number is a full button */
+.kgrid{gap:8px}
+.kgrid a,.kgrid a:first-child{border:1px solid transparent;border-radius:8px;padding:8px 12px;margin:0}
+.kgrid a{position:relative}
+.kgrid a + a::before{content:"";position:absolute;left:-5px;top:10px;bottom:10px;width:1px;background:var(--line)}
+.kgrid a:hover,.kgrid a:focus-visible{background:var(--hov);border-color:var(--hov-line);box-shadow:var(--lift)}
+.kgrid a:hover::before,.kgrid a:hover + a::before{opacity:0}
+.kgrid a:hover .kl,.kgrid a:hover .kv,.kgrid a:focus-visible .kl{color:var(--hov-ink)}
+.kgrid a:active{background:var(--hov-2)}
+/* highlights: whole tile */
+.hl{position:relative}
+.hl:hover,.hl:focus-visible{background:var(--hov);box-shadow:inset 3px 0 0 var(--accent);outline:none}
+.hl:hover .lab,.hl:hover .val{color:var(--hov-ink)}
+.hl:active{background:var(--hov-2)}
+/* formulary grid + all clickable table rows */
+tr.click:hover td{background:var(--hov)}
+tr.click:hover td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+tr.click:active td{background:var(--hov-2)}
+/* queue rows */
+.row:hover{background:var(--hov)}
+.row:hover:not(.sel){box-shadow:inset 3px 0 0 var(--hov-line)}
+/* red product chips keep red */
+.pchip:hover,.pchip:focus-visible{background:#FEE4E2;border-color:var(--red);box-shadow:0 2px 8px rgba(180,35,24,.14)}
+/* buttons */
+.btn:hover{background:var(--hov);border-color:var(--hov-line);color:var(--hov-ink)}
+.btn:active{background:var(--hov-2)}
+.btn.pri:hover{background:#1D4ED8;border-color:#1D4ED8;color:#fff;filter:none}
+.seg button:hover:not([aria-pressed="true"]){background:var(--hov);color:var(--hov-ink)}
+.hnav a:hover{background:var(--hov);color:var(--hov-ink);text-decoration:none}
+/* cost: teal family */
+.mapbtn:hover{background:var(--t1);border-color:var(--t4);box-shadow:0 2px 8px rgba(14,124,107,.18)}
+tr.click.cost:hover td{background:#F0F9F7}
+tr.click.cost:hover td:first-child{box-shadow:inset 3px 0 0 var(--t4)}
+/* "?" now sits after the title (A039): read the name first, help second */
+.hd > .q,.bar > .q{order:1;width:18px;height:18px;font-size:11px;margin-left:-2px}
+.hd > :not(.q):not(h1):not(h2):not(h3){order:2}
+.bar > :not(.q):not(h1){order:2}
+header.bar > .prod{order:-1}
+/* add drug v2 */
+.acost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--t2);background:var(--t1);border-radius:var(--r)}
+.acost > div{padding:10px 12px;border-left:1px solid var(--t2);display:flex;flex-direction:column}
+.acost > div:first-child{border-left:0}
+.acost span{font-size:12px;color:var(--t5);font-weight:500}.acost b{font-size:18px;line-height:26px;font-weight:600;color:var(--t5)}.acost small{font-size:12px;color:var(--t5)}
+.field.ac{position:relative}
+#aclist{position:absolute;left:0;right:0;top:62px;z-index:5;margin:0;padding:4px 0;list-style:none;background:#fff;border:1px solid var(--line-2);border-radius:6px;box-shadow:0 12px 24px rgba(16,24,40,.14);max-height:240px;overflow:auto}
+#aclist[hidden]{display:none}
+#aclist li{display:flex;justify-content:space-between;gap:12px;padding:7px 12px;cursor:pointer;font-size:13px}
+#aclist li[aria-selected="true"],#aclist li:hover{background:var(--hov);color:var(--hov-ink)}
+#aclist li.have span:first-child{color:var(--green)}
+#aclist li.none{color:var(--ink-3);cursor:default}
+.apick{min-height:24px;margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchips span{height:24px;padding:0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);font-size:12px;line-height:22px;color:var(--ink-2)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+/* timeline (A040) */
+.tlhead{display:flex;align-items:center;gap:24px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.tldate{display:flex;flex-direction:column;min-width:150px}.tldate b{font-size:28px;line-height:34px;font-weight:600}
+.tlctl{flex:1;display:flex;flex-direction:column;gap:10px}
+.tlctl .seg{align-self:flex-start}
+.tlctl input[type=range]{width:100%;accent-color:var(--accent);height:24px}
+.tlk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px}
+.tlk a{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border:1px solid transparent;border-radius:8px;color:var(--ink);transition:background-color .12s,border-color .12s}
+.tlk a:hover{background:var(--hov);border-color:var(--hov-line);text-decoration:none;box-shadow:var(--lift)}
+.tlk span{font-size:13px;color:var(--ink-2);font-weight:500}.tlk b{font-size:28px;line-height:32px;font-weight:600}.tlk small{font-size:12px;color:var(--ink-3)}
+.tlchart{padding:12px 16px 8px;overflow-x:auto}
+.tlsvg{display:block;width:100%;min-width:760px;height:auto}
+.tlbar,.tlrec,.mbar{cursor:pointer}.tlbar:hover,.mbar:hover{fill:#0B3B8C}
+.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.tterms{margin:0;padding:0 16px 12px 36px}.tterms li{display:flex;justify-content:space-between;padding:3px 0;font-size:13px;border-bottom:1px dashed var(--line)}
+.ot{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:center;gap:8px;padding:12px 16px 0}
+.otc svg,.ot2 svg{display:block;width:100%;max-width:360px;height:auto}
+.ot-k{border:1px solid var(--line);border-radius:var(--r)}
+.ot2{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:center}
+.ot2 .kvl{border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.ctiles.ai b{color:var(--ink)}
+#s-drug .card + .card{margin-top:16px}
+@media (max-width:1360px){
+  .ov{padding:12px 16px 16px;gap:12px}.ov-top,.ov-main{gap:12px}
+  .kgrid a{padding:2px 12px}.kv{font-size:24px;line-height:30px}
+  .md{grid-template-columns:380px minmax(0,1fr)}
+}
+@media (max-height:820px){ .status .big{margin:6px 0 8px} .status .big b{font-size:36px;line-height:40px} table.mx td{padding:5px 12px} .hl{padding:9px 16px} }
+@media (max-width:980px){
+  .app{grid-template-columns:1fr;height:auto}.rail{flex-direction:row;overflow-x:auto;position:sticky;top:0;z-index:10}.brand,.rail .grow{display:none}
+  .main{height:auto;overflow:visible}.screen{overflow:visible}
+  .ov-top,.ov-main,.md,.cols,.ccols,.help,.kgrid,.ctiles{grid-template-columns:1fr}
+}
+
+/* ===== round 3: global as-of date (A042, D067) ===== */
+.asof{cursor:pointer;gap:6px}
+.asof svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
+.asof:hover,.asof[aria-expanded="true"]{background:var(--hov);border-color:var(--hov-line);color:var(--hov-ink)}
+.asof.past{border-color:var(--amber-line);background:var(--amber-fill);color:var(--amber);font-weight:600}
+.asof.past:hover{border-color:var(--amber-mark)}
+.chip.reset{cursor:pointer}
+.chip.reset:hover{background:var(--hov);border-color:var(--hov-line);color:var(--hov-ink)}
+#asof-pop{position:fixed;top:52px;right:24px;z-index:60;width:420px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,.16);padding:16px}
+#asof-pop .ap-top{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+#asof-pop .ap-top b{font-size:20px;line-height:28px;font-weight:600}
+#asof-pop input[type=date]{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit;font-size:13px;margin-left:auto}
+#asof-pop input[type=range]{width:100%;accent-color:#1849A9;margin:6px 0 2px}
+#asof-pop .ap-ax{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3,#667085)}
+#asof-pop .ap-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#asof-pop .ap-row button{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink-2)}
+#asof-pop .ap-row button:hover,#asof-pop .ap-row button:focus-visible{background:var(--hov);border-color:var(--hov-line);color:var(--hov-ink)}
+#asof-pop .ap-row button[aria-pressed="true"]{background:#1849A9;border-color:#1849A9;color:#fff}
+#asof-pop .ap-l{font-size:11.5px;font-weight:600;color:var(--ink-3,#667085);margin-top:12px}
+#asof-pop .ap-leg{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)}
+.tg{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:9px;font-size:10.5px;font-weight:600;margin-left:6px;vertical-align:1px;border:1px solid var(--line);color:#475467;background:#F9FAFB}
+.tg.a{color:var(--amber);background:var(--amber-fill);border-color:var(--amber-line)}
+.tg.t{color:#475467;background:#F2F4F7;border-style:dashed}
+.paststrip{display:flex;align-items:center;gap:12px;padding:8px 24px;background:var(--amber-fill);border-bottom:1px solid var(--amber-line);color:var(--amber);font-size:13px;font-weight:500}
+.paststrip button{margin-left:auto}
+.paststrip[hidden]{display:none}
+.status.pastv{border-left-color:var(--amber-mark)}
+/* AI reader before/after (help) */
+.aib{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0;background:var(--surface)}
+.aib-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.aib-g{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.aib-k{font-size:12px;font-weight:600;color:#475467;margin:4px 0 6px}
+.aib blockquote{margin:0;padding:10px 12px;background:#F9FAFB;border-left:3px solid #D0D5DD;border-radius:4px;font-size:12.5px;line-height:19px;color:#344054}
+.aib-t{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.aib-t li{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chipx{display:inline-block;padding:2px 8px;border-radius:10px;background:var(--hov);color:var(--hov-ink);font-size:12.5px;font-weight:600}
+.aib-s{flex-basis:100%;font-size:11.5px;color:#667085;line-height:16px}
+.aib-s mark{background:#FEF0C7;color:inherit;padding:0 1px}
+.aib-p1{margin:0;padding-left:18px;font-size:12.5px;color:#667085}
+.aib-d{margin:0 0 6px;padding-left:18px;font-size:12.5px}
+.aib-x{width:100%;border-collapse:collapse;font-size:12.5px}
+.aib-x th,.aib-x td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.aib-x .num{text-align:right}
+.aib-n{margin-top:8px;color:#475467}
+.aib-honest{border:1px solid var(--amber-line);background:var(--amber-fill);border-radius:10px;padding:12px 14px;margin:12px 0}
+.aib-honest p{margin:6px 0 0;font-size:13px}
+.aib-steps li{margin:4px 0}
+@media (max-width:900px){.aib-g{grid-template-columns:1fr}#asof-pop{right:8px;left:8px;width:auto}}
+
+/* ===== round 3 slice 2: analytics on Recalls, Changes, Cost, Sources ===== */
+.wrap.an{overflow:auto;flex:1;min-height:0}
+.wrap.an > .card,.wrap.an > .cols,#s-cost .wrap > .card,#s-sources .wrap > .card{flex:0 0 auto}
+#s-cost .wrap,#s-sources .wrap{overflow:auto}
+#s-cost .ccols{flex:0 0 auto;height:560px}
+.anbody{padding:12px 16px 8px;overflow-x:auto}
+.anchart{display:block;width:100%;height:auto;min-width:640px}
+.anfoot{margin:6px 0 0}
+.anleg{display:inline-flex;gap:12px;margin-right:12px;font-size:12px;color:#475467;align-items:center}
+.anleg i,.stg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.ctiles.an6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.heat{border-collapse:separate;border-spacing:2px;width:100%;font-size:12px}
+.heat th{font-weight:500;color:#667085;font-size:11px;padding:2px 0;text-align:center}
+.heat td{text-align:center;height:24px;border-radius:3px;position:relative;font-variant-numeric:tabular-nums}
+.heat td.k{text-align:left;background:none;padding-right:8px;white-space:nowrap;font-weight:500}
+.heat td.num{background:none;text-align:right}
+.heat .fdot{position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:#D92D20}
+.hbar{display:grid;grid-template-columns:170px 1fr 40px 90px;align-items:center;gap:10px;padding:4px 0;font-size:13px}
+.hbar .hb{height:10px;background:#F2F4F7;border-radius:5px;overflow:hidden}
+.hbar .hb i{display:block;height:100%;background:#1849A9;border-radius:5px}
+.hbar b{text-align:right;font-variant-numeric:tabular-nums}
+.hl1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stg{display:flex;flex-wrap:wrap;gap:16px;padding:4px 16px 12px;font-size:12.5px;color:#344054;align-items:center}
+.stg b{margin-left:6px;font-weight:600}.stg small{margin-left:4px;color:#667085}
+.pastnote{margin:-4px 0 12px;padding:8px 12px;border-radius:8px;background:var(--amber-fill);border:1px solid var(--amber-line);color:var(--amber);font-size:13px;font-weight:500}
+.decide .btn[disabled]{opacity:.5;cursor:not-allowed}
+#s-recalls .md[hidden],#r-trends[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+
+<nav class="rail" aria-label="Screens">
+  <div class="brand" aria-hidden="true"><svg viewBox="0 0 30 30"><rect x="2" y="2" width="26" height="26" rx="7" fill="#53B1FD"/><path d="M7 15h4.5l2.2-5.5 3.6 11 2.2-5.5H23" stroke="#0C1D2E" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <a href="#overview" data-nav="overview"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg>Overview<span class="badge" data-badge="overview" hidden></span></a>
+  <a href="#recalls" data-nav="recalls"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>Recalls<span class="badge" data-badge="recalls" hidden></span></a>
+  <a href="#signals" data-nav="signals"><svg class="i" viewBox="0 0 24 24"><path d="M3 19h18"/><path d="M6 16v-5M10 16V6M14 16V9M18 16v-3"/></svg>Side effects<span class="badge" data-badge="signals" hidden></span></a>
+  <a href="#changes" data-nav="changes"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Changes<span class="badge" data-badge="changes" hidden></span></a>
+  <a href="#timeline" data-nav="timeline"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h18"/><circle cx="7" cy="12" r="2"/><circle cx="14" cy="12" r="2"/><path d="M7 5v3M14 16v3M19 7v10"/></svg>Timeline</a>
+  <a href="#drug" data-nav="drug"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Drugs</a>
+  <a href="#report" data-nav="report"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6M9 7h3"/></svg>Report</a>
+  <div class="grow"></div>
+  <a href="#cost" data-nav="cost"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8M16 7.5l-3 8"/></svg>Cost</a>
+  <a href="#sources" data-nav="sources"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>Sources</a>
+  <a href="#help" data-nav="help"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.6M12 16.8v.4"/></svg>Help</a>
+</nav>
+
+<div class="main">
+  <header class="bar">
+    <span class="prod">Medication Safety Signal Monitor</span>
+    <button class="q" data-h="" id="bar-q" aria-label="About this screen">?</button>
+    <h1 id="bar-title">Overview</h1>
+    <span id="bar-extra"></span>
+    <div class="right">
+      <a class="chip amber" href="#sources" id="age-chip"></a>
+      <span class="chip" id="sched-chip"></span>
+      <span id="asof-reset-w"></span>
+      <button class="chip asof" id="asof-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="asof-pop"></button>
+    </div>
+  </header>
+  <div class="paststrip" id="paststrip" hidden></div>
+  <div id="asof-pop" role="dialog" aria-label="As-of date" hidden></div>
+
+  <!-- ============ OVERVIEW ============ -->
+  <section class="screen" id="s-overview">
+    <div class="ov">
+      <div class="ov-top">
+        <div class="card status" id="status"></div>
+        <div class="card kpis">
+          <div class="hd"><button class="q" data-h="kpis" aria-label="About key numbers">?</button><h2>Key numbers</h2><span class="aside f12 mute3" id="kpi-asof"></span></div>
+          <div class="kgrid" id="kgrid"></div>
+        </div>
+      </div>
+      <div class="ov-main">
+        <div class="card">
+          <div class="hd"><button class="q" data-h="grid" aria-label="About formulary grid">?</button><h2>Formulary</h2><span class="f13 mute">13 drugs</span>
+            <span class="aside legend"><span><span class="tx-red">●</span> Class I</span><span><span style="color:var(--amber-mark)">▲</span> Class II</span><span>Class III</span><span><span class="care">i</span> Read with care</span></span></div>
+          <div class="body">
+            <table class="mx">
+              <colgroup><col style="width:124px"><col style="width:244px"><col><col style="width:64px"><col style="width:178px"></colgroup>
+              <thead><tr><th>Drug</th><th>Recalls</th><th>Top side effect, not on label</th><th class="num">≥ N×</th><th>Next step</th></tr></thead>
+              <tbody id="mx"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="hd"><button class="q" data-h="highlights" aria-label="About highlights">?</button><h2>Highlights</h2><span class="aside f12 mute3">Generated at load</span></div>
+          <div class="body"><div id="hl"></div>
+            <div class="trend"><div class="hd"><button class="q" data-h="trend" aria-label="About recall trend">?</button><h3 class="f13 w6" style="font-size:13px">Formulary recalls by FDA report month</h3><a class="aside f12 w5" href="#timeline">Timeline</a></div><div id="trend"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RECALLS ============ -->
+  <section class="screen" id="s-recalls">
+    <div class="qbar" id="qbar-recalls"></div>
+    <div class="md">
+      <div class="list" id="r-list"></div>
+      <div class="detail" id="r-detail" aria-live="polite"></div>
+    </div>
+    <div class="wrap an" id="r-trends" hidden></div>
+  </section>
+
+  <!-- ============ SIDE EFFECTS ============ -->
+  <section class="screen" id="s-signals">
+    <div class="qbar" id="qbar-signals"></div>
+    <div class="md">
+      <div class="list" id="s-list"></div>
+      <div class="detail" id="s-detail" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ============ CHANGES ============ -->
+  <section class="screen" id="s-changes">
+    <div class="wrap an" id="chg"></div>
+  </section>
+
+  <!-- ============ DRUGS ============ -->
+  <section class="screen" id="s-timeline">
+    <div class="wrap">
+      <div class="card"><div class="hd"><h2>As of date</h2><button class="q" data-h="tl-asof" aria-label="About as-of date">?</button><span class="aside f12 mute3">Drag or jump · numbers recompute</span></div><div id="tl-top"></div></div>
+      <div class="card"><div class="hd"><h2>Reports and recalls by week</h2><button class="q" data-h="tl-chart" aria-label="About weekly chart">?</button><span class="aside legend"><span><i class="lg" style="background:#1849A9"></i>FAERS reports received</span><span>Recalls (lower lane):</span><span style="color:#D92D20">●</span> Class I <span style="color:#DC6803">▲</span> Class II <span style="color:#98A2B3">●</span> Class III</span></div><div class="tlchart" id="tl-chart"></div></div>
+      <div class="cols">
+        <div class="card"><div class="hd"><h2>Selected week</h2><button class="q" data-h="tl-week" aria-label="About selected week">?</button><span class="aside f12 mute3">Click a bar</span></div><div id="tl-week"></div></div>
+        <div class="card"><div class="hd"><h2>Spikes</h2><button class="q" data-h="tl-spikes" aria-label="About spikes">?</button><span class="aside f12 mute3">Week &gt; 3× median</span></div><div class="body"><table><thead><tr><th>Drug</th><th>Week of</th><th class="num">Reports</th><th class="num">× median</th><th>Cause</th></tr></thead><tbody id="tl-spikes"></tbody></table></div></div>
+      </div>
+      <div class="card"><div class="hd"><h2>Report rate by drug</h2><button class="q" data-h="tl-drugs" aria-label="About report rate by drug">?</button><span class="aside f12 mute3">FAERS · received · Jan–Jun 2026</span></div>
+        <div class="body"><table><thead><tr><th>Drug</th><th>Jan–Jun</th><th class="num">Jun</th><th>Jun vs before</th><th class="num">Total</th><th>Last report</th></tr></thead><tbody id="tl-drugs"></tbody></table></div></div>
+    </div>
+  </section>
+  <section class="screen" id="s-drug">
+    <div class="wrap">
+      <div class="card">
+        <div class="hd"><button class="q" data-h="lookup" aria-label="About drug lookup">?</button><h2>Drug lookup</h2></div>
+        <div style="padding:12px 16px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;gap:8px;align-items:center"><input id="dq" list="dlist" placeholder="Drug name" autocomplete="off" style="height:36px;width:320px;border:1px solid var(--line-2);border-radius:6px;padding:0 10px;font:inherit"><datalist id="dlist"></datalist></div>
+          <div id="dchips" style="display:flex;flex-wrap:wrap;gap:6px" role="group" aria-label="Formulary drugs"></div>
+        </div>
+      </div>
+      <div id="dans"></div>
+    </div>
+  </section>
+
+  <!-- ============ REPORT ============ -->
+  <section class="screen" id="s-report">
+    <div class="wrap">
+      <div class="cols">
+        <div class="card"><div class="hd"><button class="q" data-h="rep-recalls" aria-label="About recall figures">?</button><h2>Recalls</h2></div><div class="kvl" id="rep-r"></div></div>
+        <div class="card"><div class="hd"><button class="q" data-h="rep-signals" aria-label="About side-effect figures">?</button><h2>Side effects not on label</h2></div><div class="kvl" id="rep-s"></div></div>
+      </div>
+      <div class="card">
+        <div class="hd"><button class="q" data-h="minutes" aria-label="About minutes">?</button><h2>Lines for the minutes</h2><span class="aside"><button class="btn sm" onclick="window.print()">Print / PDF</button></span></div>
+        <table><thead><tr><th>Item</th><th>Status</th><th>Source</th></tr></thead><tbody id="minutes"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COST ============ -->
+  <section class="screen" id="s-cost">
+    <div class="wrap" style="flex:1;min-height:0">
+      <div class="card">
+        <div class="hd"><button class="q" data-h="cost-sum" aria-label="About cost summary">?</button><h2>Cost summary</h2><span class="aside f12 mute3">Compute-s · estimate from job records</span></div>
+        <div class="ctiles" id="ctiles"></div>
+      </div>
+      <div class="card"><div class="hd"><button class="q" data-h="cost-day" aria-label="About cost per day">?</button><h2>Cost per day</h2><span class="aside f12 mute3">Compute-s by stage · estimate</span></div><div id="cday"></div></div>
+      <div class="card"><div class="hd"><h2>AI label reader</h2><button class="q" data-h="ai-cost" aria-label="About AI label reader cost">?</button><span class="aside"><span class="st plain">Costliest pipeline</span><button class="btn sm" id="ai-runs">9 runs</button></span></div><div class="ctiles ai" id="ai-tiles"></div></div>
+      <div class="ccols">
+        <div class="card">
+          <div class="hd"><button class="q" data-h="loads" aria-label="About loads">?</button><h2>Loads</h2><span class="f13 mute" id="loads-n"></span>
+            <span class="aside"><span class="seg" role="group" aria-label="Sort loads"><button data-sort="cost" aria-pressed="true">Cost ↓</button><button data-sort="new" aria-pressed="false">Newest</button></span>
+            <span class="seg" role="group" aria-label="Filter loads"><button data-lf="all" aria-pressed="true">All</button><button data-lf="new" aria-pressed="false">New data</button><button data-lf="hand" aria-pressed="false">By hand</button></span></span></div>
+          <div class="body"><table><thead><tr><th>Load</th><th>Trigger</th><th class="num">Pipelines</th><th>Costliest pipeline</th><th class="num">Compute-s</th><th><span class="sr" style="position:absolute;left:-9999px">Map</span></th></tr></thead><tbody id="loads"></tbody></table></div>
+        </div>
+        <div class="ccol-r">
+        <div class="card" style="flex:0 0 auto">
+          <div class="hd"><button class="q" data-h="savings" aria-label="About savings">?</button><h2>Savings from change-aware runs</h2></div>
+          <div class="kvl" id="savings"></div>
+          <div class="rate"><label for="rate">$ per compute-hour</label><input id="rate" inputmode="decimal" placeholder="Contract rate" title="1 compute-hour = 3,600 compute-s. No public rate: enter the contract rate."><span class="mute3 f12" id="rate-out">Set a contract rate to see $</span></div>
+        </div>
+        <div class="card" style="flex:1;min-height:0">
+          <div class="hd"><button class="q" data-h="pipes" aria-label="About pipelines">?</button><h2>Pipelines, all loads</h2><span class="aside f12 mute3">Total compute-s</span></div>
+          <div class="body"><table><thead><tr><th>Pipeline</th><th>Type</th><th class="num">Runs</th><th class="num">Compute-s</th></tr></thead><tbody id="pipes"></tbody></table></div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SOURCES ============ -->
+  <section class="screen" id="s-sources">
+    <div class="wrap">
+      <div class="card">
+        <div class="hd"><button class="q" data-h="sources" aria-label="About sources">?</button><h2>Sources</h2><span class="aside" id="src-over"></span></div>
+        <table><thead><tr><th>Source</th><th>Publisher</th><th>Gives</th><th>Cycle</th><th>Newest inside</th><th>Last loaded</th><th>Status</th><th>Next expected</th><th></th></tr></thead><tbody id="src"></tbody></table>
+      </div>
+      <div class="card"><div class="hd"><button class="q" data-h="fresh" aria-label="About data age per source">?</button><h2>Data age per source</h2><span class="aside f12 mute3">8 weeks to the as-of date</span></div><div id="fresh"></div></div>
+      <div class="card">
+        <div class="hd"><button class="q" data-h="audit" aria-label="About decision history">?</button><h2>Decision history</h2><span class="aside"><span class="ex">Example</span></span></div>
+        <table><thead><tr><th>When</th><th>Who</th><th>Item</th><th>Action</th><th>Based on</th></tr></thead><tbody>
+          <tr><td>26 Nov 08:10</td><td>Safety officer</td><td><a href="#recalls/D-0788-2026">D-0788-2026</a></td><td>Opened</td><td>FDA recall record</td></tr>
+          <tr><td>25 Nov 15:40</td><td>Safety officer</td><td><a href="#recalls/D-0094-2024">D-0094-2024</a></td><td>Returned · closed</td><td>Checklist</td></tr>
+          <tr><td>24 Nov 09:05</td><td>Safety officer</td><td><a href="#recalls/D-0094-2024">D-0094-2024</a></td><td>Affects stock</td><td>Formulary match · 1 product</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HELP ============ -->
+  <section class="screen" id="s-help">
+    <div class="help">
+      <nav class="hnav" aria-label="Help topics"><input id="hq" placeholder="Search help" aria-label="Search help"><div id="hnav"></div></nav>
+      <div class="hart" id="hart"></div>
+    </div>
+  </section>
+</div>
+</div>
+
+<div id="pop" role="dialog" hidden></div>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Load detail"></aside>
+<div class="modal" id="modal" hidden role="dialog" aria-label="Add drug"></div>
+<div id="toast" hidden role="status"></div>
+
+<script src="help-shots/shots.js"></script>
+<script src="help-guide.js"></script>
+<script src="analytics-review/ai_examples.js"></script>
+<script src="help-ai.js"></script>
+<script src="tour.js"></script>
+<script src="data.js"></script>
+<script src="asof.js"></script>
+<script src="loads.js"></script>
+<script>
+/* =================== constants (would come from the ontology at load) =================== */
+const R = window.RECALLS, S = window.SIGNALS, LOADS = window.LOADS, GRAPH = window.GRAPH;
+const TODAY = '2026-11-26';
+const DRUGS = ['fentanyl','morphine','oxycodone','hydrocodone','hydromorphone','methadone','tramadol','buprenorphine','semaglutide','liraglutide','dulaglutide','tirzepatide','exenatide'];
+const GLP1 = ['semaglutide','liraglutide','dulaglutide','tirzepatide','exenatide'];
+const OPI = DRUGS.filter(d=>!GLP1.includes(d));
+const NAION = 'semaglutide-optic-ischaemic-neuropathy';
+const FDA_ACTED = {[NAION]:{iso:'2026-11-09', date:'9 Nov', what:'FDA label change, all GLP-1 drugs', label:'Newest label 3 Nov · before the change', src:'https://www.fda.gov/drugs/drug-safety-communications/fda-requires-safety-labeling-changes-glucagon-peptide-1-receptor-agonists-glp-1-ras-due-potential'}};  // FDA Drug Safety Communication 9 Nov 2026 (verified 27 Nov, docs/12-research)
+const NATIONWIDE = 126;  // active drug recalls in the 5 Nov openFDA pull (all drugs)
+const ILLNESS = ['morphine-ewing-s-sarcoma','morphine-gastric-cancer','hydrocodone-gastric-cancer','fentanyl-microcephaly'];
+const SOURCES = [
+  {name:'Drug labels', pub:'DailyMed · National Library of Medicine (NIH)', gives:'Label text', cycle:'Daily', cycleD:1, newest:'Label 3 Nov', last:'2026-11-10', url:'https://dailymed.nlm.nih.gov/'},
+  {name:'Recalls', pub:'openFDA · U.S. Food and Drug Administration', gives:'Recalls, class, reason', cycle:'Weekly', cycleD:7, newest:'Reported 21 Oct', last:'2026-11-05', url:'https://open.fda.gov/apis/drug/enforcement/'},
+  {name:'Drug names', pub:'RxNorm · National Library of Medicine (NIH)', gives:'Names and product codes', cycle:'Monthly', cycleD:31, newest:'Products and names', last:'2026-11-05', url:'https://www.nlm.nih.gov/research/umls/rxnorm/'},
+  {name:'Side-effect reports', pub:'FAERS · U.S. Food and Drug Administration', gives:'Reports sent to FDA', cycle:'Quarterly', cycleD:92, newest:'Jan–Jun 2026', last:'2026-11-04', url:'https://www.fda.gov/drugs/surveillance/fdas-adverse-event-reporting-system-faers'}
+];
+const CASE_DONE = {'D-0094-2024':'25 Nov'};
+const CASE_DONE_ISO = {'D-0094-2024':'2026-11-25'};   // example closed case
+const SHORT = {'fentanyl-trigemino-cardiac-reflex':'Sudden slow heart rate','oxycodone-shrinking-lung-syndrome':'Lung shrinking (rare)','buprenorphine-cardio-respiratory-distress':'Heart and breathing distress','liraglutide-diabetic-metabolic-decompensation':'Blood sugar out of control',[NAION]:'Eye nerve damage (NAION)'};
+const CLS = {1:{n:'Class I',due:'Due today',tone:'red',sh:'●'},2:{n:'Class II',due:'Due 3 Dec',tone:'amber',sh:'▲'},3:{n:'Class III',due:'Due 26 Dec',tone:'plain',sh:''}};
+
+/* =================== helpers =================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const FULL = 'Full rebuild';
+const typeTag = t => t===FULL ? '<span class="st plain">Full rebuild</span>' : `<span class="st inc">↻ ${t}</span>`;
+const lastPull = () => LOADS.filter(l=>l.new).map(l=>l.day).sort().pop();
+const careMark = w => w.length ? ` <span class="care" title="${esc(w.join(' · '))}" aria-label="Read with care: ${esc(w.join(', '))}">i</span>` : '';
+const dmy = iso => { const d=new Date(iso.slice(0,10)+'T12:00:00'); return d.getDate()+' '+d.toLocaleString('en-GB',{month:'short'}); };
+const days = (a,b) => Math.round((Date.parse(b+'T12:00:00')-Date.parse(a+'T12:00:00'))/864e5);
+const nm = s => SHORT[s.key] || (s.gloss ? cap(s.gloss) : s.rx);
+const stc = c => `<span class="st ${CLS[c].tone}">${CLS[c].sh?CLS[c].sh+' ':''}${CLS[c].n}</span>`;
+const q = (id,label) => `<button class="q" data-h="${id}" aria-label="About ${esc(label)}">?</button>`;
+const fdaRecall = id => 'https://api.fda.gov/drug/enforcement.json?search=recall_number:%22'+id+'%22';
+const dmSearch = d => 'https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query='+encodeURIComponent(d);
+
+/* =================== AS-OF DATE (A042, D067): one date drives every date-aware screen =================== */
+// Event time: recalls open on D = report <= D and (no end or end > D)  [exact, all 900 recalls for the 13 drugs]
+// FAERS: a quarter counts only from its publish date (file time, estimate)   [side effects ≈: today's labels]
+const AD = window.ASOF_DATA;
+const RIV = AD.recalls.map(a=>({id:a[0],drug:a[1],cls:a[2],start:a[3],classified:a[4],report:a[5],end:a[6],f:a[7],name:a[8],event:a[9],firm:a[10],reasonCat:a[11],reason:a[12],product:a[13]}));
+const RBYID = Object.fromEntries(R.map(r=>[r.id,r]));
+const ASOF_MIN = '2019-01-01';
+const isoAdd = (d,n) => new Date(Date.parse(d+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
+const dY = iso => { const d=new Date(iso+'T12:00:00'); return d.toLocaleString('en-GB',{weekday:'short'})+' '+d.getDate()+' '+d.toLocaleString('en-GB',{month:'short'})+' '+d.getFullYear(); };
+let ASOF = (()=>{ try{ const v=new URLSearchParams(location.search).get('asof'); if(v && /^\d{4}-\d{2}-\d{2}$/.test(v) && v>=ASOF_MIN && v<=TODAY) return v; }catch(e){} return TODAY; })();
+const DATE_SCREENS = ['overview','timeline','recalls','changes','cost','sources'];   // slices 1-2; others show today with a strip
+function recallsOn(D, formOnly){ return RIV.filter(r=>(!formOnly||r.f) && r.report<=D && (!r.end||r.end>D)); }
+function sigOn(D){
+  const qs = Object.keys(AD.faersPublished).filter(k=>AD.faersPublished[k]<=D).sort();
+  if(!qs.length) return {list:[], q:null};
+  const qk = qs[qs.length-1], TS = window.TL && window.TL.signals;
+  if(qk==='2026q2' || !TS) return {list:S, q:qk};
+  return {q:qk, list:S.filter(x=>{ const a=TS[x.key]&&TS[x.key].asOfQuarter&&TS[x.key].asOfQuarter[qk]; return a && a.n>=3 && a.ic025>0; })
+                       .map(x=>{ const a=TS[x.key].asOfQuarter[qk]; return {...x, x:a.x, n:a.n}; })};
+}
+function view(D){
+  const fr = recallsOn(D,true).map(r=>({...r, short:(RBYID[r.id]&&RBYID[r.id].short)||r.name||r.id}));
+  const sg = sigOn(D);
+  return {D, past:D!==TODAY, R:fr, S:sg.list, q:sg.q, all:recallsOn(D,false).length};
+}
+const lastPullOn = D => LOADS.filter(l=>l.new && l.day<=D).map(l=>l.day).sort().pop() || null;
+const reviewedOn = (ids,D) => ids.filter(id=>DECIDED[id] && DECIDED[id].day===D).length;
+const decidedBy = (ids,D) => ids.filter(id=>(DECIDED[id] && DECIDED[id].day<=D) || (CASE_DONE_ISO[id] && CASE_DONE_ISO[id]<=D)).length;
+const TAGS = {x:['Exact','Taken from source dates'], a:['≈ Approx','FAERS by publish date · today\'s labels'], t:['Today only','History not stored']};
+const tg = (k,V) => V.past ? `<span class="tg ${k}" title="${TAGS[k][1]}">${TAGS[k][0]}</span>` : '';
+let asofRaf = 0, asofUrlT = 0;
+function setAsof(D, src){
+  if(!D) return; if(D>TODAY) D=TODAY; if(D<ASOF_MIN) D=ASOF_MIN;
+  if(D===ASOF && src!=='force') return;
+  ASOF = D; asofSrc = src||'';
+  if(!asofRaf) asofRaf = requestAnimationFrame(()=>{ asofRaf=0; const t=performance.now(); route(); window.ASOF_MS = +(performance.now()-t).toFixed(1); });
+  clearTimeout(asofUrlT);
+  asofUrlT = setTimeout(()=>{ try{ history.replaceState(null,'',(ASOF===TODAY?location.pathname:location.pathname+'?asof='+ASOF)+location.hash); }catch(e){} }, 250);
+}
+let asofSrc = '';
+const CAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+const SLIDE_DAYS = 365;
+function asofJumps(){
+  const lastLoad = LOADS.map(l=>l.day).sort().pop();
+  return {
+    back:[['Today',0],['Yesterday',1],['10 d ago',10],['2 mo ago',61],['6 mo ago',183],['1 yr ago',365]],
+    ev:[['Last load',lastLoad],['FAERS Q2 out',AD.faersPublished['2026q2']],['FAERS Q1 out',AD.faersPublished['2026q1']],['FDA NAION action',FDA_ACTED[NAION].iso]],
+  };
+}
+function renderAsofBar(){
+  const V = view(ASOF), b=$('asof-btn');
+  b.classList.toggle('past', V.past);
+  b.innerHTML = CAL + (V.past ? `Past view · ${dY(ASOF)}` : `As of · ${dY(ASOF)}`);
+  b.setAttribute('aria-label', (V.past?'Past view, ':'As of ')+dY(ASOF)+'. Change date');
+  $('asof-reset-w').innerHTML = V.past ? '<button class="chip reset" id="asof-reset" aria-label="Back to today">↺ Today</button>' : '';
+  if($('asof-reset')) $('asof-reset').onclick = ()=>setAsof(TODAY);
+  const n = (location.hash.replace('#','')||'overview').split('/')[0];
+  const ps = $('paststrip');
+  ps.hidden = !(V.past && !DATE_SCREENS.includes(n));
+  if(!ps.hidden) ps.innerHTML = `<span>▲ Past view on Overview, Recalls, Changes, Timeline, Cost, Sources</span><span class="mute">This screen shows today</span><button class="chip reset" onclick="setAsof(TODAY)">↺ Today</button>`;
+  if(!$('asof-pop').hidden) syncAsofPop();
+}
+function buildAsofPop(){
+  const J = asofJumps();
+  $('asof-pop').innerHTML = `
+    <div class="ap-top"><span class="f12 mute w5">As of</span><b id="ap-d"></b><input type="date" id="ap-in" min="${ASOF_MIN}" max="${TODAY}" aria-label="Pick a date"></div>
+    <span class="f12 mute3" id="ap-back"></span>
+    <input type="range" id="ap-r" min="0" max="${SLIDE_DAYS}" step="1" aria-label="Drag to change date">
+    <div class="ap-ax"><span>${dmy(isoAdd(TODAY,-SLIDE_DAYS))} ${isoAdd(TODAY,-SLIDE_DAYS).slice(0,4)}</span><span>Today</span></div>
+    <div class="ap-row" role="group" aria-label="Step">${[[-7,'◀ 1 wk'],[-1,'◀ 1 d'],[1,'1 d ▶'],[7,'1 wk ▶']].map(([n,l])=>`<button data-st="${n}">${l}</button>`).join('')}</div>
+    <p class="ap-l">Jump back</p><div class="ap-row" role="group" aria-label="Jump back">${J.back.map(([l,n])=>`<button data-bk="${n}">${l}</button>`).join('')}</div>
+    <p class="ap-l">Events</p><div class="ap-row" role="group" aria-label="Events">${J.ev.map(([l,d])=>`<button data-ev="${d}" title="${dY(d)}">${l} · ${dmy(d)}</button>`).join('')}</div>
+    <div class="ap-leg"><span><span class="tg">Exact</span> source dates</span><span><span class="tg a">≈ Approx</span> today's labels</span><span><span class="tg t">Today only</span> no history</span></div>`;
+  const r=$('ap-r');
+  r.oninput = ()=>setAsof(isoAdd(TODAY, +r.value-SLIDE_DAYS),'slider');
+  $('ap-in').onchange = e=>{ if(e.target.value) setAsof(e.target.value,'input'); };
+  $('asof-pop').querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>setAsof(isoAdd(ASOF,+x.dataset.st)));
+  $('asof-pop').querySelectorAll('[data-bk]').forEach(x=>x.onclick=()=>setAsof(isoAdd(TODAY,-x.dataset.bk)));
+  $('asof-pop').querySelectorAll('[data-ev]').forEach(x=>x.onclick=()=>setAsof(x.dataset.ev));
+}
+function syncAsofPop(){
+  const back = days(ASOF, TODAY);
+  $('ap-d').textContent = dY(ASOF);
+  $('ap-back').textContent = back ? back+' d before today' : 'Today';
+  if(asofSrc!=='input') $('ap-in').value = ASOF;
+  if(asofSrc!=='slider') $('ap-r').value = Math.max(0, SLIDE_DAYS-back);
+  $('asof-pop').querySelectorAll('[data-bk]').forEach(x=>x.setAttribute('aria-pressed', String(+x.dataset.bk===back)));
+  $('asof-pop').querySelectorAll('[data-ev]').forEach(x=>x.setAttribute('aria-pressed', String(x.dataset.ev===ASOF)));
+}
+function toggleAsofPop(open){
+  const p=$('asof-pop'), b=$('asof-btn'); open = open==null ? p.hidden : open;
+  if(open){ if(!p.firstChild) buildAsofPop(); asofSrc=''; syncAsofPop(); p.hidden=false; b.setAttribute('aria-expanded','true'); $('ap-r').focus(); }
+  else { p.hidden=true; b.setAttribute('aria-expanded','false'); }
+}
+document.addEventListener('click', e=>{
+  if(e.target.closest('#asof-btn')){ toggleAsofPop(); return; }
+  if(!$('asof-pop').hidden && !e.target.closest('#asof-pop')) toggleAsofPop(false);
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !$('asof-pop').hidden){ toggleAsofPop(false); $('asof-btn').focus(); } });
+
+
+/* =================== per-viewer state (read / reviewed) — prototype only =================== */
+const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem('E.'+k)) ?? d; }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem('E.'+k, JSON.stringify(v)); }catch(e){} } };
+let READ = new Set(store.get('read',[]));
+let DECIDED = store.get('decided',{});           // id -> {d: decision, day}
+const URGENT = { recalls: R.filter(r=>r.cls===1).map(r=>r.id), signals: Object.keys(FDA_ACTED), changes: ['chg-2026-11-10-tramadol'] };
+const unread = k => URGENT[k].filter(id=>!READ.has(id));
+function markRead(id){ if(!READ.has(id)){ READ.add(id); store.set('read',[...READ]); badges(); } }
+function badges(){
+  const n = {recalls:unread('recalls').length, signals:unread('signals').length, changes:unread('changes').length};
+  n.overview = n.recalls + n.signals + n.changes;
+  document.querySelectorAll('[data-badge]').forEach(b=>{ const v=n[b.dataset.badge]; b.textContent=v; b.hidden=!v; b.setAttribute('aria-label', v+' unread'); });
+}
+const reviewedToday = ids => ids.filter(id=>DECIDED[id] && DECIDED[id].day===TODAY).length;
+
+/* =================== buildSummary(): every changing word on screen comes from here =================== */
+function buildSummary(V){
+  V = V || view(TODAY);
+  const D = V.D, RR = V.R, SS = V.S;
+  const c1 = RR.filter(r=>r.cls===1);
+  const lastLoad = lastPullOn(D);
+  const age = lastLoad ? days(lastLoad, D) : null;
+  const overdue = SOURCES.filter(s=>s.last<=D && days(s.last,D) > s.cycleD);
+  const per = DRUGS.map(d=>[d, RR.filter(r=>r.drug===d).length]).sort((a,b)=>b[1]-a[1]);
+  const fda = SS.filter(s=>FDA_ACTED[s.key] && FDA_ACTED[s.key].iso<=D);
+  const single = SS.filter(s=>s.share>=50);
+  const H = [];
+  if(per[0][1]) H.push({id:'H1', lab:'Most recalls', val:`${cap(per[0][0])} · ${per[0][1]}`, sub:[1,2,3].map(c=>{const n=RR.filter(r=>r.drug===per[0][0]&&r.cls===c).length; return n?n+' '+CLS[c].n:'';}).filter(Boolean).join(' · '), href:'#recalls'});
+  if(fda.length) H.push({id:'H2', lab:'FDA action, not on label', val:fda.length, sub:`${nm(fda[0])} · ${FDA_ACTED[fda[0].key].date}`, href:'#signals/'+fda[0].key, tone:'amber'});
+  if(lastLoad) H.push({id:'H3', lab:'Newest data pull', val:age+' d ago', sub:`${dmy(lastLoad)} · ${overdue.length} of ${SOURCES.length} sources overdue`, href:'#sources', tone: overdue.length?'amber':null});
+  else H.push({id:'H3', lab:'Newest data pull', val:'None yet', sub:'First load 4 Nov 2026', href:'#sources'});
+  const oldest = RR.slice().sort((a,b)=>a.report.localeCompare(b.report))[0];
+  if(oldest) H.push({id:'H8', lab:'Oldest open recall', val:new Date(oldest.report+'T12:00:00').toLocaleString('en-GB',{month:'short',year:'numeric'}), sub:`${cap(oldest.drug)} · ${oldest.id}`, href:'#recalls/'+oldest.id});
+  if(single.length && !V.past) H.push({id:'H4', lab:'One company ≥ 50% of reports', val:`${single.length} / ${SS.length}`, sub:'Side effects to read with care', href:'#signals'});
+  const op = RR.filter(r=>OPI.includes(r.drug)).length;
+  if(RR.length) H.push({id:'H6', lab:'Opioid / GLP-1 recalls', val:`${op} / ${RR.length-op}`, sub:`${RR.length} on formulary`, href:'#recalls'});
+  return {c1, age, lastLoad, overdue, H};
+}
+function pipeTotals(){
+  const m = {};
+  LOADS.forEach(l=>l.pipes.forEach(p=>{ const k=p.t; m[k]=m[k]||{t:k,name:p.name,type:p.type,cs:0,runs:0}; m[k].cs+=p.cs; m[k].runs++; }));
+  return Object.values(m).sort((a,b)=>b.cs-a.cs);
+}
+
+/* =================== HELP: one source for popovers and the guide =================== */
+const HELP = {
+  start:{g:'Quick start', t:'First 5 minutes', s:'Five steps to clear the morning queue.', l:`<ol><li>Overview: read the status block. Red means a Class I recall needs a stock check today.</li><li>Open the red rail badges first. A badge counts urgent items not opened yet.</li><li>Recalls: open each item, check the FDA record, set <b>Affects stock</b>, <b>No match</b> or <b>Can't tell yet</b>.</li><li>Side effects: start with "FDA action". Set <b>No action</b>, <b>Watch</b> or <b>To committee</b>.</li><li>Report: print the month's lines for the committee.</li></ol>`},
+  overview:{g:'Screens', t:'Overview', s:'Today at a glance: urgent recalls, key numbers, formulary grid, highlights.', l:'<p>The status block shows open Class I recalls. Key numbers count the queues. The formulary grid shows each drug\'s recalls and strongest side effect. Highlights are rules run on the data at each load.</p>'},
+  status:{g:'Screens', t:'Status block', s:'Open Class I recalls and their products. Red when any is open.', l:'<p>Generated by rule S1: the count of open Class I recalls that match a formulary product, with one chip per product. With none open, the block turns green.</p>'},
+  kpis:{g:'Screens', t:'Key numbers', s:'Counts for each queue and the age of the data.', l:'<p>Each number links to its list. "Reviewed today" counts items with a decision today. "Data age" is days since the newest load of any source.</p>'},
+  grid:{g:'Screens', t:'Formulary grid', s:'Each formulary drug with its recalls and its strongest side effect not on the label.', l:'<p>Rows are the 13 formulary drugs, grouped as opioids and GLP-1 drugs. ▲ after a side effect means: read with care. Hover it for the reason. Click a row to open the drug.</p>'},
+  highlights:{g:'Screens', t:'Highlights', s:'Rule-based facts computed at each load. No hand-written text.', l:'<p>Each tile is one rule (H1–H7) run over recalls, side effects, sources and the load ledger. A rule with nothing to show is hidden. Rules are listed in UI-COPY-RULES.md.</p>'},
+  queue:{g:'Screens', t:'Queue bar', s:'Unread, reviewed today and decided for this list.', l:'<p><b>Unread</b>: urgent items not opened yet; the rail badge shows the same count. <b>Reviewed today</b>: items with a decision today. <b>Decided</b>: items with any decision, out of the list total.</p>'},
+  recalls:{g:'Screens', t:'Recalls', s:'Active FDA recalls that match a formulary product.', l:'<p>Sorted by class. Open one to see the FDA record, the formulary match and the checklist. Set a decision to count it as reviewed.</p>'},
+  'fda-record':{g:'Screens', t:'FDA record', s:'The recall as the FDA published it, word for word.', l:'<p>Product and reason are the FDA\'s own text. The source link opens the FDA record for this recall number.</p>'},
+  match:{g:'Screens', t:'Formulary match', s:'Which formulary drug the recalled product matched, and the decision.', l:'<p>Matched through product codes and drug names (RxNorm). The tool cannot see shelves, so strength, form and lot are confirmed by hand.</p>'},
+  checklist:{g:'Screens', t:'Checklist', s:'Pulled, units told, replaced, returned.', l:'<p>Four dated steps for a recall that affects the hospital. The case closes when all four are done.</p>'},
+  signals:{g:'Screens', t:'Side effects not on label', s:'Reactions reported far more often than expected, missing from the label.', l:'<p>Early warnings from FDA reports, not proof of cause. Items with an FDA action come first; the rest are for the quarterly review.</p>'},
+  'label-check':{g:'Screens', t:'Label check', s:'How many current labels were searched and whether the reaction was found.', l:'<p>Word search on every label of the drug, plus an AI reader on some. "Not found" in both = not on label.</p>'},
+  caution:{g:'Screens', t:'Read with care', s:'Reasons a big number may mislead. Marked with ⓘ in lists.', l:'<p>Three checks: one company sent most reports; few reports, so the number may move; the reaction may come from the illness being treated, not the drug (a reviewer\'s mark, not yet a data rule).</p>'},
+  decision:{g:'Screens', t:'Decision', s:'Sets the item as reviewed today and records who decided.', l:'<p>Every decision is stored with time and person in the decision history.</p>'},
+  since:{g:'Screens', t:'Since last load', s:'What changed in the data at the newest load.', l:'<p>New recalls, new labels and changed side-effect results compared with the load before.</p>'},
+  reopen:{g:'Screens', t:'Cases to re-open', s:'Closed cases whose facts changed.', l:'<p>A recall changing class, more reports after a decision, or a label update re-opens a case.</p>'},
+  timeline:{g:'Screens', t:'Timeline', s:'Loads and FDA events, newest first.', l:'<p>Each data pull and each FDA action that touches a formulary drug, with its date. Pipeline rebuilds without new data are listed on Cost, not here.</p>'},
+  lookup:{g:'Screens', t:'Drug lookup', s:'One drug: recalls, side effects, labels.', l:'<p>Pick a formulary drug. <b>+ Add drug</b> starts the add-to-formulary flow.</p>'},
+  'add-drug':{g:'Screens', t:'Add drug', s:'Adds a drug to the formulary list. Data arrives at the next load.', l:'<p>The name is checked against RxNorm, the class is set, and the next load pulls recalls, labels, product codes and names for the new drug only. FDA side-effect reports already hold every drug, so only the filter changes. First load ≈ 1,300–2,000 compute-s (estimate).</p>'},
+  'rep-recalls':{g:'Screens', t:'Report: recalls', s:'Month figures for the committee.', l:'<p>Counts of active recalls on the formulary by class, decided items and items past the due rule.</p>'},
+  'rep-signals':{g:'Screens', t:'Report: side effects', s:'Month figures for the committee.', l:'<p>Side effects not on the label, those with an FDA action, those to read with care, and those sent to committee.</p>'},
+  minutes:{g:'Screens', t:'Lines for the minutes', s:'One line per item, with its source.', l:'<p>Class I recalls and FDA-action side effects, each with the record it rests on. Print or save as PDF for the meeting pack.</p>'},
+  'cost-sum':{g:'Cost', t:'Cost summary', s:'Computer time used by data loads, in compute-seconds.', l:'<p>Estimate = job seconds × a rate per pipeline, calibrated on Foundry\'s exact usage for 9 Nov. Covers pipeline builds; excludes screen use and indexing.</p>'},
+  loads:{g:'Cost', t:'Loads', s:'One row per build. Sort by cost to find the expensive ones; the map icon opens the pipeline map.', l:'<p>A load is one Foundry build: one or more pipeline runs started together. 75 loads held 121 pipeline runs. "Trigger" names the source pulled in that build; "By hand" means no new source data was pulled. Compute-s = job seconds × a rate per pipeline, calibrated on Foundry\'s exact 9 Nov usage; 21 runs of pipelines with no calibration use the median rate (2.05 per second).</p>'},
+  pipes:{g:'Cost', t:'Pipelines, all loads', s:'Total cost per pipeline across every load, with how each one handles change.', l:'<p><b>Skips if unchanged</b>: stops without writing when its input is the same (labels pull, app objects). <b>Cached</b>: reuses earlier AI answers and calls the model only for new label sections, but still rewrites its output. <b>New data only</b>: processes only report quarters it has not seen. <b>Full rebuild</b>: redoes every row each run.</p>'},
+  savings:{g:'Cost', t:'Savings from change-aware runs', s:'What skipping and caching saved, and the monthly model.', l:'<p>Measured: runs that ended without writing and their cost. Model (A022, not measured): monthly compute if every run rewrote everything vs writing only what changed. Developer Tier shows no dollar price; enter a contract rate to convert.</p>'},
+  trend:{g:'Screens', t:'Recall trend', s:'Formulary recalls by the month the FDA reported them.', l:'<p>Counted from the FDA report date of each active recall that matches a formulary product. Older recalls that are still open are counted below the chart.</p>'},
+  'cost-map':{g:'Cost', t:'Pipeline map', s:'Every pipeline from raw data to app objects. Coloured = ran in this load; darker = cost more.', l:'<p>Columns: Raw (pull) → Clean → AI → Ontology (objects the app reads) → Checks. Lines show what feeds what. Colour scale is per load. ↻ = change-aware (skips, caches or takes new data only). Only lines touching a pipeline that ran are drawn.</p>'},
+  'load-pipes':{g:'Cost', t:'Pipelines in this load', s:'Each pipeline run, its seconds and compute-seconds.', l:'<p>Result: Wrote = new data saved; No change = ended without writing; Failed = the run stopped with an error.</p>'},
+  sources:{g:'Sources', t:'Sources', s:'Public data used, who publishes it, and when it was last loaded.', l:'<p>Four public sources, no patient records. "Overdue" = last load older than the source\'s cycle.</p>'},
+  audit:{g:'Sources', t:'Decision history', s:'Every decision with time, person and evidence.', l:'<p>Append-only: a decision is never edited, a new one is added. Entries shown are examples until real cases exist.</p>'},
+  tl:{g:'Screens', t:'Timeline', s:'Look back to any date: recalls open, reports received, spikes.', l:'<p>Drag the as-of date or jump 10 days, 2 months or 6 months back. Recall counts are exact for any date. FAERS report counts are by week and stop at the newest quarterly file (June 2026). Side-effect results exist only at quarter ends, so they are marked approx.</p>'},
+  'tl-asof':{g:'Screens', t:'As-of date', s:'Pick a past date; the four numbers recompute for that date.', l:'<p>Recalls open = reported on or before the date and not ended. FAERS reports = received in weeks starting on or before the date. Side effects above bar = the last quarter that ended before the date.</p>'},
+  'tl-chart':{g:'Screens', t:'Reports and recalls by week', s:'FDA side-effect reports received each week, with recall dates below.', l:'<p>Bars = reports received by the FDA for the 13 formulary drugs. Shapes below = recalls by class, on their FDA report date. The dashed line is the as-of date. Hatched weeks have no FAERS file yet.</p>'},
+  'tl-week':{g:'Screens', t:'Selected week', s:'What happened in one week: top drug, its usual level, recalls.', l:'<p>"vs its weekly median" compares the week with the drug\'s typical week. A known cause is shown only when a reviewer note exists, with its id.</p>'},
+  'tl-spikes':{g:'Screens', t:'Spikes', s:'Weeks where a drug got over 3× its usual reports.', l:'<p>Rule T-S1: a week with at least 50 reports and more than 3× the drug\'s weekly median. A spike in reports received is not a rise in harm: companies often send reports in batches.</p>'},
+  'tl-drugs':{g:'Screens', t:'Report rate by drug', s:'Monthly reports per drug and the latest month against the months before.', l:'<p>▲ = latest month at least 25% above the average of earlier months. ▼ = at least 25% below. → = within 25%. Last report = newest FDA receive date in the data.</p>'},
+  'over-time':{g:'Screens', t:'Reports over time', s:'Reports per month for this drug or side effect.', l:'<p>Counted by the month the FDA received the report. Click a month to see the top reactions. Amber bars contain a spike week. For a side effect, the quarter-end rows show how the ≥ N× number moved.</p>'},
+  'ai-cost':{g:'Cost', t:'AI label reader', s:'Model, runs, tokens and cost of the AI that reads labels.', l:'<p>Two costs: the pipeline run (Foundry compute-s, estimate from job seconds) and the model tokens (AIP, measured). Cached runs reuse earlier answers and call the model 0 times. Model swap is future scope.</p>'},
+  'faq-class':{g:'FAQ', t:'What is a Class I recall?', s:'', l:'<p>The FDA sorts recalls by risk. Class I: could cause serious harm or death. Class II: could cause temporary harm. Class III: unlikely to cause harm.</p>'},
+  'faq-times':{g:'FAQ', t:'What does "≥ 29×" mean?', s:'', l:'<p>A cautious estimate. Even at the low end of its range, the reaction is reported at least 29 times more often with this drug than across all FDA reports. For specialists: the lower 95% bound of the information component (IC025).</p>'},
+  'faq-label':{g:'FAQ', t:'Why "not on label"?', s:'', l:'<p>The reaction was not found in any current label of the drug, by word search and, where run, by the AI reader. A label update moves it to "on label".</p>'},
+  'faq-read':{g:'FAQ', t:'What clears a badge?', s:'', l:'<p>Opening the item (clicking it in a list). Badges count urgent items only: Class I recalls, side effects with an FDA action, and new changes.</p>'},
+  'faq-load':{g:'FAQ', t:'How often does data load?', s:'', l:'<p>In this pilot, loads are started by hand. The schedule chip in the top bar shows "Manual" until a schedule is set.</p>'},
+  'faq-cost':{g:'FAQ', t:'What does a load cost?', s:'', l:'<p>See Cost. The last load and every earlier load are listed with their compute-seconds and the pipelines they ran.</p>'},
+  'faq-add':{g:'FAQ', t:'Can a drug be added?', s:'', l:'<p>Yes, through Drugs → + Add drug (prototype). Data for the new drug arrives at the next load.</p>'},
+  'g-formulary':{g:'Glossary', t:'Formulary', s:'', l:'<p>The hospital\'s approved drug list. The pilot covers 13 drugs: 8 opioids and 5 GLP-1 drugs.</p>'},
+  'g-opioid':{g:'Glossary', t:'Opioid · GLP-1', s:'', l:'<p>Opioids: strong pain medicines (morphine, fentanyl). GLP-1 drugs: diabetes and weight-loss medicines (semaglutide, tirzepatide).</p>'},
+  'g-cs':{g:'Glossary', t:'Compute-seconds', s:'', l:'<p>Seconds of computer time used by the data platform. Developer Tier shows no dollar price, so cost is counted in compute-seconds.</p>'},
+  'g-inc':{g:'Glossary', t:'Change-aware · full rebuild', s:'', l:'<p>Change-aware pipelines skip, cache or take only new data, so an unchanged day costs less. Full rebuild: reprocesses everything every run.</p>'},
+  'g-nc':{g:'Glossary', t:'NAION', s:'', l:'<p>Non-arteritic anterior ischaemic optic neuropathy: sudden loss of blood flow to the eye nerve, causing vision loss.</p>'}
+};
+if(window.HELP_GUIDE) for(const k in HELP_GUIDE) HELP[k]={...(HELP[k]||{s:''}),...HELP_GUIDE[k]};
+const SCREEN_HELP = {overview:'overview',recalls:'recalls',signals:'signals',changes:'since',timeline:'tl',drug:'lookup',report:'minutes',cost:'cost-sum',sources:'sources',help:'start'};
+const TITLES = {overview:'Overview',recalls:'Recalls',signals:'Side effects not on label',changes:'Changes',timeline:'Timeline',drug:'Drugs',report:'Monthly report · Nov 2026',cost:'Cost',sources:'Sources',help:'Help'};
+
+/* popover */
+const pop = $('pop'); let popFor = null;
+document.addEventListener('click', e=>{
+  const b = e.target.closest('.q');
+  if(b){ e.preventDefault(); e.stopPropagation(); if(popFor===b){ closePop(); return; } openPop(b); return; }
+  if(!e.target.closest('#pop')) closePop();
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closePop(); closeDrawer(); closeModal(); } });
+function openPop(b){
+  const h = HELP[b.dataset.h]; if(!h) return;
+  if(popFor) popFor.setAttribute('aria-expanded','false');
+  popFor = b; b.setAttribute('aria-expanded','true');
+  pop.innerHTML = `<b>${esc(h.t)}</b>${esc(h.s)}<br><a href="#help/${b.dataset.h}">Learn more →</a>`;
+  pop.hidden = false;
+  const r = b.getBoundingClientRect();
+  pop.style.left = Math.min(r.left, innerWidth-316)+'px';
+  pop.style.top = (r.bottom+8 + 160 > innerHeight ? r.top-8-pop.offsetHeight : r.bottom+8)+'px';
+}
+function closePop(){ pop.hidden = true; if(popFor) popFor.setAttribute('aria-expanded','false'); popFor = null; }
+
+/* =================== OVERVIEW =================== */
+function nextStep(d, V){
+  V = V || view(TODAY);
+  const rs=V.R.filter(r=>r.drug===d), ss=V.S.filter(s=>s.drug===d), p=V.past;
+  if(rs.some(r=>r.cls===1)) return `<span class="tx-red w6 f13">● Check stock${p?'':' · today'}</span>`;
+  if(ss.some(s=>FDA_ACTED[s.key] && FDA_ACTED[s.key].iso<=V.D)) return `<span class="tx-amber w6 f13">▲ Review${p?'':' · 26 Dec'}</span>`;
+  if(rs.some(r=>r.cls===2)) return `<span class="tx-amber w5 f13">▲ Check recalls${p?'':' · 3 Dec'}</span>`;
+  if(rs.length) return `<span class="f13 w5">Check recall${p?'':' · 26 Dec'}</span>`;
+  return ss.length ? '<span class="f13 mute">Quarterly review</span>' : '<span class="f13 tx-green w5">✓ None open</span>';
+}
+function recallCell(d, V){
+  const rs=(V?V.R:R).filter(r=>r.drug===d); if(!rs.length) return '<span class="mute3">None</span>';
+  return [1,2,3].map(c=>{const n=rs.filter(r=>r.cls===c).length; return n?`<span class="st ${CLS[c].tone}">${CLS[c].sh?CLS[c].sh+' ':''}${n} ${CLS[c].n}</span>`:''}).filter(Boolean).join(' ');
+}
+function cautionWhy(s){
+  const w=[]; if(ILLNESS.includes(s.key)) w.push('May come from the illness treated'); if(s.share>=50) w.push(s.share+'% of reports from one company'); if(s.few) w.push('Few reports'); return w;
+}
+function renderOverview(){
+  const V = view(ASOF), D = V.D;
+  const sum = buildSummary(V);
+  const st = $('status');
+  const head = V.past ? `On ${dY(D)}` : 'Today';
+  st.classList.toggle('ok', !sum.c1.length);
+  st.classList.toggle('pastv', V.past);
+  st.innerHTML = sum.c1.length
+    ? `<div class="hd">${q('status','status')}<h2>${head}</h2><span class="aside">${V.past?'<span class="tg">Exact</span>':'<span class="st red">● Due today</span>'}</span></div>
+       <div class="big"><b>${sum.c1.length}</b><span>Class I recall${sum.c1.length>1?'s':''} open</span></div>
+       <div class="pchips">${sum.c1.map(r=>`<a class="pchip" href="#recalls/${r.id}">${esc(r.short)}<small>${r.id}</small></a>`).join('')}</div>`
+    : `<div class="hd">${q('status','status')}<h2>${head}</h2></div><div class="big"><b style="color:var(--green)">✓</b><span>No Class I recalls open</span></div>`;
+  const ids = [...R.map(r=>r.id), ...S.map(s=>s.key)];
+  $('kpi-asof').textContent = sum.lastLoad ? 'Data to '+dmy(sum.lastLoad) : 'No data pull yet';
+  const sigDrugs = new Set(V.S.map(s=>s.drug)).size;
+  $('kgrid').innerHTML = `
+    <a href="#recalls"><span class="kl">Recalls on formulary${tg('x',V)}</span><span class="kv">${V.R.length}</span><span class="ks">of ${V.all} open · 13 drugs</span></a>
+    <a href="#signals"><span class="kl">Not on label${tg('a',V)}</span><span class="kv">${V.q?V.S.length:'–'}</span><span class="ks">${V.q?`${sigDrugs} of ${DRUGS.length} drugs`:'First FAERS file '+dmy(AD.faersPublished['2026q1'])}</span></a>
+    <a href="#recalls"><span class="kl">${V.past?'Reviewed that day':'Reviewed today'}${tg('x',V)}</span><span class="kv">${reviewedOn(ids,D)}</span><span class="ks">Decided ${decidedBy(ids,D)} / ${ids.length} <span class="ex">Example</span></span></a>
+    <a href="#sources"><span class="kl">Data pulled${tg('x',V)}</span><span class="kv ${sum.overdue.length?'tx-amber':''}">${sum.age==null?'–':sum.age+'<small>d</small>'}</span><span class="ks">${sum.age==null?'First load 4 Nov':sum.overdue.length?'▲ '+sum.overdue.length+' sources overdue':'✓ All within cycle'}</span></a>`;
+  let h='';
+  [['Opioids',OPI],['GLP-1 drugs',GLP1]].forEach(([g,list])=>{
+    h+=`<tr class="g"><td colspan="5">${g} · ${list.length} drugs</td></tr>`;
+    list.forEach(d=>{
+      const ss=V.S.filter(s=>s.drug===d).sort((a,b)=>b.ic-a.ic);
+      const top=ss.find(s=>FDA_ACTED[s.key] && FDA_ACTED[s.key].iso<=D)||ss[0];
+      const why = top?cautionWhy(top):[];
+      const acted = top && FDA_ACTED[top.key] && FDA_ACTED[top.key].iso<=D;
+      const se = top?`<span class="w5">${esc(nm(top))}</span>${careMark(why)}${acted?` <span class="st amber">FDA ${FDA_ACTED[top.key].date}</span>`:''}`:`<span class="mute3">${V.q?'None found':'No FAERS file yet'}</span>`;
+      h+=`<tr class="click${V.R.some(r=>r.drug===d&&r.cls===1)?' today':''}" data-d="${d}" tabindex="0"><td class="k">${cap(d)}</td><td>${recallCell(d,V)}</td><td class="se">${se}</td><td class="num w6">${top?'≥ '+top.x+'×':''}</td><td>${nextStep(d,V)}</td></tr>`;
+    });
+  });
+  $('mx').innerHTML=h;
+  $('mx').querySelectorAll('tr.click').forEach(tr=>{ const go=()=>{location.hash='#drug/'+tr.dataset.d}; tr.onclick=go; tr.onkeydown=e=>{if(e.key==='Enter')go()}; });
+  $('hl').innerHTML = sum.H.map(x=>`<a class="hl" href="${x.href}"><span class="lab" title="Rule ${x.id}">${esc(x.lab)}</span><span class="val ${x.tone==='amber'?'tx-amber':''}">${esc(String(x.val))}</span><span class="sub">${esc(x.sub)}</span></a>`).join('')
+    + (V.past ? '<p class="f12 mute3" style="padding:8px 16px 0">One-company share: today only</p>' : '');
+  const ac=$('age-chip');
+  ac.innerHTML = sum.lastLoad ? `${sum.overdue.length?'▲ ':''}Newest data pull ${dmy(sum.lastLoad)} · ${sum.age} d` : 'No data pull yet';
+  ac.classList.toggle('amber', !!sum.overdue.length);
+  renderTrend(V);
+  $('sched-chip').textContent = 'Schedule: Manual';
+  renderAsofBar();
+}
+
+function renderTrend(V){
+  V = V || view(ASOF);
+  const end = new Date(V.D+'T12:00:00'), months=[];
+  for(let m=11;m>=0;m--){ const d=new Date(end.getFullYear(), end.getMonth()-m, 15); months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')); }
+  const rep = RIV.filter(r=>r.f && r.report<=V.D);
+  const cnt=months.map(m=>rep.filter(r=>r.report.slice(0,7)===m).length);
+  const mx=Math.max(...cnt,1), w=22, gap=6, H=44;
+  let s=`<svg viewBox="0 -14 ${months.length*(w+gap)} ${H+32}" role="img" aria-label="Formulary recalls by FDA report month, 12 months to ${dY(V.D)}">`;
+  months.forEach((m,i)=>{ const h=cnt[i]?Math.max(4,cnt[i]/mx*H):2, x=i*(w+gap);
+    s+=`<rect x="${x}" y="${H-h}" width="${w}" height="${h}" rx="3" fill="${cnt[i]?'#1849A9':'#E4E7EC'}"><title>${m}: ${cnt[i]}</title></rect>`;
+    if(cnt[i]) s+=`<text x="${x+w/2}" y="${H-h-3}" font-size="10" text-anchor="middle" fill="#475467">${cnt[i]}</text>`;
+    s+=`<text x="${x+w/2}" y="${H+13}" font-size="9.5" text-anchor="middle" fill="#667085">${new Date(m+'-15').toLocaleString('en-GB',{month:'narrow'})}</text>`; });
+  const mm = m => new Date(m+'-15').toLocaleString('en-GB',{month:'short',year:'numeric'});
+  $('trend').innerHTML = s+'</svg>'+`<p class="f12 mute3" style="margin-top:4px">${mm(months[0])} – ${mm(months[11])} · open or closed</p>`;
+}
+/* =================== QUEUES =================== */
+let rf='all';
+function qbar(kind, total, ids){
+  const u = unread(kind).length, rt = reviewedToday(ids), dec = ids.filter(id=>DECIDED[id]||CASE_DONE[id]).length;
+  const filters = kind==='recalls' ? `<span class="seg" role="group" aria-label="Filter">${[['all','All',R.length],['1','Class I',R.filter(r=>r.cls===1).length],['2','Class II',R.filter(r=>r.cls===2).length],['3','Class III',R.filter(r=>r.cls===3).length]].map(([k,l,n])=>`<button data-rf="${k}" aria-pressed="${rf===k}">${l} · ${n}</button>`).join('')}</span>` : '';
+  return `<div class="hd">${q('queue','queue')}<h2>Queue</h2></div>
+    <div class="qstat"><b class="${u?'tx-red':''}">${u}</b><span>Unread</span></div><span class="sep"></span>
+    <div class="qstat"><b>${rt}</b><span>Reviewed today</span></div><span class="sep"></span>
+    <div class="qstat"><b>${dec} <span class="f13 mute w5">/ ${total}</span></b><span>Decided</span></div>
+    <div class="prog" aria-hidden="true"><i style="width:${(dec/total*100).toFixed(1)}%"></i></div>
+    <div class="right">${filters}<button class="btn sm" data-allread="${kind}">Mark all read</button></div>`;
+}
+function rRow(r, sel){
+  const un = URGENT.recalls.includes(r.id) && !READ.has(r.id);
+  const state = CASE_DONE[r.id] ? '<span class="tx-green f12 w5">✓ Closed</span>' : DECIDED[r.id] ? `<span class="f12 w5">${esc(DECIDED[r.id].d)}</span>` : '<span class="f12 mute3">Open</span>';
+  return `<a class="row${sel?' sel':''}${un?' unread':''}" href="#recalls/${r.id}"><span class="dot${un?'':' off'}" aria-label="${un?'Unread':''}"></span><span class="nm">${esc(r.short)}</span><span class="rt">${stc(r.cls)}${state}</span><span class="ds">${esc(r.why)}</span></a>`;
+}
+function renderRecalls(id){
+  const ids=R.map(r=>r.id);
+  if(id) markRead(id);
+  $('qbar-recalls').innerHTML = qbar('recalls', R.length, ids);
+  let h='';
+  [1,2,3].forEach(c=>{ if(rf!=='all'&&rf!==String(c)) return; const rs=R.filter(r=>r.cls===c); h+=`<div class="grp">${CLS[c].sh} ${CLS[c].n}<span class="n">${rs.length} · ${CLS[c].due}</span></div>`+rs.map(r=>rRow(r,r.id===id)).join(''); });
+  $('r-list').innerHTML=h;
+  const r = R.find(x=>x.id===id);
+  if(!r){ const nx=unread('recalls')[0]||R[0].id; $('r-detail').innerHTML=`<div class="empty"><span class="f16 w6" style="color:var(--ink)">Select a recall</span><span class="f13">${unread('recalls').length} unread</span><a class="btn pri" href="#recalls/${nx}">Open ${unread('recalls').length?'first unread':'first'}</a></div>`; return; }
+  const d = DECIDED[r.id];
+  $('r-detail').innerHTML = `
+    <div class="dhead">${stc(r.cls)}<span class="st ${CLS[r.cls].tone==='plain'?'plain':CLS[r.cls].tone}">${CLS[r.cls].due}</span><span class="case">${CASE_DONE[r.id]?'✓ Closed '+CASE_DONE[r.id]+' <span class="ex">Example</span>':d?'Decided: '+esc(d.d):'Open'}</span></div>
+    <h2 class="dtitle">${esc(r.short)}</h2>
+    <p class="f13 mute">${r.id} · ${esc(r.firm)}</p>
+    <div class="sec"><div class="hd">${q('fda-record','FDA record')}<h3>FDA record</h3><span class="aside f12"><a href="${fdaRecall(r.id)}" target="_blank" rel="noopener">Source ↗</a></span></div>
+      <dl class="facts"><dt>Problem</dt><dd>${esc(r.why)}</dd><dt>Product</dt><dd>${esc(r.product)}</dd><dt>Reason</dt><dd>${esc(r.reason)}</dd><dt>Started</dt><dd>${dmy(r.start)} ${r.start.slice(0,4)}</dd><dt>Reported</dt><dd>${dmy(r.report)} ${r.report.slice(0,4)}</dd><dt>Quantity</dt><dd>${esc(r.qty)}</dd><dt>FDA status</dt><dd>${esc(r.status)}</dd></dl></div>
+    <div class="sec"><div class="hd">${q('match','formulary match')}<h3>Formulary match</h3></div>
+      <div class="box"><p class="w5">${r.matched} product · ${cap(r.drug)} · ${GLP1.includes(r.drug)?'GLP-1':'Opioid'}</p><p class="f12 mute3" style="margin:2px 0 12px">Confirm strength, form, lot</p>
+      <div class="decide" role="group" aria-label="Decision">${q('decision','decision')}${['Affects stock','No match',"Can't tell yet"].map(b=>`<button class="btn" data-dec="${r.id}" aria-pressed="${!!(d&&d.d===b)}">${b}</button>`).join('')}</div></div></div>
+    <div class="sec"><div class="hd">${q('checklist','checklist')}<h3>Checklist</h3>${CASE_DONE[r.id]?'<span class="ex">Example</span>':''}</div>
+      <ol class="steps">${['Pulled','Units told','Replaced','Returned'].map(s=>`<li class="${CASE_DONE[r.id]?'done':''}"><b>${CASE_DONE[r.id]?'✓ ':''}${s}</b><span>${CASE_DONE[r.id]?'25 Nov':'Not done'}</span></li>`).join('')}</ol></div>`;
+}
+function sRow(s, sel){
+  const un = URGENT.signals.includes(s.key) && !READ.has(s.key);
+  return `<a class="row${sel?' sel':''}${un?' unread':''}" href="#signals/${s.key}"><span class="dot${un?'':' off'}"></span><span class="nm">${esc(nm(s))}</span><span class="rt"><b>≥ ${s.x}×</b><span class="f12 mute3">${fmt(s.n)} reports</span></span><span class="ds">${cap(s.drug)}${cautionWhy(s).length?' · <span class="mute3">Read with care</span>':''}${DECIDED[s.key]?' · '+esc(DECIDED[s.key].d):''}</span></a>`;
+}
+function renderSignals(key){
+  const ids=S.map(s=>s.key);
+  if(key) markRead(key);
+  $('qbar-signals').innerHTML = qbar('signals', S.length, ids);
+  const acted=S.filter(s=>FDA_ACTED[s.key]), rest=S.filter(s=>!FDA_ACTED[s.key]);
+  $('s-list').innerHTML = `<div class="grp"><span style="color:var(--amber-mark)">▲</span> FDA action<span class="n">${acted.length} · Due 26 Dec</span></div>${acted.map(s=>sRow(s,s.key===key)).join('')}<div class="grp">Quarterly review<span class="n">${rest.length} · Due 26 Dec</span></div>${rest.map(s=>sRow(s,s.key===key)).join('')}`;
+  const s = S.find(x=>x.key===key);
+  if(!s){ const nx=unread('signals')[0]||S[0].key; $('s-detail').innerHTML=`<div class="empty"><span class="f16 w6" style="color:var(--ink)">Select a side effect</span><span class="f13">${unread('signals').length} unread</span><a class="btn pri" href="#signals/${nx}">Open ${unread('signals').length?'first unread':'first'}</a></div>`; return; }
+  const why = cautionWhy(s), f = FDA_ACTED[s.key], d = DECIDED[s.key];
+  $('s-detail').innerHTML = `
+    <div class="dhead">${f?`<span class="st amber">▲ ${f.what} · ${f.date}</span>`:'<span class="st plain">Quarterly review</span>'}<span class="case">${d?'Decided: '+esc(d.d):'Open'}</span></div>
+    <h2 class="dtitle">${esc(nm(s))}</h2>
+    <p class="f13 mute">${esc(s.rx)} · ${cap(s.drug)}${f?' · '+esc(f.label)+(f.src?` · <a href="${f.src}" target="_blank" rel="noopener">FDA notice ↗</a>`:' · <span class="ex">Source link to add</span>'):''}</p>
+    <div class="figs"><div><b>≥ ${s.x}×</b><span>More than expected</span></div><div><b>${fmt(s.n)}</b><span>FDA reports</span></div><div><b>${s.share}%</b><span>Top company share</span></div><div><b>Jan–Jun</b><span>2026 reports</span></div></div>
+    ${window.signalOverTime?signalOverTime(s.key):''}
+    <div class="sec"><div class="hd">${q('label-check','label check')}<h3>Label check</h3><span class="aside f12"><a href="${dmSearch(s.drug)}" target="_blank" rel="noopener">Labels ↗</a></span></div>
+      <div class="cks"><div><b>${s.labels}</b><span class="f12 mute">Labels searched</span></div><div><b>Not found</b><span class="f12 mute">Word search</span></div><div><b>${s.ai?s.ai+' read':'Not run'}</b><span class="f12 mute">AI reader</span></div></div></div>
+    <div class="sec"><div class="hd">${q('caution','read with care')}<h3>Read with care</h3><span class="aside"><span class="st plain">${why.length} of 3</span></span></div>
+      <div class="cks"><div><b class="${s.share>=50?'tx-amber':'tx-green'}">${s.share>=50?'▲':'✓'} ${s.share}%</b><span class="f12 mute">One company</span></div><div><b class="${s.few?'tx-amber':'tx-green'}">${s.few?'▲ Few':'✓ '+fmt(s.n)}</b><span class="f12 mute">Report count</span></div><div><b class="${ILLNESS.includes(s.key)?'tx-amber':'tx-green'}">${ILLNESS.includes(s.key)?'▲ Possible':'✓ Not flagged'}</b><span class="f12 mute">Illness treated <span class="ex">Reviewer mark</span></span></div></div></div>
+    <div class="sec"><div class="hd">${q('decision','decision')}<h3>Decision</h3><span class="aside f12 mute3">Due 26 Dec</span></div>
+      <div class="decide" role="group" aria-label="Decision">${['No action','Watch','To committee'].map(b=>`<button class="btn" data-dec="${s.key}" aria-pressed="${!!(d&&d.d===b)}">${b}</button>`).join('')}</div></div>`;
+}
+document.addEventListener('click', e=>{
+  const b=e.target.closest('[data-dec]');
+  if(b){ DECIDED[b.dataset.dec]={d:b.textContent, day:TODAY}; store.set('decided',DECIDED); route(); toast(`Reviewed · ${b.textContent}`); return; }
+  const f=e.target.closest('[data-rf]'); if(f){ rf=f.dataset.rf; route(); return; }
+  const a=e.target.closest('[data-allread]'); if(a){ URGENT[a.dataset.allread].forEach(id=>READ.add(id)); store.set('read',[...READ]); badges(); route(); }
+});
+
+/* =================== CHANGES / REPORT / DRUG / SOURCES =================== */
+function renderChanges(){
+  markRead('chg-2026-11-10-tramadol');
+  $('since-d').textContent = dmy(lastPull());
+  $('since').innerHTML = `<span>New labels · Tramadol hydrochloride</span><b>+1</b><span>New recalls</span><b>0</b><span>Changed side-effect results</span><b>0</b>`;
+  $('tl').innerHTML = [['10 Nov','Labels loaded · +1 tramadol label','<span class="st plain">Load</span>'],['9 Nov','NAION warning · all GLP-1 drugs','<span class="st amber">▲ FDA action</span>'],['5 Nov','Recalls, products, names loaded','<span class="st plain">Load</span>'],['4 Nov','Side-effect reports loaded · Jan–Jun 2026','<span class="st plain">Load</span>']]
+    .map(([t,x,m])=>`<li><time>${t}</time><span>${x}</span>${m}</li>`).join('');
+}
+function renderReport(){
+  const ids=[...R.map(r=>r.id),...S.map(s=>s.key)];
+  $('rep-r').innerHTML = `<span>Active · US</span><b>126</b><span>On formulary</span><b>${R.length}</b>${[1,2,3].map(c=>`<span>${stc(c)}</span><b>${R.filter(r=>r.cls===c).length}</b>`).join('')}<span>Decided</span><b>${R.filter(r=>DECIDED[r.id]||CASE_DONE[r.id]).length} / ${R.length}</b><span>Past due</span><b>0</b>`;
+  $('rep-s').innerHTML = `<span>For review</span><b>${S.length}</b><span>FDA action</span><b>${S.filter(s=>FDA_ACTED[s.key]).length}</b><span>One company ≥ 50%</span><b>${S.filter(s=>s.share>=50).length}</b><span>Few reports</span><b>${S.filter(s=>s.few).length}</b><span>To committee</span><b>${S.filter(s=>DECIDED[s.key]&&DECIDED[s.key].d==='To committee').length}</b><span>Past due</span><b>0</b>`;
+  const m = [...R.filter(r=>r.cls===1).map(r=>[r.short+' · '+r.why, stc(1), `<a href="${fdaRecall(r.id)}" target="_blank" rel="noopener">${r.id} ↗</a>`]), [nm(S.find(s=>s.key===NAION))+' · semaglutide', '<span class="st amber">▲ FDA action</span>', 'FDA reports Jan–Jun 2026 · 3 labels searched']];
+  $('minutes').innerHTML = m.map(x=>`<tr><td class="k">${esc(x[0])}</td><td>${x[1]}</td><td class="f13">${x[2]}</td></tr>`).join('');
+}
+function renderDrug(d){
+  $('dlist').innerHTML = DRUGS.map(x=>`<option value="${cap(x)}">`).join('');
+  $('dchips').innerHTML = DRUGS.map(x=>`<button class="btn sm" data-d="${x}" aria-pressed="${x===d}">${cap(x)}</button>`).join('');
+  $('dq').value = d?cap(d):'';
+  const ans=$('dans'); if(!d||!DRUGS.includes(d)){ ans.innerHTML=''; return; }
+  const rs=R.filter(r=>r.drug===d), ss=S.filter(s=>s.drug===d);
+  ans.innerHTML = `<div class="card"><div class="hd"><h2>${cap(d)}</h2><span class="f13 mute">${GLP1.includes(d)?'GLP-1':'Opioid'} · formulary</span><span class="aside">${rs.some(r=>r.cls===1)?'<span class="st red">● Class I recall</span>':rs.length?`<span class="st amber">▲ ${rs.length} recalls</span>`:'<span class="st green">✓ No recall</span>'}<span class="st plain">${ss.length} not on label</span><a class="btn sm" href="${dmSearch(d)}" target="_blank" rel="noopener">Labels ↗</a></span></div>
+    <div class="cols" style="gap:0"><div style="border-right:1px solid var(--line)"><table><thead><tr><th>Recall</th><th>Class</th><th>Problem</th></tr></thead><tbody>${rs.map(r=>`<tr class="click" onclick="location.hash='#recalls/${r.id}'"><td class="k">${esc(r.short)}</td><td>${stc(r.cls)}</td><td class="f13">${esc(r.why)}</td></tr>`).join('')||'<tr><td colspan="3" class="mute3">None</td></tr>'}</tbody></table></div>
+    <div><table><thead><tr><th>Side effect</th><th class="num">≥ N×</th><th class="num">Reports</th></tr></thead><tbody>${ss.map(s=>`<tr class="click" onclick="location.hash='#signals/${s.key}'"><td class="k">${esc(nm(s))}</td><td class="num">≥ ${s.x}×</td><td class="num">${fmt(s.n)}</td></tr>`).join('')||'<tr><td colspan="3" class="mute3">None found</td></tr>'}</tbody></table></div></div></div>${window.drugOverTime?drugOverTime(d):''}`;
+  if(window.wireDrugOverTime) wireDrugOverTime(d);
+}
+document.addEventListener('click', e=>{ const b=e.target.closest('#dchips [data-d]'); if(b) location.hash='#drug/'+b.dataset.d; });
+document.getElementById('dq').addEventListener('change', e=>{ const v=e.target.value.trim().toLowerCase(); if(DRUGS.includes(v)) location.hash='#drug/'+v; });
+function renderSources(){
+  const o=SOURCES.filter(s=>days(s.last,TODAY)>s.cycleD).length; $('src-over').innerHTML = o?`<span class="st amber">▲ ${o} of ${SOURCES.length} overdue</span>`:'<span class="st green">✓ All within cycle</span>';
+  $('src').innerHTML = SOURCES.map(s=>{ const a=days(s.last,TODAY), late=a>s.cycleD; return `<tr><td class="k">${s.name}</td><td class="f13 mute">${s.pub}</td><td class="f13">${s.gives}</td><td>${s.cycle}</td><td class="f13">${s.newest}</td><td>${dmy(s.last)}</td><td>${late?`<span class="st amber">▲ Overdue · ${a} d</span>`:`<span class="st green">✓ Within cycle</span> <span class="f12 mute3">${a} d</span>`} <a class="f12" href="${s.url}" target="_blank" rel="noopener">Site ↗</a></td></tr>`; }).join('');
+}
+
+/* =================== COST =================== */
+let sortBy='cost', lf='all';
+const costliest = l => l.pipes.slice().sort((a,b)=>b.cs-a.cs)[0];
+function renderCost(){
+  const last=LOADS[LOADS.length-1], tot=LOADS.reduce((a,l)=>a+l.cs,0), top=LOADS.slice().sort((a,b)=>b.cs-a.cs)[0];
+  const runs=LOADS.flatMap(l=>l.pipes), nothing=runs.filter(p=>!p.wrote), pt=pipeTotals(), topInc=pt.find(p=>p.type!==FULL), dflt=runs.filter(p=>p.basis!=='calibrated').length;
+  $('ctiles').innerHTML = `
+    <div><span class="l">Last load</span><b>≈ ${fmt(last.cs)}</b><span class="s">${dmy(last.day)} ${last.start.slice(11)} · ${last.n} pipelines · ${last.new?'new data':last.wrote?'by hand':'no new data'} · <a href="#cost/load/${last.id}">Map</a></span></div>
+    <div><span class="l">Since 4 Nov</span><b>≈ ${fmt(tot)}</b><span class="s">${LOADS.length} loads · ${runs.length} runs · ${dflt} at default rate</span></div>
+    <div><span class="l">Costliest load</span><b>≈ ${fmt(top.cs)}</b><span class="s">${dmy(top.day)} ${top.start.slice(11)} · <a href="#cost/load/${top.id}">Map</a></span></div>
+    <div><span class="l">Costliest change-aware</span><b>≈ ${fmt(topInc.cs)}</b><span class="s">${esc(topInc.name)} · ${topInc.type} · ${topInc.runs} runs</span></div>
+    <div><span class="l">Wrote nothing</span><b>${nothing.length}</b><span class="s">≈ ${fmt(nothing.reduce((a,p)=>a+p.cs,0))} · no-change runs</span></div>`;
+  renderAI();
+  let L = LOADS.filter(l=>lf==='all'||(lf==='new'?l.new:!l.new));
+  L = L.slice().sort(sortBy==='cost'?(a,b)=>b.cs-a.cs:(a,b)=>b.start.localeCompare(a.start));
+  const max = Math.max(...LOADS.map(l=>l.cs)), top3 = LOADS.slice().sort((a,b)=>b.cs-a.cs).slice(0,3).map(l=>l.id);
+  $('loads-n').textContent = L.length;
+  $('loads').innerHTML = L.map(l=>{ const c=costliest(l); return `<tr class="click cost" data-load="${l.id}" tabindex="0">
+    <td class="k nw" style="white-space:nowrap">${dmy(l.day)} <span class="mute3 w5">${l.start.slice(11)}</span>${top3.includes(l.id)?' <span class="st amber">▲ Top cost</span>':''}</td>
+    <td class="f13">${l.new?esc(l.trigger.replace(/ \(.*\)/,'')):'<span class="mute">By hand</span>'}</td>
+    <td class="num">${l.n}${l.failed?` <span class="tx-red f12">· ${l.failed} failed</span>`:''}</td>
+    <td class="f13">${c.type!==FULL?`<span style="color:var(--t4)" title="${c.type}">↻</span> `:''}${esc(c.name)}</td>
+    <td><div class="costcell"><span class="w6">${fmt(l.cs)}</span><span class="meter"><i style="width:${(l.cs/max*100).toFixed(1)}%"></i></span></div></td>
+    <td><button class="mapbtn" data-map="${l.id}" aria-label="Open pipeline map"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8M16 7.5l-3 8"/></svg></button></td></tr>`; }).join('');
+  const pmax = pt[0].cs;
+  $('pipes').innerHTML = pt.map(p=>`<tr><td class="f13 k">${esc(p.name)}</td><td>${typeTag(p.type)}</td><td class="num">${p.runs}</td><td><div class="costcell"><span class="w6">${fmt(p.cs)}</span><span class="meter" style="width:70px"><i style="width:${(p.cs/pmax*100).toFixed(1)}%"></i></span></div></td></tr>`).join('');
+  const sk=nothing.reduce((a,p)=>a+p.cs,0);
+  $('savings').innerHTML = `<span>Runs that skipped writing</span><b>${nothing.length} · ≈ ${fmt(sk)}</b><span>Change-aware share of runs</span><b>${runs.filter(p=>p.type!==FULL).length} / ${runs.length}</b><span>Month, rewrite everything <span class="ex">Model</span></span><b>≈ 43,000</b><span>Month, write only changes <span class="ex">Model</span></span><b class="tx-green">≈ 24,500 · −43%</b>`;
+  const rate=$('rate'); rate.value=store.get('rateHr','')||''; const show=()=>{ const v=parseFloat(rate.value); store.set('rateHr',rate.value);
+    $('rate-out').innerHTML = v>0 ? `Last load ≈ $${(last.cs/3600*v).toFixed(2)} · since 4 Nov ≈ $${(tot/3600*v).toFixed(2)} · month ≈ $${(24500/3600*v).toFixed(2)}` : 'Set a contract rate to see $'; };
+  rate.oninput=show; show();
+  document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sort===sortBy)));
+  document.querySelectorAll('[data-lf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lf===lf)));
+}
+document.addEventListener('click', e=>{
+  const s=e.target.closest('[data-sort]'); if(s){ sortBy=s.dataset.sort; renderCost(); return; }
+  const f=e.target.closest('[data-lf]'); if(f){ lf=f.dataset.lf; renderCost(); return; }
+  const m=e.target.closest('[data-map]')||e.target.closest('tr[data-load]'); if(m){ location.hash='#cost/load/'+(m.dataset.map||m.dataset.load); }
+});
+const TEAL=['#E6F4F1','#A6DCD1','#7ACBBB','#0E7C6B','#0A4D43'];
+function mapSvg(l){
+  const ran = {}; l.pipes.forEach(p=>{ ran[p.t]=(ran[p.t]||0)+p.cs; });
+  const max = Math.max(...Object.values(ran));
+  const cols=[[],[],[],[],[]]; GRAPH.nodes.forEach(n=>cols[n.col].push(n));
+  const W=190, NW=176, NH=24, GAP=6, TOP=30, pos={};
+  cols.forEach((c,ci)=>c.forEach((n,i)=>{ pos[n.t]={x:8+ci*W, y:TOP+i*(NH+GAP)}; }));
+  const H = TOP + Math.max(...cols.map(c=>c.length))*(NH+GAP) + 4;
+  const heads=['Raw · pull','Clean','AI','Ontology · objects','Checks'];
+  let s=`<svg viewBox="0 0 ${8+5*W} ${H}" role="img" aria-label="Pipeline map for this load">`;
+  heads.forEach((h,i)=>{ s+=`<text x="${8+i*W}" y="16" font-size="11" font-weight="600" fill="#475467">${h}</text>`; });
+  GRAPH.edges.forEach(([a,b])=>{ const p=pos[a], q2=pos[b]; if(!p||!q2) return; const hot=ran[a]!=null&&ran[b]!=null; if(!hot && ran[a]==null && ran[b]==null) return;
+    const x1=p.x+NW, y1=p.y+NH/2, x2=q2.x, y2=q2.y+NH/2, mx=(x1+x2)/2;
+    s+=`<path d="M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" fill="none" stroke="${hot?'#0E7C6B':'#D0D5DD'}" stroke-width="${hot?1.6:1}" opacity="${hot?.9:.7}"/>`; });
+  GRAPH.nodes.forEach(n=>{ const p=pos[n.t], cs=ran[n.t];
+    const step = cs==null?-1:Math.min(4, Math.floor(cs/max*4.999));
+    const fill = step<0?'#FFFFFF':TEAL[step], ink = step>=3?'#FFFFFF':step<0?'#98A2B3':'#0A4D43', stroke = step<0?'#E4E7EC':TEAL[Math.max(step,2)];
+    const label = (n.type!==FULL?'↻ ':'') + n.name.replace('Reports: clean (incremental state)','Reports: inc. state').replace('Reports: clean (incremental output)','Reports: inc. output').replace('Products: FDA approvals pull','Products: approvals');
+    s+=`<g><title>${esc(n.name)} · ${n.type}${cs!=null?' · ≈ '+fmt(cs)+' compute-s':' · not run'}</title><rect x="${p.x}" y="${p.y}" width="${NW}" height="${NH}" rx="5" fill="${fill}" stroke="${stroke}"/>
+      <text x="${p.x+7}" y="${p.y+16}" font-size="10.5" font-weight="${cs!=null?600:500}" fill="${ink}">${esc(label.length>27?label.slice(0,26)+'…':label)}</text>
+      ${cs!=null?`<text x="${p.x+NW-6}" y="${p.y+16}" font-size="10.5" font-weight="600" text-anchor="end" fill="${ink}">${fmt(cs)}</text>`:''}</g>`; });
+  return s+'</svg>';
+}
+function renderAI(){
+  const A=window.AI_READER; if(!A||!$('ai-tiles')) return;
+  const fresh=A.runs.filter(r=>r.cached===false), cached=A.runs.filter(r=>r.cached===true);
+  const avg=a=>a.reduce((x,r)=>x+r.cs,0)/(a.length||1);
+  const tok=A.runs.reduce((a,r)=>a+(r.tokensIn||0)+(r.tokensOut||0),0), MODEL_CS=2310, tot=LOADS.reduce((a,l)=>a+l.cs,0);
+  const rate=parseFloat(store.get('rateHr','')), usd=cs=>rate>0?` · ≈ $${(cs/3600*rate).toFixed(2)}`:'';
+  $('ai-tiles').innerHTML = `
+    <div><span class="l">Model</span><b class="f16" style="line-height:32px">Claude Sonnet 5.5</b><span class="s">AIP · prompt p2 · 21 sections</span></div>
+    <div><span class="l">Pipeline compute</span><b>≈ ${fmt(A.totals.cs)}</b><span class="s">${A.totals.runs} runs · ${Math.round(A.totals.share*100)}% of all${usd(A.totals.cs)}</span></div>
+    <div><span class="l">Model tokens</span><b>≈ ${fmt(MODEL_CS)}</b><span class="s">${Math.round(tok/1000)}k tokens · ${fresh.length} runs · AIP 30 d${usd(MODEL_CS)}</span></div>
+    <div><span class="l">AI reader total</span><b>≈ ${fmt(A.totals.cs+MODEL_CS)}</b><span class="s">≈ ${Math.round((A.totals.cs+MODEL_CS)/(tot+MODEL_CS)*100)}% incl. model · estimate</span></div>
+    <div><span class="l">Cache</span><b class="tx-green">−${Math.round((1-avg(cached)/avg(fresh))*100)}%</b><span class="s">${fmt(avg(cached))} cached vs ${fmt(avg(fresh))} fresh · 0 tokens</span></div>`;
+  $('ai-runs').onclick=openAI;
+}
+function openAI(){
+  const A=window.AI_READER;
+  $('drawer').innerHTML = `<div class="dh"><h2>AI label reader · runs</h2>${q('ai-cost','AI label reader')}<span class="f13 mute">${esc(A.model.split(' (')[0])} · ${esc(A.promptVersion.split(' ')[0])}</span><button class="x" id="dx" aria-label="Close">×</button></div>
+    <div class="db">
+      <div class="card"><div class="hd"><h3>Runs</h3><span class="aside f12 mute3">All started by hand</span></div><table><thead><tr><th>Run</th><th>Why it ran</th><th>Model calls</th><th class="num">Tokens</th><th class="num">Compute-s</th></tr></thead><tbody>
+      ${A.runs.map(r=>`<tr><td class="k">${dmy(r.day)} ${r.start}</td><td class="f13">${esc(r.cause.split(':')[0])}</td><td>${r.cached===true?'<span class="st green">✓ Cache</span>':r.cached===false?'<span class="st amber">▲ Model</span>':'<span class="st red">● Failed</span>'}</td><td class="num">${(r.tokensIn||r.tokensOut)?fmt((r.tokensIn||0)+(r.tokensOut||0)):'0'}</td><td class="num w6">${fmt(r.cs)}</td></tr>`).join('')}</tbody></table></div>
+      <div class="card"><div class="hd"><h3>Model swap</h3><span class="st plain">Future scope</span></div><table><thead><tr><th>Model</th><th>Why</th></tr></thead><tbody>${(A.swap||[]).map(m=>`<tr><td class="k">${esc(m.model)}</td><td class="f13">${esc(m.why)}</td></tr>`).join('')}</tbody></table>
+        <p class="f12 mute3" style="padding:8px 16px">Test: gold set F1 ≥ 0.85 · drop ≤ 0.05 · grounded quotes ≥ 0.95</p></div>
+      <p class="f12 mute3">Pipeline compute-s: estimate from job seconds. Model compute-s: AIP Resource Management, 30 d to 9 Nov. Tokens: measured per fresh run.</p>
+    </div>`;
+  $('drawer').hidden=false; $('scrim').hidden=false; $('dx').onclick=closeDrawer;
+}
+function openLoad(id){
+  const l = LOADS.find(x=>x.id===id); if(!l) return;
+  const c = costliest(l), share = Math.round(c.cs/l.cs*100);
+  $('drawer').innerHTML = `<div class="dh">${q('loads','load')}<h2>Load · ${dmy(l.day)} ${l.start.slice(11)}</h2><span class="f13 mute">${l.new?esc(l.trigger):'By hand'}</span><button class="x" id="dx" aria-label="Close">×</button></div>
+    <div class="db">
+      <div class="dfacts"><div><span>Compute-s</span><b>≈ ${fmt(l.cs)}</b></div><div><span>Pipelines run</span><b>${l.n}${l.failed?` <span class="tx-red f13">· ${l.failed} failed</span>`:''}</b></div><div><span>Wrote data</span><b>${l.wrote} / ${l.n}</b></div><div><span>Costliest pipeline</span><b class="f13" style="display:block;line-height:20px">${esc(c.name)}</b><span>${c.type} · ${share}% of load</span></div></div>
+      <div><div class="hd" style="margin-bottom:8px">${q('cost-map','pipeline map')}<h3>Pipeline map</h3><span class="aside scale">Not run <i style="background:#fff;border:1px solid #E4E7EC"></i> Low ${TEAL.map(t=>`<i style="background:${t}"></i>`).join('')} High · ↻ Change-aware</span></div>
+        <div class="map">${mapSvg(l)}</div></div>
+      <div class="card"><div class="hd">${q('load-pipes','pipelines in this load')}<h3>Pipelines in this load</h3></div>
+        <table><thead><tr><th>Pipeline</th><th>Type</th><th class="num">Seconds</th><th class="num">Compute-s</th><th class="num">Share</th><th>Result</th></tr></thead><tbody>
+        ${l.pipes.slice().sort((a,b)=>b.cs-a.cs).map(p=>`<tr><td class="k f13">${esc(p.name)}</td><td>${typeTag(p.type)}</td><td class="num">${fmt(p.s)}</td><td class="num w6">${fmt(p.cs)}</td><td class="num">${Math.round(p.cs/l.cs*100)}%</td><td>${!p.ok?'<span class="st red">● Failed</span>':p.wrote?'<span class="st green">✓ Wrote</span>':'<span class="st plain">No change</span>'}</td></tr>`).join('')}
+        </tbody></table></div>
+      <p class="f12 mute3">Build ${l.id}… · estimate = job seconds × calibrated rate per pipeline</p>
+    </div>`;
+  $('drawer').hidden=false; $('scrim').hidden=false;
+  $('dx').onclick=()=>{ history.replaceState(null,'','#cost'); closeDrawer(); };
+}
+function closeDrawer(){ $('drawer').hidden=true; $('scrim').hidden=true; if(location.hash.startsWith('#cost/load/')) history.replaceState(null,'','#cost'); }
+$('scrim').onclick=()=>{ closeDrawer(); closeModal(); };
+
+/* =================== ADD DRUG (mock) =================== */
+// ---- Add drug (A038 v2): formulary list + RxNorm search-as-you-type + cost shown first ----
+const OFFLINE_NAMES = ['acetaminophen','amiodarone','amoxicillin','apixaban','atorvastatin','carvedilol','ceftriaxone','clopidogrel','dabigatran','dexmedetomidine','digoxin','enoxaparin','furosemide','gabapentin','heparin','insulin glargine','ketamine','levetiracetam','lisinopril','meperidine','metformin','metoprolol','midazolam','naloxone','oxymorphone','pantoprazole','potassium chloride','propofol','rivaroxaban','sufentanil','tapentadol','vancomycin','warfarin'];
+function addCost(){
+  // Model, not measured: first load from A038; later loads = raw-pull cost per drug (raw pulls re-query every drug).
+  const raw = pipeTotals().filter(p=>/^raw_/.test(p.t));
+  const perRun = raw.reduce((a,p)=>a+(p.cs/(p.runs||1)),0);
+  const later = Math.round(perRun/DRUGS.length);
+  const rate = parseFloat(store.get('rateHr',''));
+  const usd = cs => rate>0 ? '≈ $'+(cs/3600*rate).toFixed(2) : 'compute-s';
+  return {later, html:`<div class="acost"><div><span>First load</span><b>≈ 1,300–2,000</b><small>${rate>0?'≈ $'+(1300/3600*rate).toFixed(2)+'–'+(2000/3600*rate).toFixed(2):'compute-s'}</small></div><div><span>Each later load</span><b>≈ +${fmt(later)}</b><small>${usd(later)}</small></div><div><span>Formulary</span><b>${DRUGS.length} → ${DRUGS.length+1}</b><small>drugs</small></div></div>`};
+}
+let acT=null, acSel=null, acIdx=-1, acItems=[];
+async function rxSuggest(term){
+  const ctl = new AbortController(); const to=setTimeout(()=>ctl.abort(),3000);
+  try{
+    const r = await fetch('https://rxnav.nlm.nih.gov/REST/Prescribe/approximateTerm.json?maxEntries=20&option=1&term='+encodeURIComponent(term),{signal:ctl.signal});
+    const j = await r.json(); const seen=new Map();
+    for(const c of (j.approximateGroup&&j.approximateGroup.candidate)||[]){ if(c.name && !seen.has(c.rxcui)) seen.set(c.rxcui,{rxcui:c.rxcui,name:c.name,src:'RxNorm'}); }
+    const local=DRUGS.filter(n=>n.startsWith(term.toLowerCase())).map(n=>({rxcui:null,name:n,src:'Formulary'}));
+    const live=[...seen.values()].filter(x=>!local.some(l=>l.name===x.name.toLowerCase()));
+    return {live:true, items:local.concat(live).slice(0,8)};
+  }catch(e){
+    return {live:false, items:OFFLINE_NAMES.concat(DRUGS).filter(n=>n.startsWith(term.toLowerCase())).slice(0,8).map(n=>({rxcui:null,name:n,src:'Offline list'}))};
+  }finally{ clearTimeout(to); }
+}
+async function rxIngredient(rxcui){
+  try{ const j=await (await fetch(`https://rxnav.nlm.nih.gov/REST/rxcui/${rxcui}/related.json?tty=IN`)).json();
+    const cp=(j.relatedGroup.conceptGroup||[]).flatMap(g=>g.conceptProperties||[]); return cp[0]||null; }catch(e){ return null; }
+}
+function acRender(){
+  const v=$('an').value.trim().toLowerCase();
+  $('aclist').innerHTML = acItems.map((it,i)=>{ const on=DRUGS.includes(it.name.toLowerCase());
+    return `<li role="option" id="aco-${i}" data-i="${i}" aria-selected="${i===acIdx}" class="${on?'have':''}"><span>${esc(it.name)}</span><span class="f12 mute3">${on?'✓ On formulary':(it.rxcui?'RxCUI '+it.rxcui:it.src)}</span></li>`; }).join('') || (v.length>=2?'<li class="none">No match</li>':'');
+  $('aclist').hidden = !acItems.length && v.length<2;
+  $('an').setAttribute('aria-activedescendant', acIdx>=0?'aco-'+acIdx:'');
+}
+async function acPick(i){
+  const it=acItems[i]; if(!it) return; const have=DRUGS.includes(it.name.toLowerCase());
+  $('an').value=it.name; $('aclist').hidden=true; $('an').setAttribute('aria-expanded','false'); acSel=null;
+  if(have){ $('apick').innerHTML=`<span class="st green">✓ Already on formulary</span> <a href="#drug/${it.name.toLowerCase()}">Open ${esc(cap(it.name))}</a>`; $('aok').disabled=true; return; }
+  $('apick').innerHTML='<span class="mute3 f12">Checking RxNorm…</span>';
+  const ing = it.rxcui ? await rxIngredient(it.rxcui) : null;
+  acSel = ing ? {name:ing.name, rxcui:ing.rxcui} : {name:it.name, rxcui:null};
+  const dup = DRUGS.includes(acSel.name.toLowerCase());
+  $('apick').innerHTML = ing ? `<span class="st ${dup?'green':'plain'}">${dup?'✓ Already on formulary':'Ingredient'}</span> <b>${esc(ing.name)}</b> <span class="f12 mute3">RxCUI ${esc(ing.rxcui)} · RxNorm</span>`
+    : `<span class="st amber">▲ Not confirmed</span> <span class="f12 mute3">RxNorm not reachable · offline list</span>`;
+  $('aok').disabled = dup || !ing;
+}
+function openAdd(){
+  const c=addCost();
+  $('modal').innerHTML = `<div class="mh"><h2 class="f16 w6">Add drug to formulary</h2>${q('add-drug','add drug')}<span class="ex" style="margin-left:auto">Prototype · not saved</span></div>
+    <div class="mb">
+      <div><div class="f12 w6 mute" style="margin-bottom:6px">Cost estimate · Model</div>${c.html}</div>
+      <div class="field ac"><label for="an">Search drug</label>
+        <input id="an" role="combobox" aria-expanded="false" aria-controls="aclist" aria-autocomplete="list" autocomplete="off" placeholder="Type 2+ letters · e.g. apix">
+        <ul id="aclist" role="listbox" hidden></ul>
+        <div id="apick" class="apick f13"></div>
+      </div>
+      <div class="field"><label for="ac">Group</label><select id="ac"><option>Opioid</option><option>GLP-1</option><option selected>Other</option></select></div>
+      <div><div class="f12 w6 mute" style="margin-bottom:6px">On formulary · ${DRUGS.length}</div><div class="fchips">${DRUGS.map(d=>`<span>${cap(d)}</span>`).join('')}</div></div>
+      <details class="f13"><summary>At next load</summary>
+      <ul class="plan" style="margin-top:8px"><li><span>Name check · RxNorm</span><span class="mute">ID + spellings</span></li><li><span>Recalls · openFDA</span><span class="mute">New drug only</span></li><li><span>Labels · DailyMed + AI reader</span><span class="mute">New drug only</span></li><li><span>Products · openFDA</span><span class="mute">New drug only</span></li><li><span>Side-effect reports · FAERS</span><span class="mute">Filter only</span></li></ul></details>
+    </div>
+    <div class="mf"><span class="f12 mute3" style="margin-right:auto" title="This product uses publicly available data from the U.S. National Library of Medicine (NLM), National Institutes of Health, Department of Health and Human Services; NLM is not responsible for the product and does not endorse or recommend this or any other product.">Names: RxNorm · NLM</span><button class="btn" id="acx">Cancel</button><button class="btn pri" id="aok" disabled>Add drug</button></div>`;
+  $('modal').hidden=false; $('scrim').hidden=false; acItems=[]; acIdx=-1; acSel=null;
+  const inp=$('an'); inp.focus();
+  inp.oninput=()=>{ clearTimeout(acT); acSel=null; $('aok').disabled=true; $('apick').innerHTML='';
+    const v=inp.value.trim(); if(v.length<2){ acItems=[]; acRender(); return; }
+    acT=setTimeout(async()=>{ const r=await rxSuggest(v); if(inp.value.trim()!==v) return; acItems=r.items; acIdx=-1; acRender(); inp.setAttribute('aria-expanded','true'); },250); };
+  inp.onkeydown=e=>{ if(!acItems.length) return;
+    if(e.key==='ArrowDown'){ acIdx=Math.min(acIdx+1,acItems.length-1); acRender(); e.preventDefault(); }
+    else if(e.key==='ArrowUp'){ acIdx=Math.max(acIdx-1,0); acRender(); e.preventDefault(); }
+    else if(e.key==='Enter' && acIdx>=0){ acPick(acIdx); e.preventDefault(); }
+    else if(e.key==='Escape'){ $('aclist').hidden=true; } };
+  $('aclist').onmousedown=e=>{ const li=e.target.closest('li[data-i]'); if(li){ e.preventDefault(); acPick(+li.dataset.i); } };
+  $('acx').onclick=closeModal; $('aok').onclick=()=>{ closeModal(); toast(acSel?`Prototype: ${acSel.name} not saved`:'Prototype: drug not added'); };
+}
+function closeModal(){ $('modal').hidden=true; if($('drawer').hidden) $('scrim').hidden=true; }
+
+/* =================== HELP =================== */
+function renderHelp(id){
+  const qv = ($('hq').value||'').toLowerCase();
+  const groups = window.HELP_GROUPS || ['Quick start','Screens','Cost','Sources','FAQ','Glossary'];
+  const ord = window.HELP_ORDER || [];
+  const plain = h => (h||'').replace(/<[^>]+>/g,' ');
+  let keys = Object.keys(HELP).filter(k=>!qv || (HELP[k].t+' '+HELP[k].s+' '+plain(HELP[k].l)).toLowerCase().includes(qv));
+  keys.sort((a,b)=>{ const ia=ord.indexOf(a), ib=ord.indexOf(b); return (ia<0?1e4:ia)-(ib<0?1e4:ib); });
+  id = id && HELP[id] ? id : (keys[0]||'start');
+  $('hnav').innerHTML = `<div style="padding:0 16px 12px"><button class="btn sm pri" onclick="startTour()">▶ Start tour</button></div>` + groups.map(g=>{ const ks=keys.filter(k=>HELP[k].g===g); return ks.length?`<h4>${g}</h4>`+ks.map(k=>`<a href="#help/${k}" aria-current="${k===id}">${esc(HELP[k].t)}</a>`).join(''):''; }).join('');
+  const h = HELP[id];
+  $('hart').innerHTML = `<article class="hg"><p class="grp-l">${h.g}</p><h2>${esc(h.t)}</h2>${h.s?`<p class="mute">${esc(h.s)}</p>`:''}${h.l||''}</article>`;
+  $('hart').scrollTop = 0;
+}
+$('hq').addEventListener('input', ()=>renderHelp());
+
+/* =================== toast =================== */
+let tt; function toast(msg, link){ const t=$('toast'); t.innerHTML=esc(msg)+(link?` <a href="${link[1]}">${link[0]}</a>`:''); t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true, 5000); }
+
+/* =================== router =================== */
+const SCREENS=['overview','recalls','signals','changes','timeline','drug','report','cost','sources','help'];
+function route(){
+  const parts=(location.hash.replace('#','')||'overview').split('/');
+  const n=SCREENS.includes(parts[0])?parts[0]:'overview';
+  closePop();
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id==='s-'+n));
+  document.querySelectorAll('[data-nav]').forEach(a=>a.dataset.nav===n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('bar-title').textContent=TITLES[n]; $('bar-q').dataset.h=SCREEN_HELP[n]; $('bar-q').setAttribute('aria-label','About '+TITLES[n]);
+  $('bar-extra').innerHTML = n==='drug' ? '<button class="btn sm pri" id="addbtn">+ Add drug</button>' : '';
+  if($('addbtn')) $('addbtn').onclick=openAdd;
+  renderOverview();
+  if(n==='recalls') renderRecalls(parts[1]);
+  if(n==='signals') renderSignals(parts[1]);
+  if(n==='changes') renderChanges();
+  if(n==='timeline' && window.renderTimeline) renderTimeline(parts[1]);
+  if(n==='report') renderReport();
+  if(n==='drug') renderDrug(parts[1]&&parts[1]!=='add'?parts[1]:'morphine');
+  if(n==='sources') renderSources();
+  if(n==='cost'){ renderCost(); if(parts[1]==='load') openLoad(parts[2]); else if(!$('drawer').hidden) closeDrawer(); }
+  if(n==='help') renderHelp(parts[1]);
+  if(n==='drug' && parts[1]==='add') openAdd();
+  badges();
+}
+window.addEventListener('hashchange', route);
+route();
+try{ if(!sessionStorage.getItem('E.toast')){ sessionStorage.setItem('E.toast','1'); setTimeout(()=>toast('1 new since last load · Tramadol label', ['View','#changes']), 600); } }catch(e){}
+</script>
+<script src="timeline.js"></script>
+<script src="ai_reader.js"></script>
+<script src="timeline-ui.js"></script>
+<script src="analytics.js"></script>
+<script>route();</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help guide preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Stub of index.html's tokens and help layout, so the guide can be checked without touching index.html. */
+:root{
+  --bg:#F2F4F7; --surface:#FFFFFF; --surface-2:#F9FAFB; --line:#E4E7EC; --line-2:#D0D5DD;
+  --ink:#101828; --ink-2:#475467; --ink-3:#667085;
+  --accent:#1849A9; --accent-2:#1570EF; --accent-soft:#EFF4FF; --accent-line:#B2CCFF;
+  --red:#B42318; --amber:#93370D; --amber-fill:#FFFAEB; --amber-line:#FEDF89; --amber-mark:#DC6803; --green:#067647;
+  --hov:#EFF4FF; --hov-ink:#1849A9;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}
+.bar{height:56px;display:flex;align-items:center;gap:12px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar h1{font-size:20px;font-weight:600}
+.bar .ex{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.help{height:calc(100vh - 56px);display:grid;grid-template-columns:300px minmax(0,1fr)}
+.hnav{overflow:auto;background:var(--surface);border-right:1px solid var(--line);padding:12px 0}
+.hnav input{margin:0 16px 12px;width:calc(100% - 32px);height:34px;border:1px solid var(--line-2);border-radius:6px;padding:0 10px;font:inherit}
+.hnav h4{margin:12px 16px 4px;font-size:12px;color:var(--ink-3);font-weight:600}
+.hnav a{display:block;padding:6px 16px;color:var(--ink);font-size:13px}
+.hnav a[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:500;box-shadow:inset 3px 0 0 var(--accent)}
+.hnav a:hover{background:var(--hov);color:var(--hov-ink);text-decoration:none}
+.hart{overflow:auto;padding:28px 40px}
+.hart .grp-l{font-size:12px;color:var(--ink-3);font-weight:600;margin-bottom:4px}
+.hart article > p.mute{color:var(--ink-2)}
+@media (max-width:980px){.help{grid-template-columns:1fr;height:auto}.hart{padding:20px 16px}}
+</style>
+<link rel="stylesheet" href="help-guide.css">
+</head>
+<body>
+<header class="bar"><h1>Help</h1><span class="ex">Preview of help-guide.js · not the app</span></header>
+<div class="help">
+  <nav class="hnav" aria-label="Help topics"><input id="hq" placeholder="Search help" aria-label="Search help"><div id="hnav"></div></nav>
+  <div class="hart" id="hart"></div>
+</div>
+<script src="data.js"></script>
+<script src="loads.js"></script>
+<script src="help-shots/shots.js"></script>
+<script src="help-guide.js"></script>
+<script src="tour.js"></script>
+<script>
+/* Stub HELP: in index.html the existing HELP supplies t and s for existing keys; here titles come from the guide's name map. */
+const NAMES = window.HELP_GUIDE_NAMES || {};
+const HELP = {};
+Object.keys(HELP_GUIDE).forEach(k => { const g = HELP_GUIDE[k]; HELP[k] = { t: g.t || NAMES[k] || k, s: g.s || '', ...g }; if (!HELP[k].t) HELP[k].t = k; });
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const $ = id => document.getElementById(id);
+function ordered(keys){ const o = window.HELP_ORDER || []; return keys.slice().sort((a,b)=>{ const ia=o.indexOf(a), ib=o.indexOf(b); return (ia<0?1e3:ia)-(ib<0?1e3:ib); }); }
+function renderHelp(id){
+  const qv = ($('hq').value||'').toLowerCase();
+  const keys = ordered(Object.keys(HELP).filter(k=>!qv || (HELP[k].t+' '+HELP[k].s+' '+HELP[k].l.replace(/<[^>]+>/g,' ')).toLowerCase().includes(qv)));
+  id = id && HELP[id] ? id : (keys[0]||'start');
+  $('hnav').innerHTML = HELP_GROUPS.map(g=>{ const ks=keys.filter(k=>HELP[k].g===g); return ks.length?`<h4>${g}</h4>`+ks.map(k=>`<a href="#help/${k}" aria-current="${k===id}">${esc(HELP[k].t)}</a>`).join(''):''; }).join('');
+  const h = HELP[id];
+  $('hart').innerHTML = `<article class="hg"><p class="grp-l">${h.g}</p><h2>${esc(h.t)}</h2>${h.s?`<p class="mute">${esc(h.s)}</p>`:''}${h.l||''}</article>`;
+  $('hart').scrollTop = 0;
+}
+$('hq').addEventListener('input', ()=>renderHelp());
+function route(){ const p = location.hash.replace('#','').split('/'); if(p[0]==='help'||!p[0]) renderHelp(p[1]); }
+window.addEventListener('hashchange', route); route();
+</script>
+</body>
+</html>

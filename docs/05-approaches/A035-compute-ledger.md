@@ -111,8 +111,27 @@ How it works: for all 51 datasets, read jobs + transactions (103 read calls, 10 
 - The ledger covers pipeline builds only. Ontology indexing after each build, screen queries, Contour and LLM tokens are not jobs here (in A022 they were about 40% of the project total).
 - 8 failed jobs are counted, because they also used compute.
 
+## S4 result: accuracy test (28 Nov, C7 read) — FAIL, cause found
+Fresh read of Resource Management → Analysis, read only, 28 Nov. Window **10–27 Nov** (Foundry shows "UTC"), Source = **Transforms**, grouped by resource. Data: [rm_transforms_2026-11-10_27.csv](../../tools/m2_cost/out/rm_transforms_2026-11-10_27.csv) · comparison [c7_compare_2026-11-28.json](../../tools/m2_cost/out/c7_compare_2026-11-28.json).
+
+| Check | Foundry (exact) | Ledger | Result |
+|---|---|---|---|
+| Transforms total, 10–27 Nov | **1,703** compute-s | 2,181 | Ledger **+28%** → fail (rule ±15%) |
+| Datasets within ±15% | 27 datasets | 5 of 27 | **Fail** |
+| Worst | AI reader 37.5 | 127 | +239% (rate 5.3 from one heavy run) |
+| Foundry per job-second | **1.3–2.1** (median ≈ 1.5) on every dataset | rates 0.7–5.4 | Old rates do not carry over |
+
+**Why it failed (measured):**
+1. The 9 Nov numbers used for calibration were per dataset with **all sources**, not Transforms only. A dataset row also carries other compute: `ontology_signal_signals` = 147 all sources vs 49 Transforms; the gap (98.6) equals the project's **Data health** line exactly. This answers the open check above: the per-dataset figures include more than transforms.
+2. So the calibration window gives **2.74** compute-s per job-second, while Foundry charged **1.53** in this window. Out of sample, that flat 2.74 is +79%.
+3. Per-dataset rates absorbed one-off heavy runs (AI reader 5.3, monitoring 2.7).
+
+**Fix (D070, proposed):** calibrate on **Transforms only**, one rate for all jobs (≈ 1.5 compute-s per job-second, from this read). Fitted here it gives 1,698 vs 1,703 and 21 of 27 datasets within ±15%, but that is **in sample**: it needs one more read (next loads) to count as a pass. Past ledger totals (≈ 14,100) will drop by about 40% after recalibration; say so on the Cost screen.
+
+**Not in the ledger, same window (all sources 4.95K):** transforms 1,703 (34%) · ontology indexing 1,410 · object queries 1,461 (aggregation 791 + base 650) · Actions 279 · data health 99 · SQL 20. Biggest single resource: **MSSM Morning Run** app 1.43K (screen queries while building C4–C6).
+
 ## Verdict
-Kept. The ledger answers "how much did each load cost, earlier loads too" from Foundry's own receipts, automatically. Next: S4 on 28 Nov (C7 fresh read: ledger vs exact for 10–28 Nov), S5 cost section on the Sources screen.
+Kept. The ledger answers "how much did each load cost, earlier loads too" from Foundry's own receipts, automatically. S4 ran on 28 Nov and **failed** (+28%); cause found and fix proposed (D070, BACKLOG T1.7). Until then, label ledger numbers "estimate, about 40% high". Next: T1.7, then S5.
 
 ## Persona check
 - 🔧 Data Engineer: no new Foundry job, history back to day 1, and calibration ties it to Foundry's own numbers. Weak spot: preview endpoint.

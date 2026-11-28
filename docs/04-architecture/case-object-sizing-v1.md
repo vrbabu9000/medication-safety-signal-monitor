@@ -94,6 +94,14 @@ Guess, not measured. The biggest uncertainty is C0/C3. If multi-object Actions a
 - **Queries:** expected volume is tens of cases per month. S1 needs 1 aggregation; S2/S4 need cases + recalls/signals (2 calls).
 - **At scale:** cases grow with her work, not with data size (about 50–100 per month for one hospital). This is the cheapest type to scale.
 
+### C7 result (2026-11-28, measured, read only)
+| Type | 10–27 Nov | Indexing | Queries + Actions |
+|---|---|---|---|
+| MSSM Case | **157** compute-s | 114 | 43 |
+| MSSM Triage Decision | 181 | 111 | 70 |
+
+Not close to zero. Indexing runs when Actions write (C6 saved 12 steps on 26 Nov). Quiet days cost ≈ 0. Rule for the cost model: ≈ 110 compute-s per edited object type per day with edits (one window, so "likely"). Real use (a few cases a week) ≈ 2 types × 110 × edit days.
+
 ## 7. Persona check
 - 🏗️ **Architect:** C keeps the rule we already defend: *people write only through Actions, pipelines never hold her work*.
 - 🩺 **PV SME:** `data_version` on every step means a decision always points at the evidence she saw. The same idea as the rule in the Signal key.

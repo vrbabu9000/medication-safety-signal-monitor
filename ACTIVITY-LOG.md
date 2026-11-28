@@ -3,13 +3,20 @@
 ## ⏩ Pick up here (always current)
 | | |
 |---|---|
-| **Last session** | 2026-11-28 — round 3 slice 3: Side effects, Drugs, Report follow the date + FAERS analytics (Compass v83) |
+| **Last session** | 2026-11-28 (late) — C7 + ledger accuracy test, read only in Resource Management (Compass v84) |
 | **Where we are** | Demo 2, M5: [design E](docs/02-design-thinking/site-designs-v2/E-tool/index.html) round 3 must items built (all tabs follow the as-of date). Open with a local server: `python3 -m http.server 8765 --directory docs/02-design-thinking/site-designs-v2/E-tool` |
-| **Next 3 actions** | 1. (you) Try Side effects → Trends and Drugs; drag the date to 15 Jul · 2. (Claude) C7 + ledger accuracy test · 3. (Claude) manager + safety-officer persona test, fix round |
-| **Waiting on** | Your review of slice 3 · check FAERS Q3 on FDA page · D065 · F1/F2 go · Foundry sender merge go · your commit |
+| **Next 3 actions** | 1. (you) Commit slice 3 + C7 records · 2. (you) Go or no on D070 (ledger recalibration, T1.7 ≈ 1.5 h) · 3. (Claude) manager + safety-officer persona test, fix round (T5.8) |
+| **Waiting on** | D070 go · your review of slice 3 · check FAERS Q3 on FDA page · D065 · F1/F2 go · Foundry sender merge go · your commit |
 | **Say this to Claude to restart** | _"Read ACTIVITY-LOG; here is my feedback on design E"_ |
 
 ---
+
+## 2026-11-28 (late) — C7 + ledger accuracy test (S4)
+- **Read (read only, you signed in):** Resource Management → Analysis, 10–27 Nov, by resource and source. Saved: [rm_transforms_2026-11-10_27.csv](tools/m2_cost/out/rm_transforms_2026-11-10_27.csv), [c7_compare_2026-11-28.json](tools/m2_cost/out/c7_compare_2026-11-28.json).
+- **S4 failed:** transforms exact 1,703 vs ledger 2,181 (+28%); 5/27 datasets within ±15%. Cause: calibration used per-dataset rows that include data health etc.; Foundry charges a steady ≈ 1.5 compute-s per job-second. Fix proposed: D070 (T1.7).
+- **C7:** MSSM Case 157 compute-s (114 indexing), Triage Decision 181 (111): ≈ 110 re-index per edited type per edit day. Explains Triage's old 405.
+- **Also:** pipelines were 34% of project compute (4.95K); Morning Run app queries 1.43K.
+- **Records:** [A035](docs/05-approaches/A035-compute-ledger.md) S4 section, [A031](docs/05-approaches/A031-case-object.md), [case-object-sizing](docs/04-architecture/case-object-sizing-v1.md), DECISIONS (D070 + 4 learnings), COMPASS v84, tracker M2, BACKLOG T1.7.
 
 ## 2026-11-28 (evening) — Round 3 slice 3: Side effects, Drugs, Report follow the date
 - **Built:** [faers_analytics_export.py](tools/timeline/faers_analytics_export.py) → `faers.js`; `faers-ui.js` replaces the Side effects, Drugs and Report screens. Side effects: Queue + Trends; Drugs: all-13 table, report profile, new in Q2; Report follows the date.

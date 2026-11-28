@@ -1,0 +1,277 @@
+{
+ "window": "UTC days 10-27 Nov 2026 (RM date label says UTC)",
+ "rmTotal": 1703.1599999999999,
+ "ledgerTotal": 2181.0,
+ "rows": [
+  {
+   "dataset": "monitoring_run_log",
+   "rm": 137.5,
+   "ledger": 186.0,
+   "diffPct": 35.3,
+   "ok": false,
+   "jobSeconds": 91.0,
+   "rmPerJobSecond": 1.51,
+   "basis": "default ra"
+  },
+  {
+   "dataset": "ontology_drug_drugs",
+   "rm": 118.8,
+   "ledger": 114.0,
+   "diffPct": -4.0,
+   "ok": true,
+   "jobSeconds": 84.0,
+   "rmPerJobSecond": 1.41,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "raw_dailymed_spl_xml",
+   "rm": 103.1,
+   "ledger": 131.0,
+   "diffPct": 27.0,
+   "ok": false,
+   "jobSeconds": 50.0,
+   "rmPerJobSecond": 2.06,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "raw_dailymed_pull_log",
+   "rm": 103.1,
+   "ledger": 131.0,
+   "diffPct": 27.0,
+   "ok": false,
+   "jobSeconds": 50.0,
+   "rmPerJobSecond": 2.06,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "raw_dailymed_spl_index",
+   "rm": 103.1,
+   "ledger": 131.0,
+   "diffPct": 27.0,
+   "ok": false,
+   "jobSeconds": 50.0,
+   "rmPerJobSecond": 2.06,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "ontology_triage_decisions",
+   "rm": 102.1,
+   "ledger": 102.0,
+   "diffPct": -0.1,
+   "ok": true,
+   "jobSeconds": 76.0,
+   "rmPerJobSecond": 1.34,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "monitoring_drift",
+   "rm": 72.9,
+   "ledger": 134.5,
+   "diffPct": 84.4,
+   "ok": false,
+   "jobSeconds": 49.5,
+   "rmPerJobSecond": 1.47,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "monitoring_checks",
+   "rm": 72.9,
+   "ledger": 134.5,
+   "diffPct": 84.4,
+   "ok": false,
+   "jobSeconds": 49.5,
+   "rmPerJobSecond": 1.47,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "clean_label_product_map",
+   "rm": 66.7,
+   "ledger": 35.0,
+   "diffPct": -47.5,
+   "ok": false,
+   "jobSeconds": 41.0,
+   "rmPerJobSecond": 1.63,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "ontology_source_status",
+   "rm": 62.5,
+   "ledger": 56.0,
+   "diffPct": -10.4,
+   "ok": true,
+   "jobSeconds": 41.0,
+   "rmPerJobSecond": 1.52,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "ontology_label_labels",
+   "rm": 59.4,
+   "ledger": 38.5,
+   "diffPct": -35.2,
+   "ok": false,
+   "jobSeconds": 43.5,
+   "rmPerJobSecond": 1.37,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "ontology_link_product_label",
+   "rm": 59.4,
+   "ledger": 38.5,
+   "diffPct": -35.2,
+   "ok": false,
+   "jobSeconds": 43.5,
+   "rmPerJobSecond": 1.37,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "ontology_link_drug_product",
+   "rm": 55.2,
+   "ledger": 87.0,
+   "diffPct": 57.6,
+   "ok": false,
+   "jobSeconds": 42.5,
+   "rmPerJobSecond": 1.3,
+   "basis": "default ra"
+  },
+  {
+   "dataset": "ontology_product_products",
+   "rm": 55.2,
+   "ledger": 87.0,
+   "diffPct": 57.6,
+   "ok": false,
+   "jobSeconds": 42.5,
+   "rmPerJobSecond": 1.3,
+   "basis": "default ra"
+  },
+  {
+   "dataset": "clean_label_sections",
+   "rm": 50.0,
+   "ledger": 47.0,
+   "diffPct": -6.0,
+   "ok": true,
+   "jobSeconds": 34.0,
+   "rmPerJobSecond": 1.47,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "ontology_signal_signals",
+   "rm": 48.6,
+   "ledger": 77.7,
+   "diffPct": 59.8,
+   "ok": false,
+   "jobSeconds": 30.7,
+   "rmPerJobSecond": 1.59,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "ontology_label_synonyms",
+   "rm": 48.6,
+   "ledger": 77.7,
+   "diffPct": 59.8,
+   "ok": false,
+   "jobSeconds": 30.7,
+   "rmPerJobSecond": 1.59,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "ontology_ae_stats",
+   "rm": 48.6,
+   "ledger": 77.7,
+   "diffPct": 59.8,
+   "ok": false,
+   "jobSeconds": 30.7,
+   "rmPerJobSecond": 1.59,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "clean_label_versions",
+   "rm": 41.7,
+   "ledger": 38.0,
+   "diffPct": -8.8,
+   "ok": true,
+   "jobSeconds": 30.0,
+   "rmPerJobSecond": 1.39,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "ontology_link_recall_product",
+   "rm": 39.6,
+   "ledger": 20.3,
+   "diffPct": -48.6,
+   "ok": false,
+   "jobSeconds": 28.7,
+   "rmPerJobSecond": 1.38,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "ontology_recall_recalls",
+   "rm": 39.6,
+   "ledger": 20.3,
+   "diffPct": -48.6,
+   "ok": false,
+   "jobSeconds": 28.7,
+   "rmPerJobSecond": 1.38,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "ontology_link_recall_drug",
+   "rm": 39.6,
+   "ledger": 20.3,
+   "diffPct": -48.6,
+   "ok": false,
+   "jobSeconds": 28.7,
+   "rmPerJobSecond": 1.38,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "ai_label_section_extractions",
+   "rm": 37.5,
+   "ledger": 127.0,
+   "diffPct": 238.7,
+   "ok": false,
+   "jobSeconds": 24.0,
+   "rmPerJobSecond": 1.56,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "ontology_labeled_reactions",
+   "rm": 37.5,
+   "ledger": 127.0,
+   "diffPct": 238.7,
+   "ok": false,
+   "jobSeconds": 24.0,
+   "rmPerJobSecond": 1.56,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "ontology_change_events",
+   "rm": 35.4,
+   "ledger": 48.5,
+   "diffPct": 36.9,
+   "ok": false,
+   "jobSeconds": 22.0,
+   "rmPerJobSecond": 1.61,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "ontology_change_snapshot",
+   "rm": 35.4,
+   "ledger": 48.5,
+   "diffPct": 36.9,
+   "ok": false,
+   "jobSeconds": 22.0,
+   "rmPerJobSecond": 1.61,
+   "basis": "calibrated"
+  },
+  {
+   "dataset": "clean_faers_case_senders",
+   "rm": 29.2,
+   "ledger": 45.0,
+   "diffPct": 54.3,
+   "ok": false,
+   "jobSeconds": 22.0,
+   "rmPerJobSecond": 1.33,
+   "basis": "default ra"
+  }
+ ]
+}

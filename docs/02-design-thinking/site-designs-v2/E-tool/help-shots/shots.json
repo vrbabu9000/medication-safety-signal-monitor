@@ -1,5 +1,5 @@
 {
- "made": "2026-11-28T20:44:11.751Z",
+ "made": "2026-11-29T01:05:49.377Z",
  "frame": {
   "w": 1440,
   "h": 900,
@@ -71,7 +71,7 @@
     },
     {
      "id": "grid",
-     "sel": "#mx tr.today /Fentanyl ● 1 Class I Sudden slow heart rate i ≥ 11× ● Check stock · today/",
+     "sel": "#mx tr.today /Fentanyl ● 1 Class I Noisy, high-pitched breathing from a narrowed airway ≥ 11× ● Check stock · today/",
      "side": "left",
      "len": 18,
      "pos": 0.5,
@@ -79,9 +79,9 @@
       "x": 101,
       "y": 377.5,
       "w": 825.3,
-      "h": 35
+      "h": 73
      },
-     "text": "Fentanyl ● 1 Class I Sudden slow heart rate i ≥ 11× ● Check stock · today"
+     "text": "Fentanyl ● 1 Class I Noisy, high-pitched breathing from a narrowed airway ≥ 11× ● Check stock · today"
     },
     {
      "id": "legend",
@@ -295,16 +295,16 @@
     },
     {
      "id": "selrow",
-     "sel": "#r-list .row.sel /Morphine 2 mg/mL syringe (Simplist) ● Class I Open Labelled morphine, holds Dilaudid 0.5 mg/0.5 mL/",
+     "sel": "#r-list .row.sel /Morphine 2 mg/mL syringe (Simplist) ● Class I Open Labelled morphine, holds hydromorphone (Dilaudid) 0.5 mg/0.5 mL/",
      "side": "right",
      "len": 20,
      "box": {
       "x": 76,
       "y": 158,
       "w": 439,
-      "h": 61
+      "h": 75
      },
-     "text": "Morphine 2 mg/mL syringe (Simplist) ● Class I Open Labelled morphine, holds Dilaudid 0.5 mg/0.5 mL"
+     "text": "Morphine 2 mg/mL syringe (Simplist) ● Class I Open Labelled morphine, holds hydromorphone (Dilaudid) 0.5 mg/0.5 mL"
     },
     {
      "id": "unread",
@@ -313,7 +313,7 @@
      "len": 20,
      "box": {
       "x": 76,
-      "y": 219,
+      "y": 233,
       "w": 439,
       "h": 61
      },
@@ -335,16 +335,16 @@
     },
     {
      "id": "record",
-     "sel": "#r-detail dl.facts /Problem Labelled morphine, holds Dilaudid 0.5 mg/0.5 mL Product Morphine Sulfate Injection, USP, 2 mg /mL, 1 mL single-dose Simplist prefilled syringes, For Int/",
+     "sel": "#r-detail dl.facts /Problem Labelled morphine, holds hydromorphone (Dilaudid) 0.5 mg/0.5 mL Product Morphine Sulfate Injection, USP, 2 mg /mL, 1 mL single-dose Simplist prefilled s/",
      "side": "right",
      "len": 24,
      "box": {
       "x": 544,
       "y": 373,
       "w": 868,
-      "h": 282
+      "h": 405
      },
-     "text": "Problem Labelled morphine, holds Dilaudid 0.5 mg/0.5 mL Product Morphine Sulfate Injection, USP, 2 mg /mL, 1 mL single-dose Simplist prefilled syringes, For Int"
+     "text": "Problem Labelled morphine, holds hydromorphone (Dilaudid) 0.5 mg/0.5 mL Product Morphine Sulfate Injection, USP, 2 mg /mL, 1 mL single-dose Simplist prefilled s"
     },
     {
      "id": "source",
@@ -368,10 +368,11 @@
      "pos": 0.3,
      "box": {
       "x": 544,
-      "y": 713,
+      "y": 836,
       "w": 868,
-      "h": 108
+      "h": 64
      },
+     "clipped": true,
      "text": "1 product · Morphine · Opioid Confirm strength, form, lot ? Affects stock No match Can't tell yet"
     },
     {
@@ -381,10 +382,11 @@
      "len": 22,
      "box": {
       "x": 561,
-      "y": 776,
+      "y": 899,
       "w": 834,
-      "h": 32
+      "h": 1
      },
+     "clipped": true,
      "text": "? Affects stock No match Can't tell yet"
     },
     {
@@ -394,9 +396,9 @@
      "len": 20,
      "box": {
       "x": 544,
-      "y": 879,
+      "y": 1002,
       "w": 868,
-      "h": 21
+      "h": -102
      },
      "clipped": true,
      "text": "Pulled Not done Units told Not done Replaced Not done Returned Not done"
@@ -431,7 +433,7 @@
      "len": 20,
      "box": {
       "x": 423.3,
-      "y": 168,
+      "y": 175,
       "w": 75.7,
       "h": 40
      },
@@ -445,10 +447,11 @@
      "pad": 3,
      "box": {
       "x": 589,
-      "y": 776,
+      "y": 899,
       "w": 108,
-      "h": 32
+      "h": 1
      },
+     "clipped": true,
      "text": "Affects stock"
     },
     {
@@ -691,7 +694,7 @@
      "pos": 0.3,
      "box": {
       "x": 100,
-      "y": 504.4,
+      "y": 681.4,
       "w": 650,
       "h": 156
      },
@@ -705,7 +708,7 @@
      "pos": 0.3,
      "box": {
       "x": 766,
-      "y": 504.4,
+      "y": 681.4,
       "w": 650,
       "h": 156
      },
@@ -713,18 +716,18 @@
     },
     {
      "id": "timeline",
-     "sel": "#chg ul.tl /10 Nov Drug labels · 1 pipelines · ≈ 135 compute-s · $0.0019 Load 10 Nov Drug labels · 1 pipelines · ≈ 95 compute-s · $0.0013 Load 9 Nov FDA label change, all G/",
+     "sel": "#chg ul.tl /9 Nov FDA label change, all GLP-1 drugs ▲ FDA action 30 Oct Liraglutide · LIRAGLUTIDE INJECTION [LUPIN PHARMACEUTICALS, INC.] · v11 Label version/",
      "side": "top",
      "len": 22,
      "pos": 0.3,
      "box": {
       "x": 101,
-      "y": 732.4,
+      "y": 909.4,
       "w": 1314,
-      "h": 167.6
+      "h": -9.4
      },
      "clipped": true,
-     "text": "10 Nov Drug labels · 1 pipelines · ≈ 135 compute-s · $0.0019 Load 10 Nov Drug labels · 1 pipelines · ≈ 95 compute-s · $0.0013 Load 9 Nov FDA label change, all G"
+     "text": "9 Nov FDA label change, all GLP-1 drugs ▲ FDA action 30 Oct Liraglutide · LIRAGLUTIDE INJECTION [LUPIN PHARMACEUTICALS, INC.] · v11 Label version"
     }
    ]
   },
@@ -921,7 +924,7 @@
    "callouts": [
     {
      "id": "asof",
-     "sel": "#tl-top /As of 26 Nov 26 Today Today 10 d ago 2 mo ago 6 mo ago ◀ 1 wk 1 wk ▶ Recalls open 25 2 Class I · exact FAERS reports received 74,580 to 30 Jun · files out by th/",
+     "sel": "#tl-top /View date · same as top bar 26 Nov 26 Today Today 10 d ago 2 mo ago 6 mo ago ◀ 1 wk 1 wk ▶ Recalls open 25 2 Class I · exact FAERS reports received 74,580 to 30/",
      "side": "bottom",
      "len": 18,
      "pos": 0.1,
@@ -931,7 +934,7 @@
       "w": 1314,
       "h": 203
      },
-     "text": "As of 26 Nov 26 Today Today 10 d ago 2 mo ago 6 mo ago ◀ 1 wk 1 wk ▶ Recalls open 25 2 Class I · exact FAERS reports received 74,580 to 30 Jun · files out by th"
+     "text": "View date · same as top bar 26 Nov 26 Today Today 10 d ago 2 mo ago 6 mo ago ◀ 1 wk 1 wk ▶ Recalls open 25 2 Class I · exact FAERS reports received 74,580 to 30"
     },
     {
      "id": "chart",
@@ -1070,7 +1073,7 @@
    "callouts": [
     {
      "id": "unit",
-     "sel": ".ratebar .rb /Show cost as Compute-s $ 1 vCPU for 1 s ≈ 1 compute-s $ per compute-hour $ Use $0.05 Cloud floor · not a Foundry price All loads since 4 Nov ≈ $0.116 ≈ 8,343 co/",
+     "sel": ".ratebar .rb /Show cost as Compute-s $ 1 vCPU for 1 s ≈ 1 compute-s $ per compute-hour $ Use $0.05 Cloud floor · not a Foundry price Pipeline cost since 4 Nov ≈ $0.116 so far/",
      "side": "left",
      "len": 26,
      "pos": 0.3,
@@ -1080,11 +1083,11 @@
       "w": 1314,
       "h": 106
      },
-     "text": "Show cost as Compute-s $ 1 vCPU for 1 s ≈ 1 compute-s $ per compute-hour $ Use $0.05 Cloud floor · not a Foundry price All loads since 4 Nov ≈ $0.116 ≈ 8,343 co"
+     "text": "Show cost as Compute-s $ 1 vCPU for 1 s ≈ 1 compute-s $ per compute-hour $ Use $0.05 Cloud floor · not a Foundry price Pipeline cost since 4 Nov ≈ $0.116 so far"
     },
     {
      "id": "last",
-     "sel": "#ctiles > div /Last load ≈ 155compute-s ▲ 1.9× typical · no new data/",
+     "sel": "#ctiles > div /Last load ≈ $0.0022 ▲ 1.9× typical · no new data/",
      "side": "top",
      "len": 16,
      "pos": 0.82,
@@ -1094,11 +1097,11 @@
       "w": 262.8,
       "h": 104
      },
-     "text": "Last load ≈ 155compute-s ▲ 1.9× typical · no new data"
+     "text": "Last load ≈ $0.0022 ▲ 1.9× typical · no new data"
     },
     {
      "id": "total",
-     "sel": "#ctiles > div /Since 4 Nov ≈ 8,343compute-s At this pace ≈ 10,882 / month/ [1]",
+     "sel": "#ctiles > div /Since 4 Nov ≈ $0.116 At this pace ≈ $0.151 / month/ [1]",
      "side": "top",
      "len": 16,
      "pos": 0.82,
@@ -1108,11 +1111,11 @@
       "w": 262.8,
       "h": 104
      },
-     "text": "Since 4 Nov ≈ 8,343compute-s At this pace ≈ 10,882 / month"
+     "text": "Since 4 Nov ≈ $0.116 At this pace ≈ $0.151 / month"
     },
     {
      "id": "top",
-     "sel": "#ctiles > div /Costliest load ≈ 401compute-s FDA side-effect reports · ▲ 5.0× typical/ [2]",
+     "sel": "#ctiles > div /Costliest load ≈ $0.0056 FDA side-effect reports · ▲ 5.0× typical/ [2]",
      "side": "top",
      "len": 16,
      "pos": 0.82,
@@ -1122,11 +1125,11 @@
       "w": 262.8,
       "h": 104
      },
-     "text": "Costliest load ≈ 401compute-s FDA side-effect reports · ▲ 5.0× typical"
+     "text": "Costliest load ≈ $0.0056 FDA side-effect reports · ▲ 5.0× typical"
     },
     {
      "id": "topinc",
-     "sel": "#ctiles > div /Costliest pipeline ≈ 1,182compute-s Labels: AI reader · 14% of all/ [3]",
+     "sel": "#ctiles > div /Costliest pipeline ≈ $0.016 Labels: AI reader · 14% of all/ [3]",
      "side": "top",
      "len": 16,
      "pos": 0.82,
@@ -1136,7 +1139,7 @@
       "w": 262.8,
       "h": 104
      },
-     "text": "Costliest pipeline ≈ 1,182compute-s Labels: AI reader · 14% of all"
+     "text": "Costliest pipeline ≈ $0.016 Labels: AI reader · 14% of all"
     },
     {
      "id": "nothing",
@@ -1154,7 +1157,7 @@
     },
     {
      "id": "all",
-     "sel": "#call /Total ≈ 4,953compute-s Pipelines only 34% of it Pipelines ≈ 1,703compute-s 34% of total Screen queries ≈ 1,441compute-s 29% of total Indexing ≈ 1,411compute-s 2/",
+     "sel": "#call /Total ≈ $0.069 Pipelines only 34% of it Pipelines ≈ $0.024 34% of total Screen queries ≈ $0.020 29% of total Indexing ≈ $0.020 28% of total Actions ≈ $0.0039 6%/",
      "side": "left",
      "len": 26,
      "pos": 0.3,
@@ -1162,9 +1165,9 @@
       "x": 101,
       "y": 474,
       "w": 1314,
-      "h": 112
+      "h": 108
      },
-     "text": "Total ≈ 4,953compute-s Pipelines only 34% of it Pipelines ≈ 1,703compute-s 34% of total Screen queries ≈ 1,441compute-s 29% of total Indexing ≈ 1,411compute-s 2"
+     "text": "Total ≈ $0.069 Pipelines only 34% of it Pipelines ≈ $0.024 34% of total Screen queries ≈ $0.020 29% of total Indexing ≈ $0.020 28% of total Actions ≈ $0.0039 6%"
     },
     {
      "id": "sort",
@@ -1173,9 +1176,9 @@
      "len": 20,
      "box": {
       "x": 569.1,
-      "y": 1071.5,
+      "y": 1063.5,
       "w": 126.4,
-      "h": -171.5
+      "h": -163.5
      },
      "clipped": true,
      "text": "Cost ↓ Newest"
@@ -1187,42 +1190,42 @@
      "len": 20,
      "box": {
       "x": 703.5,
-      "y": 1071.5,
+      "y": 1063.5,
       "w": 179.5,
-      "h": -171.5
+      "h": -163.5
      },
      "clipped": true,
      "text": "All New data By hand"
     },
     {
      "id": "toprow",
-     "sel": "#loads tr /4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull 401/",
+     "sel": "#loads tr /4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull $0.0056/",
      "side": "left",
      "len": 26,
      "pad": 0,
      "box": {
       "x": 101,
-      "y": 1147,
+      "y": 1139,
       "w": 798,
-      "h": -247
+      "h": -239
      },
      "clipped": true,
-     "text": "4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull 401"
+     "text": "4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull $0.0056"
     },
     {
      "id": "meter",
-     "sel": "#loads tr .costcell /401/",
+     "sel": "#loads tr .costcell /$0.0056/",
      "side": "bottom",
      "len": 30,
      "pad": 2,
      "box": {
-      "x": 709.8,
-      "y": 1163.5,
-      "w": 125.2,
-      "h": -263.5
+      "x": 669.8,
+      "y": 1155.5,
+      "w": 165.2,
+      "h": -255.5
      },
      "clipped": true,
-     "text": "401"
+     "text": "$0.0056"
     },
     {
      "id": "map",
@@ -1232,42 +1235,42 @@
      "pad": 3,
      "box": {
       "x": 859,
-      "y": 1159.5,
+      "y": 1151.5,
       "w": 28,
-      "h": -259.5
+      "h": -251.5
      },
      "clipped": true,
      "text": ""
     },
     {
      "id": "ai",
-     "sel": "#ai-tiles /Model Claude Sonnet 5.5 Reads label sections Pipeline runs ≈ 1,182compute-s 14% of pipeline cost Model tokens ≈ 2,310compute-s 3 fresh runs only AI reader total/",
+     "sel": "#ai-tiles /Model Claude Sonnet 5.5 Reads label sections Pipeline runs ≈ $0.016 14% of pipeline cost Model tokens ≈ $0.032 3 fresh runs only AI reader total ≈ $0.049 33% of/",
      "side": "left",
      "len": 26,
      "pos": 0.3,
      "box": {
       "x": 101,
-      "y": 929.5,
+      "y": 925.5,
       "w": 1314,
-      "h": -29.5
+      "h": -25.5
      },
      "clipped": true,
-     "text": "Model Claude Sonnet 5.5 Reads label sections Pipeline runs ≈ 1,182compute-s 14% of pipeline cost Model tokens ≈ 2,310compute-s 3 fresh runs only AI reader total"
+     "text": "Model Claude Sonnet 5.5 Reads label sections Pipeline runs ≈ $0.016 14% of pipeline cost Model tokens ≈ $0.032 3 fresh runs only AI reader total ≈ $0.049 33% of"
     },
     {
      "id": "savings",
-     "sel": "#savings /Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ 43,000 Month, write only changes Model ≈ 24,500/",
+     "sel": "#savings /Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ $0.597 Month, write only changes Model ≈ $0.340/",
      "side": "left",
      "len": 26,
      "pos": 0.3,
      "box": {
       "x": 917,
-      "y": 1108.5,
+      "y": 1100.5,
       "w": 498,
-      "h": -208.5
+      "h": -200.5
      },
      "clipped": true,
-     "text": "Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ 43,000 Month, write only changes Model ≈ 24,500"
+     "text": "Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ $0.597 Month, write only changes Model ≈ $0.340"
     },
     {
      "id": "rate",
@@ -1285,18 +1288,18 @@
     },
     {
      "id": "pipes",
-     "sel": "#pipes /Labels: AI reader ↻ Cached 9 1,182 Labels: pull ↻ Skips if unchanged 5 843 Signals: score Full rebuild 9 691 Side-effect reports: pull Full rebuild 1 401 Change/",
+     "sel": "#pipes /Labels: AI reader ↻ Cached 9 $0.016 Labels: pull ↻ Skips if unchanged 5 $0.012 Signals: score Full rebuild 9 $0.0096 Side-effect reports: pull Full rebuild 1 $0/",
      "side": "left",
      "len": 26,
      "pos": 0.2,
      "box": {
       "x": 917,
-      "y": 1350,
+      "y": 1342,
       "w": 498,
-      "h": -450
+      "h": -442
      },
      "clipped": true,
-     "text": "Labels: AI reader ↻ Cached 9 1,182 Labels: pull ↻ Skips if unchanged 5 843 Signals: score Full rebuild 9 691 Side-effect reports: pull Full rebuild 1 401 Change"
+     "text": "Labels: AI reader ↻ Cached 9 $0.016 Labels: pull ↻ Skips if unchanged 5 $0.012 Signals: score Full rebuild 9 $0.0096 Side-effect reports: pull Full rebuild 1 $0"
     }
    ]
   },
@@ -1336,7 +1339,7 @@
     },
     {
      "id": "toprow",
-     "sel": "#loads tr /4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull 401/",
+     "sel": "#loads tr /4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull $0.0056/",
      "side": "left",
      "len": 26,
      "pad": 0,
@@ -1346,21 +1349,21 @@
       "w": 798,
       "h": 53
      },
-     "text": "4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull 401"
+     "text": "4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull $0.0056"
     },
     {
      "id": "meter",
-     "sel": "#loads tr .costcell /401/",
+     "sel": "#loads tr .costcell /$0.0056/",
      "side": "bottom",
      "len": 30,
      "pad": 2,
      "box": {
-      "x": 709.8,
+      "x": 669.8,
       "y": 405.5,
-      "w": 125.2,
+      "w": 165.2,
       "h": 20
      },
-     "text": "401"
+     "text": "$0.0056"
     },
     {
      "id": "map",
@@ -1378,7 +1381,7 @@
     },
     {
      "id": "savings",
-     "sel": "#savings /Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ 43,000 Month, write only changes Model ≈ 24,500/",
+     "sel": "#savings /Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ $0.597 Month, write only changes Model ≈ $0.340/",
      "side": "left",
      "len": 26,
      "pos": 0.3,
@@ -1388,11 +1391,11 @@
       "w": 498,
       "h": 142
      },
-     "text": "Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ 43,000 Month, write only changes Model ≈ 24,500"
+     "text": "Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ $0.597 Month, write only changes Model ≈ $0.340"
     },
     {
      "id": "pipes",
-     "sel": "#pipes /Labels: AI reader ↻ Cached 9 1,182 Labels: pull ↻ Skips if unchanged 5 843 Signals: score Full rebuild 9 691 Side-effect reports: pull Full rebuild 1 401 Change/",
+     "sel": "#pipes /Labels: AI reader ↻ Cached 9 $0.016 Labels: pull ↻ Skips if unchanged 5 $0.012 Signals: score Full rebuild 9 $0.0096 Side-effect reports: pull Full rebuild 1 $0/",
      "side": "left",
      "len": 26,
      "pos": 0.2,
@@ -1403,7 +1406,7 @@
       "h": 308
      },
      "clipped": true,
-     "text": "Labels: AI reader ↻ Cached 9 1,182 Labels: pull ↻ Skips if unchanged 5 843 Signals: score Full rebuild 9 691 Side-effect reports: pull Full rebuild 1 401 Change"
+     "text": "Labels: AI reader ↻ Cached 9 $0.016 Labels: pull ↻ Skips if unchanged 5 $0.012 Signals: score Full rebuild 9 $0.0096 Side-effect reports: pull Full rebuild 1 $0"
     }
    ]
   },

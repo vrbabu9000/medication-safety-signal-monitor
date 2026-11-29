@@ -1,6 +1,6 @@
 # 🧭 COMPASS — Where we are, where we're going
 
-**Compass v90** · _Last updated: 2026-11-28_ · History: [docs/00-compass/history](docs/00-compass/history/) · Tracker: [BACKLOG](docs/10-delivery/BACKLOG.md) (run the ⏱️ Delivery Lead to refresh)
+**Compass v91** · _Last updated: 2026-11-28_ · History: [docs/00-compass/history](docs/00-compass/history/) · Tracker: [BACKLOG](docs/10-delivery/BACKLOG.md) (run the ⏱️ Delivery Lead to refresh)
 
 ## North Star
 _Purpose (boss, 2026-10-13): an exploratory showcase of design thinking, system design and usefulness. The reasoning trail is half the deliverable._
@@ -26,6 +26,7 @@ and can click any flag to see the exact source behind it.
 | 🔨 **Step (A045 + persona round 4, v88)** | **Built:** Cost tiles show one value + one insight line, unit switch compute-s / $; as-of date is a blue field `‹ VIEW DATE … ▾ ›` with a first-visit hint ([A045](docs/05-approaches/A045-insight-tiles-and-date-control.md)). **Persona round 4:** manager 3/5 on Cost (date ranges + money answer), 4/5 date control; safety officer: "since yesterday" still not answered, weak top side-effect rows. Quick fixes applied (range labels, pace wording, Pull practice tag). Next: your review → fix round 2 (T5.11) or Foundry build F-A1–F-A3 |
 | 🔨 **Step (FAERS analytics in Foundry, v89)** | **Code done + proven locally:** F-A2 `clean_faers_outcomes.py` (outcomes, indications), F-A1 `ontology_faers_analytics.py` (weekly + profile per drug); F-A3 check **286/286 equal** with the prototype; random tie order found and fixed. Next: you paste + commit the 2 files in `pipelines_clean` and build; then Claude checks Foundry outputs (read only) ([plan](docs/04-architecture/faers-analytics-in-foundry-v1.md)) |
 | 🔨 **Step (live in Foundry, v90)** | **FAERS analytics live in Foundry:** 4 new datasets built (outcomes, indications, weekly, profile); Foundry check 9/9 equal (Σ 74,580 reports, 8 spikes / 4 batches, semaglutide 20 Apr 7,725). Next: wire the Drugs screen of the real app to `ontology_faers_drug_weekly` / `_profile`; fix round 2 (T5.11); D071, D072 |
+| 🔨 **Step (fix round 2, v91)** | **Done:** Changes opens with "Since yesterday"; loads out of the feed; new ⓘ reasons (lawyers, reason for use) and cleaner Overview top rows; "reports, not proof"; $ default + monthly $; badge hovers; recall lots/NDC/class date; report source links; Timeline uses the top-bar date ([A045](docs/05-approaches/A045-insight-tiles-and-date-control.md), D069 v2). Next: wire the real app Drugs screen to Foundry; D071, D072 |
 | 🎯 **Next milestone** | M5 slice 2: D052 properties on Signal (outlier badges, cautious estimate) + R3 recall link + "?" help + T5.5 timing · next-day R1 indexing check ontology walk-through + refactor → M5 wiring; then M4 before wiring pages; propagate the new DailyMed label downstream · open: your M1 teach-back · M3 T4.2–T4.3 |
 | ⛔ **Blockers** | Pharmacist reviewer not named (answer key, long label sections, synonym bands) — kept as a documented gap · Your call: push syn_v3 to Foundry now or after the hand-in (repo mirror is ahead of Foundry) · Outside reviewer: invite via Control Panel → Add new user (5-user plan, default Viewer on the project) — [sharing guide](docs/10-delivery/sharing-with-reviewers.md) · Website hosting on Developer Tier not yet tried (localhost works) · Branch settled: Demo 2 work on branch `demo2` from main (D051). Links into `docs/12-demo-prep/` work only on local `demo-prep` |
 | ⏱️ **Time** | **No fixed Demo 2 date** (your call, 2026-11-09; in line with D031 v4). Plan by gates. BACKLOG v5: ~18 h you · ~80 h Claude |
@@ -82,6 +83,7 @@ See [docs/06-decisions/DECISIONS.md](docs/06-decisions/DECISIONS.md). Active dec
 ## Change log of the compass
 | Ver | Date | What moved | Decisions changed |
 |---|---|---|---|
+| v91 | 2026-11-28 | Fix round 2 from persona round 4 (9 fixes) | D069 v2 |
 | v90 | 2026-11-28 | FAERS analytics built in Foundry, 9/9 checks | — |
 | v89 | 2026-11-28 | FAERS analytics transforms written + F-A3 286/286 locally; tie fix | — |
 | v88 | 2026-11-28 | Insight tiles + date field (A045); persona round 4 (manager + safety officer) | — |

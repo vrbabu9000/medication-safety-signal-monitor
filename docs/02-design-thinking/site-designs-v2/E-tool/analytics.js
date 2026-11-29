@@ -111,9 +111,9 @@ window.renderRecalls = function (id) {
     <div class="dhead">${stc(r.cls)}${past ? '' : `<span class="st ${CLS[r.cls].tone === 'plain' ? 'plain' : CLS[r.cls].tone}">${CLS[r.cls].due}</span>`}<span class="case">${dn ? '✓ Closed ' + dn + ' <span class="ex">Example</span>' : d ? 'Decided: ' + esc(d.d) : 'Open'}</span></div>
     <h2 class="dtitle">${esc(r.short)}</h2>
     <p class="f13 mute">${r.id} · ${esc(r.firm)}</p>
-    <div class="figs"><div><b>${daysOpen}</b><span>Days open${past ? ' then' : ''}</span></div><div><b>${iv.classified && iv.start ? Math.round((Date.parse(iv.classified) - Date.parse(iv.start)) / DAYMS) : '–'}</b><span>Days to FDA class</span></div><div><b>${esc(iv.reasonCat || '–')}</b><span>Reason group</span></div><div><b>${iv.end ? dmy(iv.end) : 'Open'}</b><span>Ended</span></div></div>
+    <div class="figs"><div><b>${daysOpen}</b><span>Days open${past ? ' then' : ''}</span></div><div><b>${iv.classified && iv.start ? Math.round((Date.parse(iv.classified) - Date.parse(iv.start)) / DAYMS) : '–'}</b><span>Days to FDA class</span></div><div><b>${esc(iv.reasonCat || '–')}</b><span>Reason group</span></div><div><b>${iv.end && iv.end <= D ? 'Ended ' + dmy(iv.end) : 'Open'}</b><span>FDA status${past ? ' then' : ''}</span></div></div>
     <div class="sec"><div class="hd">${q('fda-record', 'FDA record')}<h3>FDA record</h3><span class="aside f12"><a href="${fdaRecall(r.id)}" target="_blank" rel="noopener">Source ↗</a></span></div>
-      <dl class="facts"><dt>Problem</dt><dd>${esc(r.why)}</dd><dt>Product</dt><dd>${esc(r.product)}</dd><dt>Reason</dt><dd>${esc(r.reason)}</dd><dt>Started</dt><dd>${dmY(r.start)}</dd><dt>Reported</dt><dd>${dmY(r.report)}</dd><dt>Quantity</dt><dd>${esc(r.qty)}</dd><dt>FDA status</dt><dd>${esc(r.status)}</dd></dl></div>
+      <dl class="facts"><dt>Problem</dt><dd>${esc(r.why)}</dd><dt>Product</dt><dd>${esc(r.product)}</dd><dt>Reason</dt><dd>${esc(r.reason)}</dd><dt>Started</dt><dd>${dmY(r.start)}</dd><dt>Reported</dt><dd>${dmY(r.report)}</dd>${(window.RCODES || {})[r.id] ? (c => `${c.classified ? `<dt>Classified</dt><dd>${dmY(c.classified)}</dd>` : ''}<dt>Lots</dt><dd>${esc(c.lots || '–')}</dd><dt>NDC</dt><dd class="mono f13">${c.ndc.length ? c.ndc.map(esc).join(' · ') : '–'}</dd><dt>Quantity</dt><dd>${esc(c.qty || r.qty)}</dd>`)(window.RCODES[r.id]) : `<dt>Quantity</dt><dd>${esc(r.qty)}</dd>`}<dt>FDA status</dt><dd>${esc(r.status)}</dd></dl></div>
     <div class="sec"><div class="hd">${q('match', 'formulary match')}<h3>Formulary match</h3></div>
       <div class="box"><p class="w5">${r.matched} product · ${cap(r.drug)} · ${GLP1.includes(r.drug) ? 'GLP-1' : 'Opioid'}</p><p class="f12 mute3" style="margin:2px 0 12px">Confirm strength, form, lot</p>
       <div class="decide" role="group" aria-label="Decision">${q('decision', 'decision')}${['Affects stock', 'No match', "Can't tell yet"].map(b => `<button class="btn" data-dec="${r.id}" aria-pressed="${!!(d && d.d === b)}"${past ? ' disabled' : ''}>${b}</button>`).join('')}</div></div></div>
@@ -172,8 +172,7 @@ function renderRecallTrends(D) {
 let CF = 'all';
 window.renderChanges = function () {
   const D = ASOF, past = D !== TODAY;
-  if (!past) markRead('chg-2026-11-10-tramadol');
-  const d30 = addDays(D, -30);
+  const d30 = addDays(D, -30);  // B-R2: visiting no longer marks read; 'Mark all read' or opening the item does
   const rep = RIV.filter(r => r.report > d30 && r.report <= D), end = RIV.filter(r => r.end && r.end > d30 && r.end <= D && !AD.notes.closedNoEnd.includes(r.id));
   const lab = LAB.filter(l => l.date > d30 && l.date <= D);
   const lds = LOADS.filter(l => l.day > d30 && l.day <= D);
@@ -193,15 +192,30 @@ window.renderChanges = function () {
   lds.filter(l => l.new).forEach(l => feed.push({ d: l.day, k: 'load', t: `${esc(l.trigger.replace(/ \(.*\)/, ''))} · ${l.n} pipelines · ≈ ${fmt(l.cs)} compute-s · ${usdOf(l.cs)}`, tag: '<span class="st plain">Load</span>', href: '#cost/load/' + l.id }));
   Object.entries(FDA_ACTED).forEach(([k, f]) => { if (f.iso > d30 && f.iso <= D) feed.push({ d: f.iso, k: 'fda', t: esc(f.what), tag: '<span class="st amber">▲ FDA action</span>', href: f.src, ext: true }); });
   feed.sort((a, b) => b.d.localeCompare(a.d));
-  const shown = feed.filter(x => CF === 'all' || x.k === CF || (CF === 'recall' && x.k === 'fda'));
-  $('chg').innerHTML = `
+  const shown = feed.filter(x => (CF === 'all' && x.k !== 'load') || x.k === CF || (CF === 'recall' && x.k === 'fda'));
+  // fix round 2: "since yesterday" answer first (safety officer Q3)
+  const yd = addDays(D, -1), on = x => x.d === D;
+  const today = { rep: rep.filter(r => r.report === D), end: end.filter(r => r.end === D), lab: lab.filter(l => l.date === D), fda: feed.filter(x => x.k === 'fda' && on(x)), load: lds.filter(l => l.day === D && l.new) };
+  const nToday = today.rep.length + today.end.length + today.lab.length + today.fda.length;
+  const newest = a => a.length ? a.sort().slice(-1)[0] : null;
+  const lastRecall = newest(RIV.filter(r => r.report <= D).map(r => r.report)), lastLab = newest(LAB.filter(l => l.date <= D).map(l => l.date));
+  const PQ = AD.faersPublished, fq = PQ['2026q2'] <= D ? 'all' : PQ['2026q1'] <= D ? 'q1' : null, faersTo = fq === 'all' ? '30 Jun' : fq === 'q1' ? '31 Mar' : 'none';
+  const sinceY = `<div class="card syd"><div class="hd">${q('since-yday', 'since yesterday')}<h2>Since yesterday</h2><span class="aside"><span class="f12 mute3">${dmy(yd)} → ${dmy(D)}</span>${!past && unread('changes').length ? ` <button class="btn sm" data-allread="changes">Mark ${unread('changes').length} read</button>` : ''}</span></div>
+    <div class="ctiles">
+      <div><span class="l">New since yesterday</span><b class="${nToday ? 'tx-amber' : ''}">${nToday ? nToday + ' changes' : 'No new data'}</b><span class="s">${nToday ? [today.rep.length && today.rep.length + ' recalls', today.end.length && today.end.length + ' ended', today.lab.length && today.lab.length + ' labels', today.fda.length && today.fda.length + ' FDA action'].filter(Boolean).join(' · ') : 'Nothing reported on ' + dmy(D)}</span></div>
+      <div><span class="l">Newest recall report</span><b>${lastRecall ? dmy(lastRecall) : '–'}</b><span class="s">${lastRecall ? days(lastRecall, D) + ' d ago · openFDA' : ''}</span></div>
+      <div><span class="l">Newest label version</span><b>${lastLab ? dmy(lastLab) : '–'}</b><span class="s">${lastLab ? days(lastLab, D) + ' d ago · DailyMed' : ''}</span></div>
+      <div><span class="l">FDA reports cover</span><b>${faersTo === 'none' ? 'None yet' : 'To ' + faersTo}</b><span class="s">FAERS ${fq === 'all' ? 'Q1 + Q2 2026' : fq === 'q1' ? 'Q1 2026' : ''}</span></div>
+      <div><span class="l">Newest data pull</span><b>${sinceLoad ? dmy(sinceLoad) : '–'}</b><span class="s">${sinceLoad ? days(sinceLoad, D) + ' d ago · loads on Cost' : ''}</span></div>
+    </div></div>`;
+  $('chg').innerHTML = sinceY + `
   <div class="card"><div class="hd">${q('chg-30', 'last 30 days')}<h2>Last 30 days</h2><span class="aside f12 mute3">${dmY(addDays(d30, 1))} – ${dmY(D)}</span></div>
     <div class="ctiles">
       <div><span class="l">Recalls reported${tgx('x')}</span><b>${rep.length}</b><span class="s">${rep.filter(r => r.f).length} formulary · 13 drugs</span></div>
       <div><span class="l">Recalls ended${tgx('x')}</span><b>${end.length}</b><span class="s">${end.filter(r => r.f).length} formulary</span></div>
       <div><span class="l">Label versions${tgx('a')}</span><b>${lab.length}</b><span class="s">≥ · newest version only</span></div>
       <div><span class="l">FDA actions</span><b>${feed.filter(x => x.k === 'fda').length}</b><span class="s">on formulary drugs</span></div>
-      <div><span class="l">Data loads</span><b>${lds.filter(l => l.new).length}</b><span class="s">${sinceLoad ? 'Newest ' + dmy(sinceLoad) : 'First load 4 Nov'}</span></div>
+      <div><span class="l">Pulls with new data</span><b>${lds.filter(l => l.new).length}</b><span class="s">All loads: Cost screen</span></div>
     </div></div>
   <div class="card"><div class="hd">${q('chg-month', 'changes per month')}<h2>Changes per month</h2>
     <span class="aside">${legend([[C.blue, 'Recall reported'], [C.grey, 'Recall ended'], ['#53B1FD', 'Label version (≥)']])}</span></div>
@@ -214,7 +228,7 @@ window.renderChanges = function () {
       <div class="kvl"><span>Recall changed class</span><b>0</b><span>More reports since decision</span><b>0</b><span>Label updated</span><b>0</b></div></div>
   </div>
   <div class="card"><div class="hd">${q('timeline', 'feed')}<h2>Feed</h2><span class="f13 mute">${shown.length}</span>
-    <span class="aside"><span class="seg" role="group" aria-label="Filter feed">${[['all', 'All', feed.length], ['recall', 'Recalls', feed.filter(x => x.k === 'recall' || x.k === 'fda').length], ['label', 'Labels', feed.filter(x => x.k === 'label').length], ['load', 'Loads', feed.filter(x => x.k === 'load').length]].map(([k, l, n]) => `<button data-cf="${k}" aria-pressed="${CF === k}">${l} · ${n}</button>`).join('')}</span></span></div>
+    <span class="aside"><span class="seg" role="group" aria-label="Filter feed">${[['all', 'All', feed.filter(x => x.k !== 'load').length], ['recall', 'Recalls + FDA', feed.filter(x => x.k === 'recall' || x.k === 'fda').length], ['label', 'Labels', feed.filter(x => x.k === 'label').length], ['load', 'Data pulls', feed.filter(x => x.k === 'load').length]].map(([k, l, n]) => `<button data-cf="${k}" aria-pressed="${CF === k}">${l} · ${n}</button>`).join('')}</span></span></div>
     <ul class="tl">${shown.slice(0, 60).map(x => `<li><time>${dmy(x.d)}</time><span><a href="${x.href}"${x.ext ? ' target="_blank" rel="noopener"' : ''}>${x.t}</a></span>${x.tag}</li>`).join('') || '<li><span class="mute3">No changes in these 30 days</span></li>'}${shown.length > 60 ? `<li><span class="mute3">+ ${shown.length - 60} more</span></li>` : ''}</ul></div>`;
 };
 

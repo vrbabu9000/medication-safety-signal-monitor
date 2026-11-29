@@ -552,7 +552,7 @@ a.srow:hover{background:var(--hov)}
           <div class="body">
             <table class="mx">
               <colgroup><col style="width:124px"><col style="width:244px"><col><col style="width:64px"><col style="width:178px"></colgroup>
-              <thead><tr><th>Drug</th><th>Recalls</th><th>Top side effect, not on label</th><th class="num">≥ N×</th><th>Next step</th></tr></thead>
+              <thead><tr><th>Drug</th><th>Recalls</th><th>Top side effect, not on label <span class="f12 mute3 w5">· reports, not proof</span></th><th class="num" title="Reported at least N times more often than expected">≥ N× expected</th><th>Next step</th></tr></thead>
               <tbody id="mx"></tbody>
             </table>
           </div>
@@ -639,7 +639,7 @@ a.srow:hover{background:var(--hov)}
         <div class="rb">
           <div><span class="l">Show cost as</span><span class="useg" role="group" aria-label="Show cost as"><button type="button" data-unit="cs">Compute-s</button><button type="button" data-unit="usd">$</button></span><span class="s">1 vCPU for 1 s ≈ 1 compute-s</span></div>
           <div><label class="l" for="rate">$ per compute-hour</label><span class="rin">$<input id="rate" inputmode="decimal" aria-describedby="rate-note" title="1 compute-hour = 3,600 compute-s"><button class="btn sm" id="rate-reset" type="button">Use $0.05</button></span><span class="s" id="rate-note"></span></div>
-          <div><span class="l">All loads since 4 Nov</span><b id="rb-tot"></b><span class="s" id="rb-tot-s"></span></div>
+          <div><span class="l">Pipeline cost since 4 Nov</span><b id="rb-tot"></b><span class="s" id="rb-tot-s"></span></div>
         </div></div>
       <div class="card">
         <div class="hd"><button class="q" data-h="cost-sum" aria-label="About cost summary">?</button><h2>Cost summary</h2><span class="aside f12 mute3">Pipelines only · 4 Nov to today · estimate</span></div>
@@ -723,7 +723,7 @@ const OPI = DRUGS.filter(d=>!GLP1.includes(d));
 const NAION = 'semaglutide-optic-ischaemic-neuropathy';
 const FDA_ACTED = {[NAION]:{iso:'2026-11-09', date:'9 Nov', what:'FDA label change, all GLP-1 drugs', label:'Newest label 3 Nov · before the change', src:'https://www.fda.gov/drugs/drug-safety-communications/fda-requires-safety-labeling-changes-glucagon-peptide-1-receptor-agonists-glp-1-ras-due-potential'}};  // FDA Drug Safety Communication 9 Nov 2026 (verified 27 Nov, docs/12-research)
 const NATIONWIDE = 126;  // active drug recalls in the 5 Nov openFDA pull (all drugs)
-const ILLNESS = ['morphine-ewing-s-sarcoma','morphine-gastric-cancer','hydrocodone-gastric-cancer','fentanyl-microcephaly'];
+const ILLNESS = ['morphine-ewing-s-sarcoma','morphine-gastric-cancer','hydrocodone-gastric-cancer','fentanyl-microcephaly','liraglutide-diabetic-metabolic-decompensation'];  // fix round 2: diabetes worsening on a diabetes drug (PV SME rule: disease, not drug)
 const SOURCES = [
   {name:'Drug labels', pub:'DailyMed · National Library of Medicine (NIH)', gives:'Label text', cycle:'Daily', cycleD:1, newest:'Label 3 Nov', last:'2026-11-10', url:'https://dailymed.nlm.nih.gov/'},
   {name:'Recalls', pub:'openFDA · U.S. Food and Drug Administration', gives:'Recalls, class, reason', cycle:'Weekly', cycleD:7, newest:'Reported 21 Oct', last:'2026-11-05', url:'https://open.fda.gov/apis/drug/enforcement/'},
@@ -871,7 +871,7 @@ const usdOf = cs => fmtUsd(cs/3600*rateHr());
 const $u = cs => `<span class="usd">≈ ${usdOf(cs)}</span>`;
 const CS = '<span class="u">compute-s</span>';
 /* A045: one unit at a time for every cost number (switch on the Unit and price card) */
-const unitUsd = () => store.get('unit','cs') === 'usd';
+const unitUsd = () => store.get('unit','usd') === 'usd';  // fix round 2: $ first (manager)
 const V = cs => unitUsd() ? `≈ ${usdOf(cs)}` : `≈ ${fmt(cs)}${CS}`;
 const VS = cs => unitUsd() ? usdOf(cs) : fmt(cs);
 function costTiles(LD, past){
@@ -896,7 +896,9 @@ function markRead(id){ if(!READ.has(id)){ READ.add(id); store.set('read',[...REA
 function badges(){
   const n = {recalls:unread('recalls').length, signals:unread('signals').length, changes:unread('changes').length};
   n.overview = n.recalls + n.signals + n.changes;
-  document.querySelectorAll('[data-badge]').forEach(b=>{ const v=n[b.dataset.badge]; b.textContent=v; b.hidden=!v; b.setAttribute('aria-label', v+' unread'); });
+  const tip = {overview:`${n.overview} unread = ${n.recalls} recalls + ${n.signals} side effects + ${n.changes} changes. Opening an item marks it read.`,
+    recalls:`${n.recalls} unread recalls. Opening one marks it read.`, signals:`${n.signals} unread side effects. Opening one marks it read.`, changes:`${n.changes} unread changes. Mark all read on Changes.`};
+  document.querySelectorAll('[data-badge]').forEach(b=>{ const v=n[b.dataset.badge]; b.textContent=v; b.hidden=!v; b.setAttribute('aria-label', v+' unread'); b.title=tip[b.dataset.badge]||''; });
 }
 const reviewedToday = ids => ids.filter(id=>DECIDED[id] && DECIDED[id].day===TODAY).length;
 
@@ -944,7 +946,7 @@ const HELP = {
   checklist:{g:'Screens', t:'Checklist', s:'Pulled, units told, replaced, returned.', l:'<p>Four dated steps for a recall that affects the hospital. The case closes when all four are done.</p>'},
   signals:{g:'Screens', t:'Side effects not on label', s:'Reactions reported far more often than expected, missing from the label.', l:'<p>Early warnings from FDA reports, not proof of cause. Items with an FDA action come first; the rest are for the quarterly review.</p>'},
   'label-check':{g:'Screens', t:'Label check', s:'How many current labels were searched and whether the reaction was found.', l:'<p>Word search on every label of the drug, plus an AI reader on some. "Not found" in both = not on label.</p>'},
-  caution:{g:'Screens', t:'Read with care', s:'Reasons a big number may mislead. Marked with ⓘ in lists.', l:'<p>Three checks: one company sent most reports; few reports, so the number may move; the reaction may come from the illness being treated, not the drug (a reviewer\'s mark, not yet a data rule).</p>'},
+  caution:{g:'Screens', t:'Read with care', s:'Reasons a big number may mislead. Marked with ⓘ in lists.', l:'<p>Checks behind the ⓘ mark: one company sent most reports; most reports came from lawyers (litigation); possible duplicates; few reports, so the number may move; the reaction may be the illness being treated. That last one is a data rule when the same term is also listed as a reason for use in 3 or more reports, and a reviewer\'s mark otherwise.</p><p>On the Overview, the top side effect per drug is an FDA action first, then the strongest row without these marks, then the rest.</p>'},
   decision:{g:'Screens', t:'Decision', s:'Sets the item as reviewed today and records who decided.', l:'<p>Every decision is stored with time and person in the decision history.</p>'},
   since:{g:'Screens', t:'Since last load', s:'What changed in the data at the newest load.', l:'<p>New recalls, new labels and changed side-effect results compared with the load before.</p>'},
   reopen:{g:'Screens', t:'Cases to re-open', s:'Closed cases whose facts changed.', l:'<p>A recall changing class, more reports after a decision, or a label update re-opens a case.</p>'},
@@ -956,6 +958,7 @@ const HELP = {
   minutes:{g:'Screens', t:'Lines for the minutes', s:'One line per item, with its source.', l:'<p>Class I recalls and FDA-action side effects, each with the record it rests on. Print or save as PDF for the meeting pack.</p>'},
   'cost-sum':{g:'Cost', t:'Cost summary', s:'Computer time used by data loads, in compute-seconds.', l:'<p>Estimate = job seconds × 1.53, one rate for every pipeline (D070). The rate comes from Foundry\'s exact pipeline usage for 10–27 Nov: 1,703 compute-s over 1,110 job seconds. Covers pipeline builds only; indexing, screen queries and Actions are in All project compute.</p><p>The first estimate used a rate per pipeline and was 28% too high when checked against Foundry on 28 Nov (A035).</p>'},
   rate:{g:'Cost', t:'Unit and price', s:'What the numbers count, and the $ rate used on every cost.', l:'<p>All cost numbers are Foundry <b>compute-seconds</b>: one virtual CPU busy for one second ≈ 1 compute-second. 3,600 compute-seconds = 1 compute-hour.</p><p>Dollars = compute-seconds ÷ 3,600 × the rate. Palantir does not publish a price; it is set per contract. Until a contract rate is typed, the tool uses a placeholder of $0.05 per compute-hour: the cloud cost of one CPU for an hour (AWS m7i.large on-demand, $0.1008 per hour for 2 CPUs, us-east-1). A platform price will be higher. Typing a rate changes every $ on the Cost screen and in Add drug. The rate is kept in this browser only.</p>'},
+  'since-yday':{g:'Screens', t:'Since yesterday', s:'What is new since the day before the view date.', l:'<p>Counts recalls reported or ended, new label versions and FDA actions dated on the view date. If nothing came in, it says so, and shows how fresh each source is: newest recall report (openFDA), newest label version (DailyMed), and the last day the FDA side-effect reports cover. Data pulls are not changes in the data; they are on the Cost screen and behind the Data pulls filter.</p>'},
   'cost-all':{g:'Cost', t:'All project compute', s:'Every kind of compute the project used, exact, for one window.', l:'<p>Read by hand from Foundry Resource Management for 10–27 Nov (UTC days). Pipelines were about a third; the rest is indexing (objects updated after builds and Actions), screen queries (mostly the Morning Run app while it was built) and Actions. Not split per load.</p>'},
   loads:{g:'Cost', t:'Loads', s:'One row per build. Sort by cost to find the expensive ones; the map icon opens the pipeline map.', l:'<p>A load is one Foundry build: one or more pipeline runs started together. 75 loads held 121 pipeline runs. "Trigger" names the source pulled in that build; "By hand" means no new source data was pulled. Compute-s = job seconds × a rate per pipeline, calibrated on Foundry\'s exact 9 Nov usage; 21 runs of pipelines with no calibration use the median rate (2.05 per second).</p>'},
   pipes:{g:'Cost', t:'Pipelines, all loads', s:'Total cost per pipeline across every load, with how each one handles change.', l:'<p><b>Skips if unchanged</b>: stops without writing when its input is the same (labels pull, app objects). <b>Cached</b>: reuses earlier AI answers and calls the model only for new label sections, but still rewrites its output. <b>New data only</b>: processes only report quarters it has not seen. <b>Full rebuild</b>: redoes every row each run.</p>'},
@@ -1052,7 +1055,9 @@ function renderOverview(){
     h+=`<tr class="g"><td colspan="5">${g} · ${list.length} drugs</td></tr>`;
     list.forEach(d=>{
       const ss=V.S.filter(s=>s.drug===d).sort((a,b)=>b.ic-a.ic);
-      const top=ss.find(s=>FDA_ACTED[s.key] && FDA_ACTED[s.key].iso<=D)||ss[0];
+      // fix round 2: FDA action first, then a row with no caution (illness treated, one company, lawyers, duplicates), then the rest
+      const clean=s=>!cautionWhy(s).some(w=>w!=='Few reports');
+      const top=ss.find(s=>FDA_ACTED[s.key] && FDA_ACTED[s.key].iso<=D)||ss.find(clean)||ss[0];
       const why = top?cautionWhy(top):[];
       const acted = top && FDA_ACTED[top.key] && FDA_ACTED[top.key].iso<=D;
       const se = top?`<span class="w5">${esc(nm(top))}</span>${careMark(why)}${acted?` <span class="st amber">FDA ${FDA_ACTED[top.key].date}</span>`:''}`:`<span class="mute3">${V.q?'None found':'No FAERS file yet'}</span>`;
@@ -1160,7 +1165,6 @@ document.addEventListener('click', e=>{
 
 /* =================== CHANGES / REPORT / DRUG / SOURCES =================== */
 function renderChanges(){
-  markRead('chg-2026-11-10-tramadol');
   $('since-d').textContent = dmy(lastPull());
   $('since').innerHTML = `<span>New labels · Tramadol hydrochloride</span><b>+1</b><span>New recalls</span><b>0</b><span>Changed side-effect results</span><b>0</b>`;
   $('tl').innerHTML = [['10 Nov','Labels loaded · +1 tramadol label','<span class="st plain">Load</span>'],['9 Nov','NAION warning · all GLP-1 drugs','<span class="st amber">▲ FDA action</span>'],['5 Nov','Recalls, products, names loaded','<span class="st plain">Load</span>'],['4 Nov','Side-effect reports loaded · Jan–Jun 2026','<span class="st plain">Load</span>']]
@@ -1256,7 +1260,8 @@ function renderRate(tot){
   if(document.activeElement!==r) r.value = rateSet() ? store.get('rateHr','') : RATE_DEFAULT.toFixed(2);
   $('rate-tag').innerHTML = rateSet() ? '<span class="st green">✓ Contract rate</span>' : '<span class="st amber">▲ Placeholder rate</span>';
   $('rate-note').textContent = rateSet() ? `1 compute-hour = 3,600 compute-s` : 'Cloud floor · not a Foundry price';
-  $('rb-tot').innerHTML = `≈ ${usdOf(tot)}`; $('rb-tot-s').textContent = `≈ ${fmt(tot)} compute-s · pipelines`;
+  const span = Math.max(1, days('2026-11-04', ASOF) + 1);
+  $('rb-tot').innerHTML = `≈ ${usdOf(tot)} so far`; $('rb-tot-s').textContent = `≈ ${usdOf(tot / span * 30)} a month at this pace · ≈ ${fmt(tot)} compute-s`;
   r.oninput = () => { const v=parseFloat(r.value); store.set('rateHr', v>0 ? String(v) : ''); renderCost(); };
   $('rate-reset').onclick = () => { store.set('rateHr',''); r.blur(); renderCost(); r.value = RATE_DEFAULT.toFixed(2); };
 }
@@ -1435,6 +1440,7 @@ try{ if(!sessionStorage.getItem('E.toast')){ sessionStorage.setItem('E.toast','1
 <script src="timeline.js"></script>
 <script src="ai_reader.js"></script>
 <script src="timeline-ui.js"></script>
+<script src="recall_codes.js"></script>
 <script src="analytics.js"></script>
 <script src="faers.js"></script>
 <script src="faers-ui.js"></script>

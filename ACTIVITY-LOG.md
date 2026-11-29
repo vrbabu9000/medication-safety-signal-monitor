@@ -5,11 +5,14 @@
 |---|---|
 | **Last session** | 2026-11-28 (late) — ledger recalibrated; Cost $ + insight tiles; date field; Pull now; persona round 4; FAERS analytics live in Foundry (Compass v90) |
 | **Where we are** | Demo 2, M5: [design E](docs/02-design-thinking/site-designs-v2/E-tool/index.html) round 3 must items built (all tabs follow the as-of date). Open with a local server: `python3 -m http.server 8765 --directory docs/02-design-thinking/site-designs-v2/E-tool` |
-| **Next 3 actions** | 1. (you) git commit (all of 28 Nov) · 2. (you) D071 / D072 go; pick fix round 2 (T5.11) · 3. (Claude) wire the real app Drugs screen to the new Foundry datasets |
+| **Next 3 actions** | 1. (you) git commit · 2. (you) Look at Changes, Overview, a recall; D071 / D072 go · 3. (Claude) wire the real app Drugs screen to the new Foundry datasets |
 | **Waiting on** | Next loads for the T1.8 ledger check · your review of slice 3 · check FAERS Q3 on FDA page · D065 · F1/F2 go · Foundry sender merge go · your commit |
 | **Say this to Claude to restart** | _"Read ACTIVITY-LOG; here is my feedback on design E"_ |
 
 ---
+
+## 2026-11-28 (late, 8) — Fix round 2
+- 9 fixes from persona round 4 (list in [A045](docs/05-approaches/A045-insight-tiles-and-date-control.md)): Since yesterday on Changes; loads out of the feed; ⓘ lawyers + reason for use, Overview top row skips ⓘ rows; reports-not-proof; $ default + monthly $; badge hovers; recall lots/NDC/class date (85/85, new [recall_codes_export.py](tools/timeline/recall_codes_export.py)); report source links; Timeline = top-bar date. D069 v2. Help shots re-taken (16/16). F-A3 still 286/286.
 
 ## 2026-11-28 (late, 7) — FAERS analytics live in Foundry
 - You committed + built `clean_faers_outcomes.py` and `ontology_faers_analytics.py` in `pipelines_clean` (one "sync with remote" first).

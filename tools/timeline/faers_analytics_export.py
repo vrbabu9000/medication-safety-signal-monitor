@@ -238,7 +238,9 @@ def main():
             top_ind = sorted(((pt, len(cs)) for pt, cs in ind.items() if pt != "Product used for unknown indication" and cs), key=lambda x: (-x[1], x[0]))[:4]
             return {"withRow": len(ind_cases), "unknown": unk, "top": [[p, c] for p, c in top_ind]}
         drugs[n] = {**two(cids), "weekly": vol, "medianWeek": med, "batchWeeks": batch, "newQ2": new,
-                    "indication": {"q1": ind_of(lambda c: case[c]["q"] == "2026q1"), "all": ind_of(lambda c: True)}}
+                    "indication": {"q1": ind_of(lambda c: case[c]["q"] == "2026q1"), "all": ind_of(lambda c: True)},
+                    # fix round 2: every reason-for-use term with >= 3 reports, to flag side effects that may be the illness treated
+                    "indPts": {pt.lower(): len(cs) for pt, cs in sorted(indi.get(n, {}).items()) if len(cs) >= 3 and pt != "Product used for unknown indication"}}
 
     signals = {}
     for k in sorted(want):

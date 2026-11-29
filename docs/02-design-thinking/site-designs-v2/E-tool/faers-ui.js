@@ -42,7 +42,10 @@ const profOf = (k, D) => { const f = FA.signals[k], fk = fileOn(D); return f && 
 
 window.cautionWhy = function (s) {
   const w = [], p = profOf(s.key, ASOF) || (FA.signals[s.key] || {}).all;
+  const ip = ((FA.drugs[s.drug] || {}).indPts || {})[(s.rx || '').toLowerCase()];
   if (ILLNESS.includes(s.key)) w.push('May come from the illness treated');
+  else if (ip) w.push(`Also a reason for use (${ip} reports)`);
+  if (p && p.n && p.rep && p.rep.law / p.n >= 0.5) w.push(Math.round(100 * p.rep.law / p.n) + '% of reports from lawyers');
   const sh = p ? Math.round(p.senderShare) : s.share;
   if (sh >= 50) w.push(sh + '% of reports from one company');
   if (s.few) w.push('Few reports');
@@ -271,8 +274,8 @@ window.renderReport = function () {
   $('rep-s').innerHTML = `<span>For review</span><b>${V.S.length}</b><span>FDA action</span><b>${V.S.filter(s => acted(s.key, D)).length}</b><span>One company ≥ 50%</span><b>${one}</b><span>Possible duplicates</span><b>${dup}</b><span>Few reports</span><b>${V.S.filter(s => s.few).length}</b><span>To committee</span><b>${V.S.filter(s => DECIDED[s.key] && DECIDED[s.key].day <= D && DECIDED[s.key].d === 'To committee').length}</b><span>FAERS data</span><b>${fileLab(fileOn(D))}</b>`;
   const m = V.R.filter(r => r.cls === 1).map(r => [(RBYID[r.id] ? RBYID[r.id].short + ' · ' + RBYID[r.id].why : r.short), stc(1), `<a href="${fdaRecall(r.id)}" target="_blank" rel="noopener">${r.id} ↗</a>`]);
   const nai = V.S.find(s => s.key === NAION);
-  if (nai && acted(NAION, D)) { const p = profOf(NAION, D); m.push([nm(nai) + ' · semaglutide · ' + fmt(nai.n) + ' reports, ≈ ' + fmt(Math.min(p.people, nai.n)) + ' people', '<span class="st amber">▲ FDA action</span>', 'FAERS ' + fileLab(fileOn(D)) + ' · ' + nai.labels + ' labels searched']); }
-  m.push(['FAERS: signal, not causation', '<span class="st plain">Standard line</span>', 'Reports, not patients · no rates']);
+  if (nai && acted(NAION, D)) { const p = profOf(NAION, D); m.push([nm(nai) + ' · semaglutide · ' + fmt(nai.n) + ' reports, ≈ ' + fmt(Math.min(p.people, nai.n)) + ' people', '<span class="st amber">▲ FDA action</span>', `<a href="${FDA_ACTED[NAION].src}" target="_blank" rel="noopener">FDA action ↗</a> · <a href="#signals/${NAION}">FAERS ${fileLab(fileOn(D))} reports</a> · <a href="https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=semaglutide" target="_blank" rel="noopener">${nai.labels} labels searched ↗</a>`]); }
+  m.push(['FAERS: signal, not causation', '<span class="st plain">Standard line</span>', 'Reports, not patients · no rates · <a href="https://www.fda.gov/drugs/surveillance/fdas-adverse-event-reporting-system-faers" target="_blank" rel="noopener">About FAERS ↗</a>']);
   $('minutes').innerHTML = m.map(x => `<tr><td class="k">${esc(x[0])}</td><td>${x[1]}</td><td class="f13">${x[2]}</td></tr>`).join('');
 };
 

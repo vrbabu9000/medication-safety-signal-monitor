@@ -32,3 +32,19 @@ Browser 1440×900: compute-s and $ modes switch every number (loads column heade
 
 ## Verdict
 Keep, pending your review. Code: `costTiles()`, `V()`/`VS()` and the date control in [index.html](../02-design-thinking/site-designs-v2/E-tool/index.html); past view reuses the same tiles in [analytics.js](../02-design-thinking/site-designs-v2/E-tool/analytics.js).
+
+## Fix round 2 (28 Nov, from persona round 4) — done
+| # | Finding (who) | Fix |
+|---|---|---|
+| 1 | "What changed since yesterday" not answered (💊) | Changes opens with **Since yesterday**: changes dated on the view date, else "No new data" + newest recall report, newest label version, FAERS coverage, newest pull |
+| 2 | Loads crowd the Changes feed (💊), "Loads 75" vs "Data loads 14" (💼) | Feed "All" leaves data pulls out (own filter "Data pulls"); tile renamed "Pulls with new data · All loads: Cost screen"; filter "Recalls + FDA" |
+| 3 | Weak top side-effect rows (💊) | New ⓘ reasons: **≥ 50% of reports from lawyers**; **also a reason for use** (term in the drug's indications, ≥ 3 reports, F-A2 data); liraglutide diabetic decompensation added to the illness list. Overview picks FDA action → strongest row without ⓘ → rest (morphine now "Lack of oxygen, suffocation", not "A bone cancer") |
+| 4 | "≥ 29×" reads as cause (💼) | Column "Top side effect, not on label · reports, not proof", header "≥ N× expected"; FAQ opens with "Reports, not proof" |
+| 5 | $ answer buried (💼) | $ is the default unit; Unit and price shows "≈ $0.116 so far · ≈ $0.151 a month at this pace" |
+| 6 | Badge counts change between screens (💼) | Visiting Changes no longer marks read; every badge has a hover line (overview = recalls + side effects + changes; opening an item marks it read); "Mark N read" on Changes |
+| 7 | Recall detail thin (💊) | Lots, all NDCs, quantity and FDA classification date from openFDA (85/85 formulary recalls, [recall_codes_export.py](../../tools/timeline/recall_codes_export.py)); status tile "Open" / "Ended <date>"; "hydromorphone (Dilaudid)" |
+| 8 | Report lines without source (💊) | NAION line links FDA action, FAERS reports, DailyMed labels; standard line links FDA's FAERS page |
+| 9 | Two date controls on Timeline (💊) | Timeline label "View date · same as top bar" (it always drove the same date) |
+
+Not done (need data or your call): MedDRA term + nearest label term on every row; exact label set IDs/versions per report line; FAERS amber when a new quarter may be out (Sources already says "may be out"); daily load schedule (owner decision).
+

@@ -116,7 +116,7 @@ window.renderTimeline = function(arg){
   if(!$('tlr')){
     $('tl-top').innerHTML = `
     <div class="tlhead">
-      <div class="tldate"><span class="f12 mute w5">As of</span><b id="tl-d"></b><span class="f12 mute3" id="tl-back"></span></div>
+      <div class="tldate"><span class="f12 mute w5">View date · same as top bar</span><b id="tl-d"></b><span class="f12 mute3" id="tl-back"></span></div>
       <div class="tlctl">
         <input type="range" id="tlr" min="0" max="${span}" aria-label="As-of date">
         <div class="tlpre seg" role="group" aria-label="Jump to">${[['Today',0],['10 d ago',10],['2 mo ago',61],['6 mo ago',183]].map(([l,n])=>`<button data-back="${n}">${l}</button>`).join('')}<button data-step="-7" aria-label="One week back">◀ 1 wk</button><button data-step="7" aria-label="One week forward">1 wk ▶</button></div>

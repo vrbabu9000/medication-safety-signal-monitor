@@ -32,7 +32,7 @@
     orig();
     const past = ASOF !== TODAY;
     const th = document.querySelector('#s-sources thead tr');
-    if (th && !th.querySelector('.th-pull')) th.insertAdjacentHTML('beforeend', '<th class="th-pull">Pull</th>');
+    if (th && !th.querySelector('.th-pull')) th.insertAdjacentHTML('beforeend', '<th class="th-pull">Pull <span class="ex">Practice</span></th>');
     document.querySelectorAll('#src tr').forEach((tr, i) => {
       const s = SOURCES[i]; if (!s || tr.querySelector('.pullbtn')) return;
       tr.insertAdjacentHTML('beforeend', `<td>${past ? '<span class="tg t">Today only</span>' : `<button class="btn sm pullbtn" data-pull="${esc(s.name)}" aria-label="Pull ${esc(s.name)} now">↻ Pull now</button>`}</td>`);

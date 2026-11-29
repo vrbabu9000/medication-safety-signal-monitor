@@ -377,6 +377,29 @@ header.bar > .prod{order:-1}
 
 /* ===== round 3: global as-of date (A042, D067) ===== */
 .asof{cursor:pointer;gap:6px}
+/* A045: the as-of date is a control, so it looks like one: field border, label, chevron, step arrows */
+.asofctl{display:inline-flex;align-items:stretch;height:32px;border:1.5px solid var(--accent);border-radius:8px;background:var(--surface);box-shadow:0 1px 2px rgba(16,24,40,.06);overflow:hidden}
+.asofctl .asof{display:inline-flex;align-items:center;gap:6px;height:auto;border:0;border-radius:0;padding:0 10px;background:transparent;color:var(--ink);font-size:13px;font-weight:500}
+.asofctl .asof .asl{font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.02em}
+.asofctl .asof svg.cv{width:12px;height:12px;margin-left:2px;color:var(--accent)}
+.asofctl .stepbtn{width:28px;border:0;background:transparent;color:var(--accent);font-size:16px;line-height:1;cursor:pointer}
+.asofctl .stepbtn+.asof,.asofctl .asof+.stepbtn{border-left:1px solid var(--line)}
+.asofctl .stepbtn:hover:not(:disabled),.asofctl .asof:hover{background:var(--hov)}
+.asofctl .stepbtn:disabled{color:var(--line-2);cursor:default}
+.asofctl:focus-within{box-shadow:0 0 0 3px rgba(21,94,239,.18)}
+.asofctl.past{border-color:var(--amber-mark,#DC6803);background:var(--amber-fill)}
+.asofctl.past .asof,.asofctl.past .asof .asl,.asofctl.past .stepbtn,.asofctl.past svg.cv{color:var(--amber)}
+.asofctl .hint{position:absolute}
+.fact{display:inline-flex;align-items:center;height:28px;padding:0 4px;font-size:13px;color:var(--ink-3)}
+.asofwrap{position:relative;display:inline-flex}
+.asofwrap .coach{position:absolute;top:40px;right:0;z-index:40;width:220px;background:#101828;color:#fff;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:18px;box-shadow:0 8px 20px rgba(16,24,40,.25)}
+.asofwrap .coach:before{content:"";position:absolute;top:-6px;right:60px;border:6px solid transparent;border-top:0;border-bottom-color:#101828}
+.asofwrap .coach button{margin-top:6px;background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:6px;font-size:12px;padding:2px 8px;cursor:pointer}
+.ctiles .s .up{color:var(--amber);font-weight:600}
+.useg{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;width:max-content}
+.useg button{height:32px;padding:0 14px;border:0;background:var(--surface);font:inherit;font-size:14px;font-weight:500;color:var(--ink-2);cursor:pointer}
+.useg button+button{border-left:1px solid var(--line-2)}
+.useg button[aria-pressed="true"]{background:var(--accent);color:#fff}
 .asof svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
 .asof:hover,.asof[aria-expanded="true"]{background:var(--hov);border-color:var(--hov-line);color:var(--hov-ink)}
 .asof.past{border-color:var(--amber-line);background:var(--amber-fill);color:var(--amber);font-weight:600}
@@ -504,9 +527,9 @@ a.srow:hover{background:var(--hov)}
     <span id="bar-extra"></span>
     <div class="right">
       <a class="chip amber" href="#sources" id="age-chip"></a>
-      <span class="chip" id="sched-chip"></span>
+      <span class="fact" id="sched-chip"></span>
       <span id="asof-reset-w"></span>
-      <button class="chip asof" id="asof-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="asof-pop"></button>
+      <span class="asofwrap"><span class="asofctl" id="asof-ctl"><button class="stepbtn" id="asof-prev" aria-label="One day back" title="One day back">‹</button><button class="asof" id="asof-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="asof-pop" title="Change the date to see past data"></button><button class="stepbtn" id="asof-next" aria-label="One day forward" title="One day forward">›</button></span><span id="asof-coach"></span></span>
     </div>
   </header>
   <div class="paststrip" id="paststrip" hidden></div>
@@ -614,15 +637,15 @@ a.srow:hover{background:var(--hov)}
     <div class="wrap" style="flex:1;min-height:0">
       <div class="card ratebar"><div class="hd"><button class="q" data-h="rate" aria-label="About unit and dollar rate">?</button><h2>Unit and price</h2><span class="aside" id="rate-tag"></span></div>
         <div class="rb">
-          <div><span class="l">Unit</span><b>Compute-seconds</b><span class="s">1 vCPU for 1 s ≈ 1 compute-s</span></div>
+          <div><span class="l">Show cost as</span><span class="useg" role="group" aria-label="Show cost as"><button type="button" data-unit="cs">Compute-s</button><button type="button" data-unit="usd">$</button></span><span class="s">1 vCPU for 1 s ≈ 1 compute-s</span></div>
           <div><label class="l" for="rate">$ per compute-hour</label><span class="rin">$<input id="rate" inputmode="decimal" aria-describedby="rate-note" title="1 compute-hour = 3,600 compute-s"><button class="btn sm" id="rate-reset" type="button">Use $0.05</button></span><span class="s" id="rate-note"></span></div>
           <div><span class="l">All loads since 4 Nov</span><b id="rb-tot"></b><span class="s" id="rb-tot-s"></span></div>
         </div></div>
       <div class="card">
-        <div class="hd"><button class="q" data-h="cost-sum" aria-label="About cost summary">?</button><h2>Cost summary</h2><span class="aside f12 mute3">Pipelines only · job-s × 1.53</span></div>
+        <div class="hd"><button class="q" data-h="cost-sum" aria-label="About cost summary">?</button><h2>Cost summary</h2><span class="aside f12 mute3">Pipelines only · 4 Nov to today · estimate</span></div>
         <div class="ctiles" id="ctiles"></div>
       </div>
-      <div class="card"><div class="hd"><button class="q" data-h="cost-all" aria-label="About all project compute">?</button><h2>All project compute</h2><span class="aside"><span class="st plain">Exact · 10–27 Nov</span></span></div><div class="ctiles an6" id="call"></div></div>
+      <div class="card"><div class="hd"><button class="q" data-h="cost-all" aria-label="About all project compute">?</button><h2>All project compute</h2><span class="aside"><span class="st plain">All sources · 10–27 Nov · exact</span></span></div><div class="ctiles an6" id="call"></div></div>
       <div class="card"><div class="hd"><button class="q" data-h="cost-day" aria-label="About cost per day">?</button><h2>Cost per day</h2><span class="aside f12 mute3">Compute-s by stage · estimate</span></div><div id="cday"></div></div>
       <div class="card"><div class="hd"><h2>AI label reader</h2><button class="q" data-h="ai-cost" aria-label="About AI label reader cost">?</button><span class="aside"><span class="st plain">Costliest pipeline</span><button class="btn sm" id="ai-runs">9 runs</button></span></div><div class="ctiles ai" id="ai-tiles"></div></div>
       <div class="ccols">
@@ -630,7 +653,7 @@ a.srow:hover{background:var(--hov)}
           <div class="hd"><button class="q" data-h="loads" aria-label="About loads">?</button><h2>Loads</h2><span class="f13 mute" id="loads-n"></span>
             <span class="aside"><span class="seg" role="group" aria-label="Sort loads"><button data-sort="cost" aria-pressed="true">Cost ↓</button><button data-sort="new" aria-pressed="false">Newest</button></span>
             <span class="seg" role="group" aria-label="Filter loads"><button data-lf="all" aria-pressed="true">All</button><button data-lf="new" aria-pressed="false">New data</button><button data-lf="hand" aria-pressed="false">By hand</button></span></span></div>
-          <div class="body"><table><thead><tr><th>Load</th><th>Trigger</th><th class="num">Pipelines</th><th>Costliest pipeline</th><th class="num">Compute-s</th><th><span class="sr" style="position:absolute;left:-9999px">Map</span></th></tr></thead><tbody id="loads"></tbody></table></div>
+          <div class="body"><table><thead><tr><th>Load</th><th>Trigger</th><th class="num">Pipelines</th><th>Costliest pipeline</th><th class="num" id="loads-unit">Compute-s</th><th><span class="sr" style="position:absolute;left:-9999px">Map</span></th></tr></thead><tbody id="loads"></tbody></table></div>
         </div>
         <div class="ccol-r">
         <div class="card" style="flex:0 0 auto">
@@ -638,7 +661,7 @@ a.srow:hover{background:var(--hov)}
           <div class="kvl" id="savings"></div>
         </div>
         <div class="card" style="flex:1;min-height:0">
-          <div class="hd"><button class="q" data-h="pipes" aria-label="About pipelines">?</button><h2>Pipelines, all loads</h2><span class="aside f12 mute3">Total compute-s</span></div>
+          <div class="hd"><button class="q" data-h="pipes" aria-label="About pipelines">?</button><h2>Pipelines, all loads</h2><span class="aside f12 mute3" id="pipes-unit">Total compute-s</span></div>
           <div class="body"><table><thead><tr><th>Pipeline</th><th>Type</th><th class="num">Runs</th><th class="num">Compute-s</th></tr></thead><tbody id="pipes"></tbody></table></div>
         </div>
         </div>
@@ -780,8 +803,15 @@ function asofJumps(){
 }
 function renderAsofBar(){
   const V = view(ASOF), b=$('asof-btn');
-  b.classList.toggle('past', V.past);
-  b.innerHTML = CAL + (V.past ? `Past view · ${dY(ASOF)}` : `As of · ${dY(ASOF)}`);
+  $('asof-ctl').classList.toggle('past', V.past);
+  b.innerHTML = CAL + `<span class="asl">${V.past ? 'PAST VIEW' : 'VIEW DATE'}</span><b class="w6">${dY(ASOF)}</b><svg class="cv" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+  $('asof-next').disabled = ASOF >= TODAY;
+  $('asof-prev').onclick = () => setAsof(isoAdd(ASOF, -1));
+  $('asof-next').onclick = () => { if (ASOF < TODAY) setAsof(isoAdd(ASOF, 1)); };
+  // one-time hint so the control is discovered (dismissed for good on click)
+  if (!store.get('asofCoach', false) && !V.past) $('asof-coach').innerHTML = `<div class="coach" role="note"><b>Change the date</b><br>See any screen as it was on a past day.<br><button type="button" id="asof-coach-x">Got it</button></div>`;
+  else $('asof-coach').innerHTML = '';
+  if ($('asof-coach-x')) $('asof-coach-x').onclick = () => { store.set('asofCoach', true); $('asof-coach').innerHTML = ''; };
   b.setAttribute('aria-label', (V.past?'Past view, ':'As of ')+dY(ASOF)+'. Change date');
   $('asof-reset-w').innerHTML = V.past ? '<button class="chip reset" id="asof-reset" aria-label="Back to today">↺ Today</button>' : '';
   if($('asof-reset')) $('asof-reset').onclick = ()=>setAsof(TODAY);
@@ -824,7 +854,7 @@ function toggleAsofPop(open){
   else { p.hidden=true; b.setAttribute('aria-expanded','false'); }
 }
 document.addEventListener('click', e=>{
-  if(e.target.closest('#asof-btn')){ toggleAsofPop(); return; }
+  if(e.target.closest('#asof-btn')){ store.set('asofCoach', true); if($('asof-coach')) $('asof-coach').innerHTML=''; toggleAsofPop(); return; }
   if(!$('asof-pop').hidden && !e.target.closest('#asof-pop')) toggleAsofPop(false);
 });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !$('asof-pop').hidden){ toggleAsofPop(false); $('asof-btn').focus(); } });
@@ -840,6 +870,24 @@ const fmtUsd = x => x>=100 ? '$'+fmt(x) : x>=1 ? '$'+x.toFixed(2) : x>=0.01 ? '$
 const usdOf = cs => fmtUsd(cs/3600*rateHr());
 const $u = cs => `<span class="usd">≈ ${usdOf(cs)}</span>`;
 const CS = '<span class="u">compute-s</span>';
+/* A045: one unit at a time for every cost number (switch on the Unit and price card) */
+const unitUsd = () => store.get('unit','cs') === 'usd';
+const V = cs => unitUsd() ? `≈ ${usdOf(cs)}` : `≈ ${fmt(cs)}${CS}`;
+const VS = cs => unitUsd() ? usdOf(cs) : fmt(cs);
+function costTiles(LD, past){
+  const med = x => { const q = x.slice().sort((a,b)=>a-b); return q[q.length>>1] || 1; };
+  const typ = med(LD.map(l=>l.cs)), last = LD[LD.length-1], top = LD.slice().sort((a,b)=>b.cs-a.cs)[0], tot = LD.reduce((a,l)=>a+l.cs,0);
+  const runs = LD.flatMap(l=>l.pipes), waste = runs.filter(p=>!p.ok || !p.wrote), ws = waste.reduce((a,p)=>a+p.cs,0);
+  const pm = {}; runs.forEach(p=>{ pm[p.name]=(pm[p.name]||0)+p.cs; }); const [tpn,tpc] = Object.entries(pm).sort((a,b)=>b[1]-a[1])[0];
+  const x = v => { const r = v/typ; return r >= 1.15 ? `<span class="up">▲ ${r.toFixed(1)}× typical</span>` : r <= 0.85 ? `${r.toFixed(1)}× typical` : '≈ typical'; };
+  const span = Math.max(1, days('2026-11-04', past ? ASOF : TODAY) + 1), month = tot / span * 30;
+  const trig = l => l.new ? l.trigger.replace(/ \(.*\)/,'') : 'Rebuild by hand';
+  return `<div title="${dmy(last.day)} ${last.start.slice(11)} · ${last.n} pipelines"><span class="l">Last load${past?tgx('x'):''}</span><b>${V(last.cs)}</b><span class="s">${x(last.cs)} · ${last.new?'new data':'no new data'}</span></div>
+    <div title="${LD.length} loads · ${runs.length} runs · job seconds × 1.53"><span class="l">Since 4 Nov</span><b>${V(tot)}</b><span class="s">At this pace ≈ ${VS(month)} / month</span></div>
+    <div title="${dmy(top.day)} ${top.start.slice(11)}"><span class="l">Costliest load</span><b>${V(top.cs)}</b><span class="s">${esc(trig(top))} · <a href="#cost/load/${top.id}">${x(top.cs)}</a></span></div>
+    <div><span class="l">Costliest pipeline</span><b>${V(tpc)}</b><span class="s">${esc(tpn)} · ${Math.round(tpc/tot*100)}% of all</span></div>
+    <div title="${runs.filter(p=>!p.ok).length} failed · ${runs.filter(p=>p.ok&&!p.wrote).length} ran with no change"><span class="l">Runs with no result</span><b>${waste.length}<span class="u">of ${runs.length}</span></b><span class="s">${runs.filter(p=>!p.ok).length} failed · ${runs.filter(p=>p.ok&&!p.wrote).length} no change · ${Math.round(ws/tot*100)}% of cost</span></div>`;
+}
 let READ = new Set(store.get('read',[]));
 let DECIDED = store.get('decided',{});           // id -> {d: decision, day}
 const URGENT = { recalls: R.filter(r=>r.cls===1).map(r=>r.id), signals: Object.keys(FDA_ACTED), changes: ['chg-2026-11-10-tramadol'] };
@@ -1149,14 +1197,12 @@ const costliest = l => l.pipes.slice().sort((a,b)=>b.cs-a.cs)[0];
 function renderCost(){
   const last=LOADS[LOADS.length-1], tot=LOADS.reduce((a,l)=>a+l.cs,0), top=LOADS.slice().sort((a,b)=>b.cs-a.cs)[0];
   const runs=LOADS.flatMap(l=>l.pipes), nothing=runs.filter(p=>!p.wrote), pt=pipeTotals(), topInc=pt.find(p=>p.type!==FULL), RATE=1.53;
-  $('ctiles').innerHTML = `
-    <div><span class="l">Last load</span><b>≈ ${fmt(last.cs)}${CS}</b>${$u(last.cs)}<span class="s">${dmy(last.day)} ${last.start.slice(11)} · ${last.n} pipelines · ${last.new?'new data':last.wrote?'by hand':'no new data'} · <a href="#cost/load/${last.id}">Map</a></span></div>
-    <div><span class="l">Since 4 Nov</span><b>≈ ${fmt(tot)}${CS}</b>${$u(tot)}<span class="s">${LOADS.length} loads · ${runs.length} runs · ${RATE} per job-s</span></div>
-    <div><span class="l">Costliest load</span><b>≈ ${fmt(top.cs)}${CS}</b>${$u(top.cs)}<span class="s">${dmy(top.day)} ${top.start.slice(11)} · <a href="#cost/load/${top.id}">Map</a></span></div>
-    <div><span class="l">Costliest change-aware</span><b>≈ ${fmt(topInc.cs)}${CS}</b>${$u(topInc.cs)}<span class="s">${esc(topInc.name)} · ${topInc.type} · ${topInc.runs} runs</span></div>
-    <div><span class="l">Wrote nothing</span><b>${nothing.length}</b><span class="s">≈ ${fmt(nothing.reduce((a,p)=>a+p.cs,0))} · no-change runs</span></div>`;
+  $('ctiles').innerHTML = costTiles(LOADS, false);
   const ALL=window.PROJECT_COMPUTE, at=ALL.parts.reduce((a,p)=>a+p.cs,0);
-  $('call').innerHTML = `<div><span class="l">Total</span><b>${fmt(at)}${CS}</b>${$u(at)}<span class="s">${ALL.days} days · all sources</span></div>`+ALL.parts.map(p=>`<div><span class="l">${p.label}</span><b>${fmt(p.cs)}${CS}</b>${$u(p.cs)}<span class="s">${Math.round(p.cs/at*100)}% · ${p.sub}</span></div>`).join('');
+  const pipeShare = Math.round(ALL.parts[0].cs/at*100);
+  $('call').innerHTML = `<div title="${ALL.days} days · all sources"><span class="l">Total</span><b>${V(at)}</b><span class="s">Pipelines only ${pipeShare}% of it</span></div>`+ALL.parts.map(p=>`<div title="${p.sub}"><span class="l">${p.label}</span><b>${V(p.cs)}</b><span class="s">${Math.round(p.cs/at*100)}% of total</span></div>`).join('');
+  $('loads-unit').textContent = unitUsd() ? '$' : 'Compute-s'; $('pipes-unit').textContent = unitUsd() ? 'Total $' : 'Total compute-s';
+  document.querySelectorAll('[data-unit]').forEach(b=>{ b.setAttribute('aria-pressed', String((b.dataset.unit==='usd')===unitUsd())); b.onclick=()=>{ store.set('unit', b.dataset.unit); renderCost(); }; });
   renderAI();
   let L = LOADS.filter(l=>lf==='all'||(lf==='new'?l.new:!l.new));
   L = L.slice().sort(sortBy==='cost'?(a,b)=>b.cs-a.cs:(a,b)=>b.start.localeCompare(a.start));
@@ -1167,12 +1213,12 @@ function renderCost(){
     <td class="f13">${l.new?esc(l.trigger.replace(/ \(.*\)/,'')):'<span class="mute">By hand</span>'}</td>
     <td class="num">${l.n}${l.failed?` <span class="tx-red f12">· ${l.failed} failed</span>`:''}</td>
     <td class="f13">${c.type!==FULL?`<span style="color:var(--t4)" title="${c.type}">↻</span> `:''}${esc(c.name)}</td>
-    <td><div class="costcell"><span class="w6">${fmt(l.cs)}${$u(l.cs)}</span><span class="meter"><i style="width:${(l.cs/max*100).toFixed(1)}%"></i></span></div></td>
+    <td><div class="costcell"><span class="w6">${VS(l.cs)}</span><span class="meter"><i style="width:${(l.cs/max*100).toFixed(1)}%"></i></span></div></td>
     <td><button class="mapbtn" data-map="${l.id}" aria-label="Open pipeline map"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8M16 7.5l-3 8"/></svg></button></td></tr>`; }).join('');
   const pmax = pt[0].cs;
-  $('pipes').innerHTML = pt.map(p=>`<tr><td class="f13 k">${esc(p.name)}</td><td>${typeTag(p.type)}</td><td class="num">${p.runs}</td><td><div class="costcell"><span class="w6">${fmt(p.cs)}${$u(p.cs)}</span><span class="meter" style="width:70px"><i style="width:${(p.cs/pmax*100).toFixed(1)}%"></i></span></div></td></tr>`).join('');
+  $('pipes').innerHTML = pt.map(p=>`<tr><td class="f13 k">${esc(p.name)}</td><td>${typeTag(p.type)}</td><td class="num">${p.runs}</td><td><div class="costcell"><span class="w6">${VS(p.cs)}</span><span class="meter" style="width:70px"><i style="width:${(p.cs/pmax*100).toFixed(1)}%"></i></span></div></td></tr>`).join('');
   const sk=nothing.reduce((a,p)=>a+p.cs,0);
-  $('savings').innerHTML = `<span>Runs that skipped writing</span><b>${nothing.length} · ≈ ${fmt(sk)} · ${usdOf(sk)}</b><span>Change-aware share of runs</span><b>${runs.filter(p=>p.type!==FULL).length} / ${runs.length}</b><span>Month, rewrite everything <span class="ex">Model</span></span><b>≈ 43,000 · ${usdOf(43000)}</b><span>Month, write only changes <span class="ex">Model</span></span><b class="tx-green">≈ 24,500 · ${usdOf(24500)} · −43%</b>`;
+  $('savings').innerHTML = `<span>Runs that skipped writing</span><b>${nothing.length} · ≈ ${VS(sk)}</b><span>Change-aware share of runs</span><b>${runs.filter(p=>p.type!==FULL).length} / ${runs.length}</b><span>Month, rewrite everything <span class="ex">Model</span></span><b>≈ ${VS(43000)}</b><span>Month, write only changes <span class="ex">Model</span></span><b class="tx-green">≈ ${VS(24500)} · −43%</b>`;
   renderRate(tot);
   document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sort===sortBy)));
   document.querySelectorAll('[data-lf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lf===lf)));
@@ -1221,11 +1267,11 @@ function renderAI(){
   const tok=A.runs.reduce((a,r)=>a+(r.tokensIn||0)+(r.tokensOut||0),0), MODEL_CS=2310, tot=LOADS.reduce((a,l)=>a+l.cs,0);
   const usd=cs=>` · ≈ ${usdOf(cs)}`;
   $('ai-tiles').innerHTML = `
-    <div><span class="l">Model</span><b class="f16" style="line-height:32px">Claude Sonnet 5.5</b><span class="s">AIP · prompt p2 · 21 sections</span></div>
-    <div><span class="l">Pipeline compute</span><b>≈ ${fmt(A.totals.cs)}</b><span class="s">${A.totals.runs} runs · ${Math.round(A.totals.share*100)}% of all${usd(A.totals.cs)}</span></div>
-    <div><span class="l">Model tokens</span><b>≈ ${fmt(MODEL_CS)}</b><span class="s">${Math.round(tok/1000)}k tokens · ${fresh.length} runs · AIP 30 d${usd(MODEL_CS)}</span></div>
-    <div><span class="l">AI reader total</span><b>≈ ${fmt(A.totals.cs+MODEL_CS)}</b><span class="s">≈ ${Math.round((A.totals.cs+MODEL_CS)/(tot+MODEL_CS)*100)}% incl. model · estimate</span></div>
-    <div><span class="l">Cache</span><b class="tx-green">−${Math.round((1-avg(cached)/avg(fresh))*100)}%</b><span class="s">${fmt(avg(cached))} cached vs ${fmt(avg(fresh))} fresh · 0 tokens</span></div>`;
+    <div title="AIP · prompt p2 · 21 label sections"><span class="l">Model</span><b class="f16" style="line-height:32px">Claude Sonnet 5.5</b><span class="s">Reads label sections</span></div>
+    <div title="${A.totals.runs} runs, job seconds × 1.53"><span class="l">Pipeline runs</span><b>${V(A.totals.cs)}</b><span class="s">${Math.round(A.totals.share*100)}% of pipeline cost</span></div>
+    <div title="${Math.round(tok/1000)}k tokens · AIP, 30 days to 9 Nov"><span class="l">Model tokens</span><b>${V(MODEL_CS)}</b><span class="s">${fresh.length} fresh runs only</span></div>
+    <div><span class="l">AI reader total</span><b>${V(A.totals.cs+MODEL_CS)}</b><span class="s">${Math.round((A.totals.cs+MODEL_CS)/(tot+MODEL_CS)*100)}% of all, with model</span></div>
+    <div title="${fmt(avg(cached))} cached vs ${fmt(avg(fresh))} fresh compute-s per run"><span class="l">Cache saving</span><b class="tx-green">−${Math.round((1-avg(cached)/avg(fresh))*100)}%</b><span class="s">per cached run · 0 tokens</span></div>`;
   $('ai-runs').onclick=openAI;
 }
 function openAI(){

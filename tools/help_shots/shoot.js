@@ -267,7 +267,7 @@ async function main() {
       const hash = s.hash.replace('@TOP', topId);
       // fresh state: clear storage on the origin, suppress the one-time toast, then load the route
       await b.goto('about:blank'); await b.goto(BASE);
-      await b.evaluate(`localStorage.clear(); sessionStorage.clear(); sessionStorage.setItem('E.toast','1'); true`);
+      await b.evaluate(`localStorage.clear(); sessionStorage.clear(); sessionStorage.setItem('E.toast','1'); localStorage.setItem('E.asofCoach','true'); true`);
       await b.goto('about:blank'); await b.goto(BASE + hash); await b.evaluate(SETTLE);
       if (s.after) { await b.evaluate(s.after + '; true'); await b.evaluate(SETTLE); }
       const callouts = await b.evaluate(measureJs(s.callouts));

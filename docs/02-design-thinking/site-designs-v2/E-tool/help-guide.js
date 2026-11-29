@@ -483,12 +483,12 @@
   G['cost-sum'] = { g: 'Cost', shots: ['cost'],
     l: `${H('What it is')}<p>How much computer time the data platform used to load and process the data, counted in compute-seconds. The pilot runs on a tier that shows no dollar price, so cost is shown in compute-seconds; enter a contract rate to see dollars.</p>
     ${multi('cost', [[[
-      ['unit', 'Unit and price', `Unit ${v('compute-seconds')}. ${ui('$ per compute-hour')} sets one rate for every $ on Cost and Add drug. Default ${v('$0.05')} is a ${v('Placeholder')}: the cloud cost of one CPU for an hour, not a Foundry price.`],
-      ['last', 'Last load', `${v('≈ 155')} compute-s · ≈ $0.0022 at $0.05 · 18 Nov 23:19 · 5 pipelines · no new data.`],
-      ['total', 'Since 4 Nov', `${v('≈ 8,343')} · 75 loads · 121 runs · 1.53 per job-s.`],
-      ['top', 'Costliest load', `${v('≈ 401')} · 4 Nov 12:06 · ${ui('Map')} opens it.`],
-      ['topinc', 'Costliest change-aware', `${v('≈ 1,182')} · Labels: AI reader · Cached · 9 runs.`],
-      ['nothing', 'Failed · no change', `${v('8 · 5')} runs: 8 failed (≈ 277), 5 ran with no change (≈ 155).`],
+      ['unit', 'Unit and price', `${ui('Show cost as')} switches every number between ${v('compute-s')} and ${v('$')}. ${ui('$ per compute-hour')} sets one rate for every $ on Cost and Add drug. Default ${v('$0.05')} is a ${v('Placeholder')}: the cloud cost of one CPU for an hour, not a Foundry price.`],
+      ['last', 'Last load', `${v('≈ 155')} compute-s. Line below: ${v('▲ 1.9× typical')} (typical = median load, ≈ 81) and whether new data came in. Hover a tile for date and detail.`],
+      ['total', 'Since 4 Nov', `${v('≈ 8,343')} · line below: pace a month so far (≈ 10,900).`],
+      ['top', 'Costliest load', `${v('≈ 401')} · FDA side-effect reports pull · ${v('▲ 5.0× typical')} opens its map.`],
+      ['topinc', 'Costliest pipeline', `${v('≈ 1,182')} · Labels: AI reader · 14% of all.`],
+      ['nothing', 'Runs with no result', `${v('13 of 121')}: 8 failed, 5 ran with no change; ${v('5%')} of cost.`],
       ['all', 'All project compute', `Exact, 10–27 Nov: ${v('4,953')} in all; pipelines ${v('1,703')} (34%), screen queries 1,441, indexing 1,411, Actions 279, checks 119.`],
       ['ai', 'AI label reader', 'Model, pipeline compute, model tokens, total and cache saving for the AI step.'],
     ], { caption: 'Cost · summary tiles', crop: [60, 50, 1380, 400] }], [[

@@ -1,6 +1,6 @@
 # 🧭 COMPASS — Where we are, where we're going
 
-**Compass v86** · _Last updated: 2026-11-28_ · History: [docs/00-compass/history](docs/00-compass/history/) · Tracker: [BACKLOG](docs/10-delivery/BACKLOG.md) (run the ⏱️ Delivery Lead to refresh)
+**Compass v90** · _Last updated: 2026-11-28_ · History: [docs/00-compass/history](docs/00-compass/history/) · Tracker: [BACKLOG](docs/10-delivery/BACKLOG.md) (run the ⏱️ Delivery Lead to refresh)
 
 ## North Star
 _Purpose (boss, 2026-10-13): an exploratory showcase of design thinking, system design and usefulness. The reasoning trail is half the deliverable._
@@ -22,6 +22,10 @@ and can click any flag to see the exact source behind it.
 | 🔨 **Step (C7 + S4, v84)** | **Measured (read only):** ledger accuracy test **failed** (+28% total, 5/27 datasets within ±15%): calibration used per-dataset rows that include data health etc. Fix D070 proposed: one Transforms-only rate ≈ 1.5 compute-s per job-second (fits 21/27 in sample). C7: Case 157 compute-s, Triage 181 — re-index ≈ 110 per edit day ([A035](docs/05-approaches/A035-compute-ledger.md), [A031](docs/05-approaches/A031-case-object.md)). Next: persona test + fix round; D070 on your go |
 | 🔨 **Step (D070, v85)** | **Ledger recalibrated:** one rate 1.53 compute-s per job-second (Transforms only); since 4 Nov ≈ 8,343 (was 14,095); costliest load now the FAERS pull ≈ 401; AI reader ≈ 1,182 (14%). Cost screen: new exact **All project compute** card (10–27 Nov: pipelines 34%). Next: persona test + fix round; out-of-sample ledger check on the next read (T1.8) |
 | 🔨 **Step (cost $ + pull now, v86)** | **Built:** Cost starts with **Unit and price** (compute-seconds; $ per compute-hour, placeholder $0.05) and every number shows its $ ([A044](docs/05-approaches/A044-dollar-rate-and-units.md), D071 proposed). Sources: **↻ Pull now** per source, practice mode ([A043](docs/05-approaches/A043-pull-now-from-sources.md), D072 proposed). Drugs weekly view checked: 13/13 totals and 4 recounted weeks match. Foundry can build most of it; seriousness + indications need new clean outputs ([plan](docs/04-architecture/faers-analytics-in-foundry-v1.md)). Next: live Foundry check (read only) |
+| 🔨 **Step (Foundry check, v87)** | **Live Foundry check passed (read only):** 8/8 counts equal between Foundry's clean FAERS datasets and the prototype (row counts, cases kept 784,328, semaglutide week of 20 Apr 7,725 / Novo 7,676, tirzepatide 1,198). Next: F-A1–F-A3 build on your go; persona test (T5.8) |
+| 🔨 **Step (A045 + persona round 4, v88)** | **Built:** Cost tiles show one value + one insight line, unit switch compute-s / $; as-of date is a blue field `‹ VIEW DATE … ▾ ›` with a first-visit hint ([A045](docs/05-approaches/A045-insight-tiles-and-date-control.md)). **Persona round 4:** manager 3/5 on Cost (date ranges + money answer), 4/5 date control; safety officer: "since yesterday" still not answered, weak top side-effect rows. Quick fixes applied (range labels, pace wording, Pull practice tag). Next: your review → fix round 2 (T5.11) or Foundry build F-A1–F-A3 |
+| 🔨 **Step (FAERS analytics in Foundry, v89)** | **Code done + proven locally:** F-A2 `clean_faers_outcomes.py` (outcomes, indications), F-A1 `ontology_faers_analytics.py` (weekly + profile per drug); F-A3 check **286/286 equal** with the prototype; random tie order found and fixed. Next: you paste + commit the 2 files in `pipelines_clean` and build; then Claude checks Foundry outputs (read only) ([plan](docs/04-architecture/faers-analytics-in-foundry-v1.md)) |
+| 🔨 **Step (live in Foundry, v90)** | **FAERS analytics live in Foundry:** 4 new datasets built (outcomes, indications, weekly, profile); Foundry check 9/9 equal (Σ 74,580 reports, 8 spikes / 4 batches, semaglutide 20 Apr 7,725). Next: wire the Drugs screen of the real app to `ontology_faers_drug_weekly` / `_profile`; fix round 2 (T5.11); D071, D072 |
 | 🎯 **Next milestone** | M5 slice 2: D052 properties on Signal (outlier badges, cautious estimate) + R3 recall link + "?" help + T5.5 timing · next-day R1 indexing check ontology walk-through + refactor → M5 wiring; then M4 before wiring pages; propagate the new DailyMed label downstream · open: your M1 teach-back · M3 T4.2–T4.3 |
 | ⛔ **Blockers** | Pharmacist reviewer not named (answer key, long label sections, synonym bands) — kept as a documented gap · Your call: push syn_v3 to Foundry now or after the hand-in (repo mirror is ahead of Foundry) · Outside reviewer: invite via Control Panel → Add new user (5-user plan, default Viewer on the project) — [sharing guide](docs/10-delivery/sharing-with-reviewers.md) · Website hosting on Developer Tier not yet tried (localhost works) · Branch settled: Demo 2 work on branch `demo2` from main (D051). Links into `docs/12-demo-prep/` work only on local `demo-prep` |
 | ⏱️ **Time** | **No fixed Demo 2 date** (your call, 2026-11-09; in line with D031 v4). Plan by gates. BACKLOG v5: ~18 h you · ~80 h Claude |
@@ -78,6 +82,10 @@ See [docs/06-decisions/DECISIONS.md](docs/06-decisions/DECISIONS.md). Active dec
 ## Change log of the compass
 | Ver | Date | What moved | Decisions changed |
 |---|---|---|---|
+| v90 | 2026-11-28 | FAERS analytics built in Foundry, 9/9 checks | — |
+| v89 | 2026-11-28 | FAERS analytics transforms written + F-A3 286/286 locally; tie fix | — |
+| v88 | 2026-11-28 | Insight tiles + date field (A045); persona round 4 (manager + safety officer) | — |
+| v87 | 2026-11-28 | Live Foundry check of the weekly view: 8/8 equal | — |
 | v86 | 2026-11-28 | Cost unit + $ rate at top; Sources Pull now (practice); Drugs weekly checked; Foundry plan F-A1–F-A3 | D071, D072 proposed |
 | v85 | 2026-11-28 | Ledger recalibrated (one Transforms-only rate); ≈ 8,343 since 4 Nov; All project compute card on Cost | D070 accepted |
 | v84 | 2026-11-28 | C7 + S4 measured: ledger test failed (+28%), cause found (all-source calibration); Case/Triage re-index ≈ 110 compute-s per edit day | D070 proposed |

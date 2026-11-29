@@ -3,13 +3,29 @@
 ## ⏩ Pick up here (always current)
 | | |
 |---|---|
-| **Last session** | 2026-11-28 (late) — ledger recalibrated; Cost $ at top; Sources Pull now; Drugs weekly checked (Compass v86) |
+| **Last session** | 2026-11-28 (late) — ledger recalibrated; Cost $ + insight tiles; date field; Pull now; persona round 4; FAERS analytics live in Foundry (Compass v90) |
 | **Where we are** | Demo 2, M5: [design E](docs/02-design-thinking/site-designs-v2/E-tool/index.html) round 3 must items built (all tabs follow the as-of date). Open with a local server: `python3 -m http.server 8765 --directory docs/02-design-thinking/site-designs-v2/E-tool` |
-| **Next 3 actions** | 1. (you) Commit · 2. (Claude, your sign-in) live Foundry check of the weekly view (T2.9) · 3. (you) D071 / D072 go; then persona test (T5.8) |
+| **Next 3 actions** | 1. (you) git commit (all of 28 Nov) · 2. (you) D071 / D072 go; pick fix round 2 (T5.11) · 3. (Claude) wire the real app Drugs screen to the new Foundry datasets |
 | **Waiting on** | Next loads for the T1.8 ledger check · your review of slice 3 · check FAERS Q3 on FDA page · D065 · F1/F2 go · Foundry sender merge go · your commit |
 | **Say this to Claude to restart** | _"Read ACTIVITY-LOG; here is my feedback on design E"_ |
 
 ---
+
+## 2026-11-28 (late, 7) — FAERS analytics live in Foundry
+- You committed + built `clean_faers_outcomes.py` and `ontology_faers_analytics.py` in `pipelines_clean` (one "sync with remote" first).
+- Read-only Foundry check: 9/9 equal (rows 432,384 · 84,758 · 351 · 26; Σ reports 74,580 twice; 8 spikes / 4 batches; semaglutide 20 Apr 7,725).
+
+## 2026-11-28 (late, 6) — FAERS analytics transforms for Foundry
+- **Written + run locally:** [clean_faers_outcomes.py](foundry/pipelines/clean/clean_faers_outcomes.py) (F-A2: 432,384 outcome rows, 84,758 indication rows, 4 s) and [ontology_faers_analytics.py](foundry/pipelines/ontology/ontology_faers_analytics.py) (F-A1: weekly 351 rows, profile 26 rows, 5 s).
+- **F-A3** [check_faers_foundry.py](tools/timeline/check_faers_foundry.py): 286/286 equal with the prototype after two fixes: indications now use the exact D020 match in both; ties broken A–Z (random set order made sender names change between runs).
+- **Waiting:** your paste + commit + build in Foundry.
+
+## 2026-11-28 (late, 5) — Insight tiles, date field, persona round 4
+- **Built ([A045](docs/05-approaches/A045-insight-tiles-and-date-control.md)):** Cost tiles = label → value → one insight line (× typical, pace a month, share); one unit switch compute-s / $ for every number; as-of date = blue field `‹ VIEW DATE … ▾ ›` + one-time hint; static facts plain text. All 16 Help shots re-taken.
+- **Persona round 4:** [manager](docs/02-design-thinking/site-designs-v2/E-tool/manager-test-round4.md) (Cost 3/5, date 4/5: unclear date ranges, wants $ answer up front), [safety officer](docs/02-design-thinking/site-designs-v2/E-tool/safety-officer-test-round4.md) (recalls 30 s; "since yesterday" not answered; weak top side-effect rows; trust gaps). Quick fixes applied: range labels on both cost cards, "At this pace ≈ X / month", failed vs no change split, Pull "Practice" tag. Rest → T5.11.
+
+## 2026-11-28 (late, 4) — Live Foundry check of the weekly view
+- Read only, dataset SQL console (3.1 s, nothing saved): 8/8 counts equal Foundry vs prototype (rows of 4 clean datasets, cases kept 784,328, semaglutide week of 20 Apr 7,725 / Novo 7,676, tirzepatide week of 2 Mar 1,198). Recorded in [faers-analytics-in-foundry-v1](docs/04-architecture/faers-analytics-in-foundry-v1.md).
 
 ## 2026-11-28 (late, 3) — Cost $ at top, Pull now, weekly view check
 - **Cost:** new first card Unit and price: compute-seconds + $ per compute-hour (placeholder $0.05 = cloud vCPU-hour floor; no public Foundry price) + total $; every compute number shows its $ ([A044](docs/05-approaches/A044-dollar-rate-and-units.md), D071 proposed).

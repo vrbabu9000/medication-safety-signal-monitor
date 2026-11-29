@@ -81,6 +81,8 @@ Status: Proposed (waiting on boss veto) · Accepted · Superseded by D### (vN)
 ## Learnings (realised on the fly; newest first)
 | Date | What we realised | What it changed |
 |---|---|---|
+| 2026-11-28 | Top-sender and top-indication picks used Counter order on ties, which follows Python's random set order: names could change between runs with the same data | Ties broken A–Z in the exporter and the Foundry transform; output identical across hash seeds (F-A3) |
+| 2026-11-28 | The prototype matched indications to drugs by substring, against D020 | Exporter now reads the Foundry-rule dataset `clean_faers_drug_indications`; prototype = Foundry, 286/286 |
 | 2026-11-28 | Palantir publishes no Foundry price, but its docs say 1 vCPU accrues 1 compute-second per second, so a cloud vCPU-hour gives a defensible floor ($0.05) | D071 placeholder, always tagged |
 | 2026-11-28 | Two parts of the drug analytics (seriousness, indications) come from raw FAERS text no Foundry dataset cleans yet | Foundry build plan F-A1–F-A3 ([faers-analytics-in-foundry-v1](../04-architecture/faers-analytics-in-foundry-v1.md)) |
 | 2026-11-28 | With one rate, the costliest load is the longest job (FAERS pull, 262 s ≈ 401), not the AI reader (≈ 1,203 before). The AI reader's high rate came from the all-source calibration | Help, tour and A041 numbers redone; the advice to avoid AI rebuilds by hand is no longer the top saving |

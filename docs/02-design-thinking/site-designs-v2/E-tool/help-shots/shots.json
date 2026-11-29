@@ -1,5 +1,5 @@
 {
- "made": "2026-11-28T20:04:45.364Z",
+ "made": "2026-11-28T20:44:11.751Z",
  "frame": {
   "w": 1440,
   "h": 900,
@@ -181,7 +181,7 @@
      "side": "bottom",
      "len": 22,
      "box": {
-      "x": 836.9,
+      "x": 749.8,
       "y": 13.5,
       "w": 227,
       "h": 28
@@ -195,9 +195,9 @@
      "len": 46,
      "pos": 0.5,
      "box": {
-      "x": 1071.9,
+      "x": 984.8,
       "y": 13.5,
-      "w": 132.7,
+      "w": 117.3,
       "h": 28
      },
      "text": "Schedule: Manual"
@@ -713,7 +713,7 @@
     },
     {
      "id": "timeline",
-     "sel": "#chg ul.tl /10 Nov Drug labels · 1 pipelines · ≈ 231 compute-s Load 10 Nov Drug labels · 1 pipelines · ≈ 162 compute-s Load 9 Nov FDA label change, all GLP-1 drugs ▲ FDA ac/",
+     "sel": "#chg ul.tl /10 Nov Drug labels · 1 pipelines · ≈ 135 compute-s · $0.0019 Load 10 Nov Drug labels · 1 pipelines · ≈ 95 compute-s · $0.0013 Load 9 Nov FDA label change, all G/",
      "side": "top",
      "len": 22,
      "pos": 0.3,
@@ -724,7 +724,7 @@
       "h": 167.6
      },
      "clipped": true,
-     "text": "10 Nov Drug labels · 1 pipelines · ≈ 231 compute-s Load 10 Nov Drug labels · 1 pipelines · ≈ 162 compute-s Load 9 Nov FDA label change, all GLP-1 drugs ▲ FDA ac"
+     "text": "10 Nov Drug labels · 1 pipelines · ≈ 135 compute-s · $0.0019 Load 10 Nov Drug labels · 1 pipelines · ≈ 95 compute-s · $0.0013 Load 9 Nov FDA label change, all G"
     }
    ]
   },
@@ -832,16 +832,16 @@
    "callouts": [
     {
      "id": "estimate",
-     "sel": "#modal .acost /First load ≈ 1,300–2,000 compute-s Each later load ≈ +143 compute-s Formulary 13 → 14 drugs/",
+     "sel": "#modal .acost /First load ≈ 1,300–2,000 compute-s · ≈ $0.018–0.028 Each later load ≈ +77 compute-s · ≈ $0.0011 Formulary 13 → 14 drugs/",
      "side": "left",
      "len": 26,
      "box": {
       "x": 480,
-      "y": 249,
+      "y": 239,
       "w": 480,
-      "h": 88
+      "h": 108
      },
-     "text": "First load ≈ 1,300–2,000 compute-s Each later load ≈ +143 compute-s Formulary 13 → 14 drugs"
+     "text": "First load ≈ 1,300–2,000 compute-s · ≈ $0.018–0.028 Each later load ≈ +77 compute-s · ≈ $0.0011 Formulary 13 → 14 drugs"
     },
     {
      "id": "name",
@@ -850,7 +850,7 @@
      "len": 26,
      "box": {
       "x": 480,
-      "y": 377,
+      "y": 387,
       "w": 480,
       "h": 36
      },
@@ -863,7 +863,7 @@
      "len": 26,
      "box": {
       "x": 480,
-      "y": 485,
+      "y": 495,
       "w": 480,
       "h": 36
      },
@@ -876,7 +876,7 @@
      "len": 26,
      "box": {
       "x": 480,
-      "y": 557,
+      "y": 567,
       "w": 480,
       "h": 84
      },
@@ -889,7 +889,7 @@
      "len": 26,
      "box": {
       "x": 480,
-      "y": 655,
+      "y": 665,
       "w": 480,
       "h": 18
      },
@@ -903,7 +903,7 @@
      "pad": 3,
      "box": {
       "x": 876.4,
-      "y": 702,
+      "y": 712,
       "w": 83.6,
       "h": 32
      },
@@ -1070,7 +1070,7 @@
    "callouts": [
     {
      "id": "unit",
-     "sel": ".ratebar .rb /Unit Compute-seconds 1 vCPU for 1 s ≈ 1 compute-s $ per compute-hour $ Use $0.05 Cloud floor · not a Foundry price All loads since 4 Nov ≈ $0.116 ≈ 8,343 comput/",
+     "sel": ".ratebar .rb /Show cost as Compute-s $ 1 vCPU for 1 s ≈ 1 compute-s $ per compute-hour $ Use $0.05 Cloud floor · not a Foundry price All loads since 4 Nov ≈ $0.116 ≈ 8,343 co/",
      "side": "left",
      "len": 26,
      "pos": 0.3,
@@ -1078,93 +1078,93 @@
       "x": 101,
       "y": 122,
       "w": 1314,
-      "h": 104
+      "h": 106
      },
-     "text": "Unit Compute-seconds 1 vCPU for 1 s ≈ 1 compute-s $ per compute-hour $ Use $0.05 Cloud floor · not a Foundry price All loads since 4 Nov ≈ $0.116 ≈ 8,343 comput"
+     "text": "Show cost as Compute-s $ 1 vCPU for 1 s ≈ 1 compute-s $ per compute-hour $ Use $0.05 Cloud floor · not a Foundry price All loads since 4 Nov ≈ $0.116 ≈ 8,343 co"
     },
     {
      "id": "last",
-     "sel": "#ctiles > div /Last load ≈ 155compute-s ≈ $0.0022 18 Nov 23:19 · 5 pipelines · no new data · Map/",
+     "sel": "#ctiles > div /Last load ≈ 155compute-s ▲ 1.9× typical · no new data/",
      "side": "top",
      "len": 16,
      "pos": 0.82,
      "box": {
       "x": 101,
-      "y": 297,
+      "y": 299,
       "w": 262.8,
-      "h": 146
+      "h": 104
      },
-     "text": "Last load ≈ 155compute-s ≈ $0.0022 18 Nov 23:19 · 5 pipelines · no new data · Map"
+     "text": "Last load ≈ 155compute-s ▲ 1.9× typical · no new data"
     },
     {
      "id": "total",
-     "sel": "#ctiles > div /Since 4 Nov ≈ 8,343compute-s ≈ $0.116 75 loads · 121 runs · 1.53 per job-s/ [1]",
+     "sel": "#ctiles > div /Since 4 Nov ≈ 8,343compute-s At this pace ≈ 10,882 / month/ [1]",
      "side": "top",
      "len": 16,
      "pos": 0.82,
      "box": {
       "x": 363.8,
-      "y": 297,
+      "y": 299,
       "w": 262.8,
-      "h": 146
+      "h": 104
      },
-     "text": "Since 4 Nov ≈ 8,343compute-s ≈ $0.116 75 loads · 121 runs · 1.53 per job-s"
+     "text": "Since 4 Nov ≈ 8,343compute-s At this pace ≈ 10,882 / month"
     },
     {
      "id": "top",
-     "sel": "#ctiles > div /Costliest load ≈ 401compute-s ≈ $0.0056 4 Nov 12:06 · Map/ [2]",
+     "sel": "#ctiles > div /Costliest load ≈ 401compute-s FDA side-effect reports · ▲ 5.0× typical/ [2]",
      "side": "top",
      "len": 16,
      "pos": 0.82,
      "box": {
       "x": 626.6,
-      "y": 297,
+      "y": 299,
       "w": 262.8,
-      "h": 146
+      "h": 104
      },
-     "text": "Costliest load ≈ 401compute-s ≈ $0.0056 4 Nov 12:06 · Map"
+     "text": "Costliest load ≈ 401compute-s FDA side-effect reports · ▲ 5.0× typical"
     },
     {
      "id": "topinc",
-     "sel": "#ctiles > div /Costliest change-aware ≈ 1,182compute-s ≈ $0.016 Labels: AI reader · Cached · 9 runs/ [3]",
+     "sel": "#ctiles > div /Costliest pipeline ≈ 1,182compute-s Labels: AI reader · 14% of all/ [3]",
      "side": "top",
      "len": 16,
      "pos": 0.82,
      "box": {
       "x": 889.4,
-      "y": 297,
+      "y": 299,
       "w": 262.8,
-      "h": 146
+      "h": 104
      },
-     "text": "Costliest change-aware ≈ 1,182compute-s ≈ $0.016 Labels: AI reader · Cached · 9 runs"
+     "text": "Costliest pipeline ≈ 1,182compute-s Labels: AI reader · 14% of all"
     },
     {
      "id": "nothing",
-     "sel": "#ctiles > div /Failed · no change 8 · 5 ≈ 277 · ≈ 155 compute-s · $0.0060/ [4]",
+     "sel": "#ctiles > div /Runs with no result 13of 121 8 failed · 5 no change · 5% of cost/ [4]",
      "side": "top",
      "len": 16,
      "pos": 0.82,
      "box": {
       "x": 1152.2,
-      "y": 297,
+      "y": 299,
       "w": 262.8,
-      "h": 146
+      "h": 104
      },
-     "text": "Failed · no change 8 · 5 ≈ 277 · ≈ 155 compute-s · $0.0060"
+     "text": "Runs with no result 13of 121 8 failed · 5 no change · 5% of cost"
     },
     {
      "id": "all",
-     "sel": "#call /Total 4,953compute-s ≈ $0.069 18 days · all sources Pipelines 1,703compute-s ≈ $0.024 34% · builds Screen queries 1,441compute-s ≈ $0.020 29% · app + Explorer I/",
+     "sel": "#call /Total ≈ 4,953compute-s Pipelines only 34% of it Pipelines ≈ 1,703compute-s 34% of total Screen queries ≈ 1,441compute-s 29% of total Indexing ≈ 1,411compute-s 2/",
      "side": "left",
      "len": 26,
      "pos": 0.3,
      "box": {
       "x": 101,
-      "y": 514,
+      "y": 474,
       "w": 1314,
-      "h": 134
+      "h": 112
      },
-     "text": "Total 4,953compute-s ≈ $0.069 18 days · all sources Pipelines 1,703compute-s ≈ $0.024 34% · builds Screen queries 1,441compute-s ≈ $0.020 29% · app + Explorer I"
+     "text": "Total ≈ 4,953compute-s Pipelines only 34% of it Pipelines ≈ 1,703compute-s 34% of total Screen queries ≈ 1,441compute-s 29% of total Indexing ≈ 1,411compute-s 2"
     },
     {
      "id": "sort",
@@ -1173,9 +1173,9 @@
      "len": 20,
      "box": {
       "x": 569.1,
-      "y": 1149.5,
+      "y": 1071.5,
       "w": 126.4,
-      "h": -249.5
+      "h": -171.5
      },
      "clipped": true,
      "text": "Cost ↓ Newest"
@@ -1187,42 +1187,42 @@
      "len": 20,
      "box": {
       "x": 703.5,
-      "y": 1149.5,
+      "y": 1071.5,
       "w": 179.5,
-      "h": -249.5
+      "h": -171.5
      },
      "clipped": true,
      "text": "All New data By hand"
     },
     {
      "id": "toprow",
-     "sel": "#loads tr /4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull 401≈ $0.0056/",
+     "sel": "#loads tr /4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull 401/",
      "side": "left",
      "len": 26,
      "pad": 0,
      "box": {
       "x": 101,
-      "y": 1225,
+      "y": 1147,
       "w": 798,
-      "h": -325
+      "h": -247
      },
      "clipped": true,
-     "text": "4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull 401≈ $0.0056"
+     "text": "4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull 401"
     },
     {
      "id": "meter",
-     "sel": "#loads tr .costcell /401≈ $0.0056/",
+     "sel": "#loads tr .costcell /401/",
      "side": "bottom",
      "len": 30,
      "pad": 2,
      "box": {
-      "x": 672.3,
-      "y": 1233.5,
-      "w": 162.6,
-      "h": -333.5
+      "x": 709.8,
+      "y": 1163.5,
+      "w": 125.2,
+      "h": -263.5
      },
      "clipped": true,
-     "text": "401≈ $0.0056"
+     "text": "401"
     },
     {
      "id": "map",
@@ -1232,42 +1232,42 @@
      "pad": 3,
      "box": {
       "x": 859,
-      "y": 1240.5,
+      "y": 1159.5,
       "w": 28,
-      "h": -340.5
+      "h": -259.5
      },
      "clipped": true,
      "text": ""
     },
     {
      "id": "ai",
-     "sel": "#ai-tiles /Model Claude Sonnet 5.5 AIP · prompt p2 · 21 sections Pipeline compute ≈ 1,182 9 runs · 14% of all · ≈ $0.016 Model tokens ≈ 2,310 232k tokens · 3 runs · AIP 30/",
+     "sel": "#ai-tiles /Model Claude Sonnet 5.5 Reads label sections Pipeline runs ≈ 1,182compute-s 14% of pipeline cost Model tokens ≈ 2,310compute-s 3 fresh runs only AI reader total/",
      "side": "left",
      "len": 26,
      "pos": 0.3,
      "box": {
       "x": 101,
-      "y": 991.5,
+      "y": 929.5,
       "w": 1314,
-      "h": -91.5
+      "h": -29.5
      },
      "clipped": true,
-     "text": "Model Claude Sonnet 5.5 AIP · prompt p2 · 21 sections Pipeline compute ≈ 1,182 9 runs · 14% of all · ≈ $0.016 Model tokens ≈ 2,310 232k tokens · 3 runs · AIP 30"
+     "text": "Model Claude Sonnet 5.5 Reads label sections Pipeline runs ≈ 1,182compute-s 14% of pipeline cost Model tokens ≈ 2,310compute-s 3 fresh runs only AI reader total"
     },
     {
      "id": "savings",
-     "sel": "#savings /Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ 43,000 · $0.597 Month, write only changes Model/",
+     "sel": "#savings /Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ 43,000 Month, write only changes Model ≈ 24,500/",
      "side": "left",
      "len": 26,
      "pos": 0.3,
      "box": {
       "x": 917,
-      "y": 1186.5,
+      "y": 1108.5,
       "w": 498,
-      "h": -286.5
+      "h": -208.5
      },
      "clipped": true,
-     "text": "Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ 43,000 · $0.597 Month, write only changes Model"
+     "text": "Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ 43,000 Month, write only changes Model ≈ 24,500"
     },
     {
      "id": "rate",
@@ -1285,18 +1285,125 @@
     },
     {
      "id": "pipes",
-     "sel": "#pipes /Labels: AI reader ↻ Cached 9 1,182≈ $0.016 Labels: pull ↻ Skips if unchanged 5 843≈ $0.012 Signals: score Full rebuild 9 691≈ $0.0096 Side-effect reports: pull /",
+     "sel": "#pipes /Labels: AI reader ↻ Cached 9 1,182 Labels: pull ↻ Skips if unchanged 5 843 Signals: score Full rebuild 9 691 Side-effect reports: pull Full rebuild 1 401 Change/",
      "side": "left",
      "len": 26,
      "pos": 0.2,
      "box": {
       "x": 917,
-      "y": 1428,
+      "y": 1350,
       "w": 498,
-      "h": -528
+      "h": -450
      },
      "clipped": true,
-     "text": "Labels: AI reader ↻ Cached 9 1,182≈ $0.016 Labels: pull ↻ Skips if unchanged 5 843≈ $0.012 Signals: score Full rebuild 9 691≈ $0.0096 Side-effect reports: pull "
+     "text": "Labels: AI reader ↻ Cached 9 1,182 Labels: pull ↻ Skips if unchanged 5 843 Signals: score Full rebuild 9 691 Side-effect reports: pull Full rebuild 1 401 Change"
+    }
+   ]
+  },
+  "cost-loads": {
+   "id": "cost-loads",
+   "title": "Cost · loads and pipelines",
+   "hash": "#cost",
+   "w": 1440,
+   "h": 900,
+   "src": "help-shots/cost-loads.png",
+   "callouts": [
+    {
+     "id": "sort",
+     "sel": "#s-cost .seg /Cost ↓ Newest/",
+     "side": "top",
+     "len": 20,
+     "box": {
+      "x": 569.1,
+      "y": 313.5,
+      "w": 126.4,
+      "h": 30
+     },
+     "text": "Cost ↓ Newest"
+    },
+    {
+     "id": "filter",
+     "sel": "#s-cost .seg /All New data By hand/ [1]",
+     "side": "top",
+     "len": 20,
+     "box": {
+      "x": 703.5,
+      "y": 313.5,
+      "w": 179.5,
+      "h": 30
+     },
+     "text": "All New data By hand"
+    },
+    {
+     "id": "toprow",
+     "sel": "#loads tr /4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull 401/",
+     "side": "left",
+     "len": 26,
+     "pad": 0,
+     "box": {
+      "x": 101,
+      "y": 389,
+      "w": 798,
+      "h": 53
+     },
+     "text": "4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull 401"
+    },
+    {
+     "id": "meter",
+     "sel": "#loads tr .costcell /401/",
+     "side": "bottom",
+     "len": 30,
+     "pad": 2,
+     "box": {
+      "x": 709.8,
+      "y": 405.5,
+      "w": 125.2,
+      "h": 20
+     },
+     "text": "401"
+    },
+    {
+     "id": "map",
+     "sel": "#loads .mapbtn",
+     "side": "right",
+     "len": 22,
+     "pad": 3,
+     "box": {
+      "x": 859,
+      "y": 401.5,
+      "w": 28,
+      "h": 28
+     },
+     "text": ""
+    },
+    {
+     "id": "savings",
+     "sel": "#savings /Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ 43,000 Month, write only changes Model ≈ 24,500/",
+     "side": "left",
+     "len": 26,
+     "pos": 0.3,
+     "box": {
+      "x": 917,
+      "y": 350.5,
+      "w": 498,
+      "h": 142
+     },
+     "text": "Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ 43,000 Month, write only changes Model ≈ 24,500"
+    },
+    {
+     "id": "pipes",
+     "sel": "#pipes /Labels: AI reader ↻ Cached 9 1,182 Labels: pull ↻ Skips if unchanged 5 843 Signals: score Full rebuild 9 691 Side-effect reports: pull Full rebuild 1 401 Change/",
+     "side": "left",
+     "len": 26,
+     "pos": 0.2,
+     "box": {
+      "x": 917,
+      "y": 592,
+      "w": 498,
+      "h": 308
+     },
+     "clipped": true,
+     "text": "Labels: AI reader ↻ Cached 9 1,182 Labels: pull ↻ Skips if unchanged 5 843 Signals: score Full rebuild 9 691 Side-effect reports: pull Full rebuild 1 401 Change"
     }
    ]
   },
@@ -1323,16 +1430,16 @@
     },
     {
      "id": "facts",
-     "sel": "#drawer .dfacts /Compute-s ≈ 401 Pipelines run 1 Wrote data 1 / 1 Costliest pipeline Side-effect reports: pull Full rebuild · 100% of load/",
+     "sel": "#drawer .dfacts /Compute-s ≈ 401 ≈ $0.0056 Pipelines run 1 Wrote data 1 / 1 Costliest pipeline Side-effect reports: pull Full rebuild · 100% of load/",
      "side": "left",
      "len": 26,
      "box": {
       "x": 460,
       "y": 77,
       "w": 960,
-      "h": 82
+      "h": 86
      },
-     "text": "Compute-s ≈ 401 Pipelines run 1 Wrote data 1 / 1 Costliest pipeline Side-effect reports: pull Full rebuild · 100% of load"
+     "text": "Compute-s ≈ 401 ≈ $0.0056 Pipelines run 1 Wrote data 1 / 1 Costliest pipeline Side-effect reports: pull Full rebuild · 100% of load"
     },
     {
      "id": "scale",
@@ -1341,7 +1448,7 @@
      "len": 22,
      "box": {
       "x": 1022.6,
-      "y": 177,
+      "y": 181,
       "w": 397.4,
       "h": 20
      },
@@ -1355,7 +1462,7 @@
      "pos": 0.3,
      "box": {
       "x": 460,
-      "y": 207,
+      "y": 211,
       "w": 960,
       "h": 434.9
      },
@@ -1369,7 +1476,7 @@
      "pad": 2,
      "box": {
       "x": 850.5,
-      "y": 245.5,
+      "y": 249.5,
       "w": 173.1,
       "h": 23.6
      },
@@ -1377,16 +1484,16 @@
     },
     {
      "id": "table",
-     "sel": "#drawer .card table /Pipeline Type Seconds Compute-s Share Result Side-effect reports: pull Full rebuild 262 401 100% ✓ Wrote/",
+     "sel": "#drawer .card table /Pipeline Type Seconds Compute-s $ Share Result Side-effect reports: pull Full rebuild 262 401 $0.0056 100% ✓ Wrote/",
      "side": "left",
      "len": 26,
      "box": {
       "x": 461,
-      "y": 707.9,
+      "y": 711.9,
       "w": 958,
       "h": 72
      },
-     "text": "Pipeline Type Seconds Compute-s Share Result Side-effect reports: pull Full rebuild 262 401 100% ✓ Wrote"
+     "text": "Pipeline Type Seconds Compute-s $ Share Result Side-effect reports: pull Full rebuild 262 401 $0.0056 100% ✓ Wrote"
     },
     {
      "id": "close",
@@ -1420,7 +1527,7 @@
      "pad": 2,
      "box": {
       "x": 1319.4,
-      "y": 170,
+      "y": 172,
       "w": 83.5,
       "h": 26
      },
@@ -1448,7 +1555,7 @@
      "pad": 0,
      "box": {
       "x": 101,
-      "y": 154.5,
+      "y": 156.5,
       "w": 1314,
       "h": 289
      },
@@ -1462,7 +1569,7 @@
      "pad": 0,
      "box": {
       "x": 101,
-      "y": 154.5,
+      "y": 156.5,
       "w": 1314,
       "h": 57
      },
@@ -1476,7 +1583,7 @@
      "pos": 0.3,
      "box": {
       "x": 100,
-      "y": 461,
+      "y": 463,
       "w": 1316,
       "h": 277.3
      },
@@ -1484,17 +1591,17 @@
     },
     {
      "id": "example",
-     "sel": "#s-sources .card .ex /Estimate/",
+     "sel": "#s-sources .card .ex /Practice/",
      "side": "bottom",
      "len": 22,
      "pad": 3,
      "box": {
-      "x": 1169.7,
-      "y": 414,
-      "w": 59.2,
+      "x": 1343.6,
+      "y": 130,
+      "w": 57.2,
       "h": 18
      },
-     "text": "Estimate"
+     "text": "Practice"
     }
    ]
   },
@@ -1548,113 +1655,6 @@
      },
      "clipped": true,
      "text": "Start here 5-minute demo walkthrough Ten steps, in order: the morning queue first, cost and help last. This is the path to take the first time you open the tool"
-    }
-   ]
-  },
-  "cost-loads": {
-   "id": "cost-loads",
-   "title": "Cost · loads and pipelines",
-   "hash": "#cost",
-   "w": 1440,
-   "h": 900,
-   "src": "help-shots/cost-loads.png",
-   "callouts": [
-    {
-     "id": "sort",
-     "sel": "#s-cost .seg /Cost ↓ Newest/",
-     "side": "top",
-     "len": 20,
-     "box": {
-      "x": 569.1,
-      "y": 313.5,
-      "w": 126.4,
-      "h": 30
-     },
-     "text": "Cost ↓ Newest"
-    },
-    {
-     "id": "filter",
-     "sel": "#s-cost .seg /All New data By hand/ [1]",
-     "side": "top",
-     "len": 20,
-     "box": {
-      "x": 703.5,
-      "y": 313.5,
-      "w": 179.5,
-      "h": 30
-     },
-     "text": "All New data By hand"
-    },
-    {
-     "id": "toprow",
-     "sel": "#loads tr /4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull 401≈ $0.0056/",
-     "side": "left",
-     "len": 26,
-     "pad": 0,
-     "box": {
-      "x": 101,
-      "y": 389,
-      "w": 798,
-      "h": 59
-     },
-     "text": "4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull 401≈ $0.0056"
-    },
-    {
-     "id": "meter",
-     "sel": "#loads tr .costcell /401≈ $0.0056/",
-     "side": "bottom",
-     "len": 30,
-     "pad": 2,
-     "box": {
-      "x": 672.3,
-      "y": 397.5,
-      "w": 162.6,
-      "h": 42
-     },
-     "text": "401≈ $0.0056"
-    },
-    {
-     "id": "map",
-     "sel": "#loads .mapbtn",
-     "side": "right",
-     "len": 22,
-     "pad": 3,
-     "box": {
-      "x": 859,
-      "y": 404.5,
-      "w": 28,
-      "h": 28
-     },
-     "text": ""
-    },
-    {
-     "id": "savings",
-     "sel": "#savings /Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ 43,000 · $0.597 Month, write only changes Model/",
-     "side": "left",
-     "len": 26,
-     "pos": 0.3,
-     "box": {
-      "x": 917,
-      "y": 350.5,
-      "w": 498,
-      "h": 142
-     },
-     "text": "Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ 43,000 · $0.597 Month, write only changes Model"
-    },
-    {
-     "id": "pipes",
-     "sel": "#pipes /Labels: AI reader ↻ Cached 9 1,182≈ $0.016 Labels: pull ↻ Skips if unchanged 5 843≈ $0.012 Signals: score Full rebuild 9 691≈ $0.0096 Side-effect reports: pull /",
-     "side": "left",
-     "len": 26,
-     "pos": 0.2,
-     "box": {
-      "x": 917,
-      "y": 592,
-      "w": 498,
-      "h": 308
-     },
-     "clipped": true,
-     "text": "Labels: AI reader ↻ Cached 9 1,182≈ $0.016 Labels: pull ↻ Skips if unchanged 5 843≈ $0.012 Signals: score Full rebuild 9 691≈ $0.0096 Side-effect reports: pull "
     }
    ]
   }

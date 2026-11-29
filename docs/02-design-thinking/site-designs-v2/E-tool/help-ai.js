@@ -55,7 +55,7 @@
     g: 'Screens', t: 'As-of date (top bar)',
     s: 'One date for the whole tool: drag back to see what was true on that day.',
     l: `<h3>What it does</h3>
-      <p>The date button at the top right ("As of · Thu 26 Nov 2026") sets one date for the tool. Change it and the Overview and Timeline redraw to that day in a few milliseconds. The button turns amber ("Past view") and a <b>↺ Today</b> button appears. Other screens still show today and say so in an amber strip; they follow the date in the next build slices.</p>
+      <p>The blue date field at the top right ("VIEW DATE · Thu 26 Nov 2026 ▾") sets one date for the whole tool. Click it to open the picker, or use <b>‹ ›</b> to step one day. Every screen but Help redraws to that day in a few milliseconds. The field turns amber ("PAST VIEW") and a <b>↺ Today</b> button appears. A one-time hint points to it on first visit.</p>
       <h3>How to change it</h3>
       <ul><li><b>Drag</b> the slider (the last 12 months).</li><li><b>Type or pick</b> any date back to 2019 (recalls go back that far).</li>
       <li><b>Step</b> one day or one week.</li><li><b>Jump</b>: yesterday, 10 days, 2 months, 6 months, 1 year, or an event (last load, FAERS file out, FDA NAION action).</li></ul>

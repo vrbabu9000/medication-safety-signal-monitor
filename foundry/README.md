@@ -7,8 +7,8 @@ Reference: [Foundry conventions](../docs/04-architecture/foundry-conventions/REA
 | Folder | Holds | Brief part | Status |
 |---|---|---|---|
 | `pipelines/raw/` | Ingestion transforms (one file per pull) | A | ✅ 6 files, [README](pipelines/raw/README.md) |
-| `pipelines/clean/` | Cleaning, dedup, **shared drug identity** (resolved once) | A | ✅ identity (step 4) + FAERS, labels, recalls (step 5), [README](pipelines/clean/README.md) |
-| `pipelines/ontology/` | Datasets that back Ontology objects | A | ✅ steps 6, 8, 11: [ontology_objects.py](pipelines/ontology/ontology_objects.py), [ontology_signals.py](pipelines/ontology/ontology_signals.py), [ontology_changes.py](pipelines/ontology/ontology_changes.py), [label_synonyms.py](pipelines/ontology/label_synonyms.py) (run in repo `pipelines_clean`) |
+| `pipelines/clean/` | Cleaning, dedup, **shared drug identity** (resolved once); + F-A2 [clean_faers_outcomes.py](pipelines/clean/clean_faers_outcomes.py) (outcomes + indications, live 28 Nov: 432,384 + 84,758 rows) | A | ✅ identity (step 4) + FAERS, labels, recalls (step 5), [README](pipelines/clean/README.md) |
+| `pipelines/ontology/` | Datasets that back Ontology objects | A | ✅ + F-A1 [ontology_faers_analytics.py](pipelines/ontology/ontology_faers_analytics.py) (weekly + profile per drug, live 28 Nov: 351 + 26 rows, 9/9 checks); steps 6, 8, 11: [ontology_objects.py](pipelines/ontology/ontology_objects.py), [ontology_signals.py](pipelines/ontology/ontology_signals.py), [ontology_changes.py](pipelines/ontology/ontology_changes.py), [label_synonyms.py](pipelines/ontology/label_synonyms.py) (run in repo `pipelines_clean`) |
 | `ontology/` | Object types, links, Actions (definitions + notes) | A, C | ✅ [README](ontology/README.md) |
 | `ai-function/` | Label-extraction prompts, AIP Logic notes, grounding check | B | superseded by `pipelines/ai/` |
 | `pipelines/ai/` | AI label extraction transform (Claude Sonnet 5.5, cached, grounded) | B | ✅ 5 labels, 21 sections, 745/745 grounded (D041 v2), [README](pipelines/ai/README.md) |

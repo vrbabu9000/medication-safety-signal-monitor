@@ -7,7 +7,7 @@ Adds what the PV SME review asked for (analytics-review/03-side-effects-and-drug
   - reports vs people, estimated (B6), and "same reports as" links between shown side effects
   - batch weeks: volume > 3x median AND one merged sender >= 80% AND >= 1.3x its usual share
   - new terms in Q2 (>= 5 Q2 reports, 0 in Q1), clinical vs product/use, with merged top-sender share
-  - indication mix (INDI joined on the formulary drug's drug_seq), event-to-FDA lag, US share
+  - indication mix (from clean_faers_drug_indications, F-A2: exact ingredient match, D020), event-to-FDA lag, US share
 Every figure is given twice: "q1" (cases in the Q1 2026 file, known from its publish date) and "all" (Q1 + Q2).
 
 Inputs (read-only, local; same counting rules as tools/timeline/timeline_export.py and ontology_signals):
@@ -57,6 +57,11 @@ def merge_name(raw):
         w.pop()
     w = [x for i, x in enumerate(w) if i == 0 or x not in {"AND", "THE"}]
     return " ".join(w) or "NOT STATED"
+
+
+def top1(counter):
+    """Most common item; ties go to the first name in A–Z order, so every run gives the same answer."""
+    return min(counter.items(), key=lambda kv: (-kv[1], str(kv[0]))) if counter else ("", 0)
 
 
 def buckets():
@@ -160,25 +165,13 @@ def main():
                     worst[c] = min(worst.get(c, 9), v)
     out_of = lambda c: ("de", "ho", "os")[worst[c]] if c in worst else "ns"
 
-    # indications: INDI rows on the drug_seq whose ingredient is a formulary drug (suspect roles)
+    # indications (F-A2, D020): read clean_faers_drug_indications (same exact ingredient match as clean_faers, not substring)
     want_pid = {case[c]["pid"]: c for c in form}
-    ing_words = {n: n.lower() for n in drug_cases}
-    seq_drug = {}
-    for q in QUARTERS:
-        for r in zip_lines(q, "DRUG"):
-            c = want_pid.get(r["primaryid"])
-            if not c or r["role_cod"] not in ("PS", "SS", "I"):
-                continue
-            txt = (r["prod_ai"] + " " + r["drugname"]).lower()
-            for n, w in ing_words.items():
-                if w in txt and c in drug_cases[n]:
-                    seq_drug[(r["primaryid"], r["drug_seq"])] = n
     indi = collections.defaultdict(lambda: collections.defaultdict(set))  # drug -> pt -> cases
-    for q in QUARTERS:
-        for r in zip_lines(q, "INDI"):
-            n = seq_drug.get((r["primaryid"], r["indi_drug_seq"]))
-            if n:
-                indi[n][r["indi_pt"].strip()].add(want_pid[r["primaryid"]])
+    for r in rows("clean_faers_drug_indications.jsonl"):
+        n = names.get(r["ingredient_rxcui"])
+        if n and r["caseid"] in drug_cases.get(n, ()):
+            indi[n][r["indi_pt"].strip()].add(r["caseid"])
 
     def profile(cids):
         cids = list(cids)
@@ -187,8 +180,8 @@ def main():
         rp = collections.Counter(case[c]["rep"] for c in cids)
         sm = collections.Counter(sender.get(c, "NOT STATED") for c in cids)
         sr = collections.Counter(raw_sender.get(c, "NOT STATED") for c in cids)
-        top, topn = (sm.most_common(1) or [("", 0)])[0]
-        rtop, rtopn = (sr.most_common(1) or [("", 0)])[0]
+        top, topn = top1(sm)
+        rtop, rtopn = top1(sr)
         lags = [case[c]["lag"] for c in cids if case[c]["lag"] is not None and case[c]["lag"] >= 0]
         return {"n": n, "people": len({case[c]["pk"] for c in cids}),
                 "out": {k: o.get(k, 0) for k in ("de", "ho", "os", "ns")},
@@ -215,14 +208,14 @@ def main():
             cs = wk.get(w, [])
             if not cs or len(cs) < BATCH_MIN or len(cs) <= BATCH_X * med:
                 continue
-            s, k = collections.Counter(sender.get(c) for c in cs).most_common(1)[0]
+            s, k = top1(collections.Counter(sender.get(c) for c in cs))
             share, base = k / len(cs), usual[s] / len(cids)
             top_terms = collections.Counter()
             for (dn, pt), pcs in pt_cases.items():
                 if dn == n:
                     top_terms[pt] += len(pcs.intersection(cs))
             entry = {"week": w, "n": len(cs), "x": round(len(cs) / med, 1) if med else None, "sender": s, "share": round(100 * share),
-                     "usual": round(100 * base), "terms": [[t, v] for t, v in top_terms.most_common(3)]}
+                     "usual": round(100 * base), "terms": [[t, v] for t, v in sorted(top_terms.items(), key=lambda kv: (-kv[1], kv[0]))[:3]]}
             entry["batch"] = share >= BATCH_SHARE and (share >= BATCH_LIFT * base or len(cs) >= BATCH_BIG * med)  # big week: maker that always sends most (B5 merge)
             batch.append(entry)
         # new terms in Q2
@@ -231,7 +224,7 @@ def main():
             if dn == n and qc.get("2026q2", 0) >= 5 and qc.get("2026q1", 0) == 0:
                 b = bucket(pt)
                 cs = pt_cases[(dn, pt)]
-                s, k = collections.Counter(sender.get(c) for c in cs).most_common(1)[0]
+                s, k = top1(collections.Counter(sender.get(c) for c in cs))
                 grp = "clinical" if b == "clinical" else "product" if b == "product_use_error" else None
                 if grp:
                     new[grp].append([pt, qc["2026q2"], s, round(100 * k / len(cs))])
@@ -242,7 +235,7 @@ def main():
             ind = {pt: {c for c in cs if keep(c)} for pt, cs in indi.get(n, {}).items()}
             ind_cases = set().union(*ind.values()) if ind else set()
             unk = len(ind.get("Product used for unknown indication", set()))
-            top_ind = sorted(((pt, len(cs)) for pt, cs in ind.items() if pt != "Product used for unknown indication" and cs), key=lambda x: -x[1])[:4]
+            top_ind = sorted(((pt, len(cs)) for pt, cs in ind.items() if pt != "Product used for unknown indication" and cs), key=lambda x: (-x[1], x[0]))[:4]
             return {"withRow": len(ind_cases), "unknown": unk, "top": [[p, c] for p, c in top_ind]}
         drugs[n] = {**two(cids), "weekly": vol, "medianWeek": med, "batchWeeks": batch, "newQ2": new,
                     "indication": {"q1": ind_of(lambda c: case[c]["q"] == "2026q1"), "all": ind_of(lambda c: True)}}

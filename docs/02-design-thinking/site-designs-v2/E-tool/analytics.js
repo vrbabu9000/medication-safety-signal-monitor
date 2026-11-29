@@ -238,20 +238,13 @@ window.renderCost = function () {
   const sum = a => a.reduce((x, p) => x + p.cs, 0);
   $('savings').innerHTML = $('savings').innerHTML.replace(/<span>Runs that skipped writing<\/span><b>[^<]*<\/b>/, `<span>Failed runs · no-change runs</span><b>${failed.length} · ${noch.length} · ≈ ${fmt(sum(failed) + sum(noch))}</b>`);
   if (past) {
-    $('ctiles').innerHTML = `
-      <div><span class="l">Last load${tgx('x')}</span><b>≈ ${fmt(last.cs)}${CS}</b>${$u(last.cs)}<span class="s">${dmy(last.day)} ${last.start.slice(11)} · ${last.n} pipelines · <a href="#cost/load/${last.id}">Map</a></span></div>
-      <div><span class="l">Since 4 Nov</span><b>≈ ${fmt(tot)}${CS}</b>${$u(tot)}<span class="s">${LD.length} loads · ${runs.length} runs</span></div>
-      <div><span class="l">Costliest load</span><b>≈ ${fmt(top.cs)}${CS}</b>${$u(top.cs)}<span class="s">${dmy(top.day)} ${top.start.slice(11)} · <a href="#cost/load/${top.id}">Map</a></span></div>
-      <div><span class="l">Failed runs</span><b>${failed.length}</b><span class="s">≈ ${fmt(sum(failed))} compute-s · ${usdOf(sum(failed))}</span></div>
-      <div><span class="l">No-change runs</span><b>${noch.length}</b><span class="s">≈ ${fmt(sum(noch))} · wrote nothing</span></div>`;
+    $('ctiles').innerHTML = costTiles(LD, true);
     if (window.renderRate) renderRate(tot);
     const ids = new Set(LD.map(l => l.id));
     document.querySelectorAll('#loads tr[data-load]').forEach(tr => { if (!ids.has(tr.dataset.load)) tr.remove(); });
     $('loads-n').textContent = document.querySelectorAll('#loads tr[data-load]').length;
   } else {
-    // B8: split "wrote nothing" into failed vs no change
-    const tiles = $('ctiles').children; const t = tiles[tiles.length - 1];
-    if (t) t.innerHTML = `<span class="l">Failed · no change</span><b>${failed.length} · ${noch.length}</b><span class="s">≈ ${fmt(sum(failed))} · ≈ ${fmt(sum(noch))} compute-s · ${usdOf(sum(failed) + sum(noch))}</span>`;
+    // A045: the shared tiles already show runs with no result
   }
   // cost per day by stage
   const days = []; for (let d = '2026-11-04'; d <= TODAY; d = addDays(d, 1)) days.push(d);
@@ -263,14 +256,14 @@ window.renderCost = function () {
   let s = `<svg viewBox="0 -6 ${W + 70} ${H + 34}" class="anchart" role="img" aria-label="Compute-seconds per day by stage, to ${dmY(D)}">`;
   days.forEach((d, i) => { const x = i * (bw + gap); let acc = 0;
     if (d <= D) { STAGES.forEach(([k, n]) => { const v = by[d + '|' + k] || 0; if (!v) return; const y0 = y(acc), y1 = y(acc + v); acc += v; s += `<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(1, y0 - y1)}" fill="${SC[k]}"><title>${dmy(d)} · ${n}: ≈ ${fmt(v)}</title></rect>`; });
-      if (acc) s += `<text x="${x + bw / 2}" y="${y(acc) - 3}" font-size="9.5" text-anchor="middle" fill="#475467">${acc >= 1000 ? (acc / 1000).toFixed(1) + 'k' : fmt(acc)}</text>`;
+      if (acc) s += `<text x="${x + bw / 2}" y="${y(acc) - 3}" font-size="9.5" text-anchor="middle" fill="#475467">${unitUsd() ? usdOf(acc) : acc >= 1000 ? (acc / 1000).toFixed(1) + 'k' : fmt(acc)}</text>`;
       cum += dayTot[i]; cumPts.push([x + bw / 2, cum]); }
     if (i % 2 === 0 || d === D) s += `<text x="${x + bw / 2}" y="${H + 14}" font-size="10" text-anchor="middle" fill="${d <= D ? '#667085' : '#D0D5DD'}">${new Date(d + 'T12:00:00').getDate()}</text>`;
     if (!dayTot[i]) s += `<rect x="${x}" y="${H - 1}" width="${bw}" height="1" fill="${d <= D ? '#E4E7EC' : '#F2F4F7'}"/>`; });
   const cmax = Math.max(cum, 1), yc = v => H - v / cmax * (H - 16);
-  if (cumPts.length > 1) s += `<polyline points="${cumPts.map(([x, v]) => x + ',' + yc(v).toFixed(1)).join(' ')}" fill="none" stroke="#101828" stroke-width="1.5" stroke-dasharray="1 0"/><text x="${cumPts[cumPts.length - 1][0] + 6}" y="${yc(cum) + 4}" font-size="10.5" font-weight="600" fill="#101828">≈ ${fmt(cum)} total</text>`;
+  if (cumPts.length > 1) s += `<polyline points="${cumPts.map(([x, v]) => x + ',' + yc(v).toFixed(1)).join(' ')}" fill="none" stroke="#101828" stroke-width="1.5" stroke-dasharray="1 0"/><text x="${cumPts[cumPts.length - 1][0] + 6}" y="${yc(cum) + 4}" font-size="10.5" font-weight="600" fill="#101828">≈ ${VS(cum)} total</text>`;
   s += `<text x="0" y="${H + 28}" font-size="10" fill="#667085">Nov 2026</text></svg>`;
-  $('cday').innerHTML = `<div class="anbody">${s}</div><div class="stg">${STAGES.map(([k, n]) => `<span><i style="background:${SC[k]}"></i>${n}<b>≈ ${fmt(st[k] || 0)}</b><small>${tot ? Math.round((st[k] || 0) / tot * 100) : 0}% · ${usdOf(st[k] || 0)}</small></span>`).join('')}<span class="mute3 f12">Line = running total · compute-s, estimate</span></div>`;
+  $('cday').innerHTML = `<div class="anbody">${s}</div><div class="stg">${STAGES.map(([k, n]) => `<span><i style="background:${SC[k]}"></i>${n}<b>≈ ${VS(st[k] || 0)}</b><small>${tot ? Math.round((st[k] || 0) / tot * 100) : 0}%</small></span>`).join('')}<span class="mute3 f12">Line = running total · compute-s, estimate</span></div>`;
 };
 
 /* ======================= SOURCES ======================= */

@@ -56,10 +56,11 @@
         <ol class="plan" id="pull-steps" hidden></ol>
       </div>
       <div class="mf"><span class="f12 mute3" style="margin-right:auto">Real app: Foundry build · needs write access</span><button class="btn" id="pull-x">Cancel</button><button class="btn pri" id="pull-go">Run practice pull</button></div>`;
-    $('modal').hidden = false; $('scrim').hidden = false;
+    if (typeof focusOpen === 'function') focusOpen();
+    $('modal').hidden = false; $('scrim').hidden = false; $('pull-go').focus();
     $('pull-x').onclick = closeModal;
     $('pull-go').onclick = () => {
-      const steps = [['Queued', 'Build sent'], ...p.pull.map(n => [n.name, 'Pull']), ...(p.down.length ? [[`${p.down.length} pipelines after`, 'Clean → objects → checks']] : []), ['Done', 'Practice · nothing sent']];
+      const steps = [['Queued', 'Practice · not sent'], ...p.pull.map(n => [n.name, 'Pull']), ...(p.down.length ? [[`${p.down.length} pipelines after`, 'Clean → objects → checks']] : []), ['Done', 'Practice · nothing sent']];
       const ol = $('pull-steps'); ol.hidden = false; $('pull-go').disabled = true; $('pull-x').textContent = 'Close';
       ol.innerHTML = steps.map(([a, b]) => `<li><span>${esc(a)}</span><span class="mute">${esc(b)}</span></li>`).join('');
       [...ol.children].forEach((li, i) => { li.style.opacity = .35; setTimeout(() => { li.style.opacity = 1; if (i === steps.length - 1) li.innerHTML = `<span class="st green">✓ Practice run done</span><span class="mute">0 sent to Foundry</span>`; }, 500 * (i + 1)); });

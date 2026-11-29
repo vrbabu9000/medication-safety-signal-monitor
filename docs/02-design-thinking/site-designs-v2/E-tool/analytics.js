@@ -23,7 +23,9 @@ const median = a => pct(a, 0.5);
 const dmY = d => { const x = new Date(d + 'T12:00:00'); return x.getDate() + ' ' + x.toLocaleString('en-GB', { month: 'short' }) + ' ' + x.getFullYear(); };
 const V0 = () => ({ D: ASOF, past: ASOF !== TODAY });
 const tgx = (k) => (ASOF !== TODAY ? `<span class="tg ${k === 'a' ? 'a' : k === 't' ? 't' : ''}">${k === 'a' ? '≈ Approx' : k === 't' ? 'Today only' : 'Exact'}</span>` : '');
-const store2 = { get(k, d) { try { return JSON.parse(localStorage.getItem('E.' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('E.' + k, JSON.stringify(v)); } catch (e) {} } };
+// fix round 5 (R1): same storage rule as index.html (parent-held E.* keys inside the sandboxed app frame)
+const store2 = { get(k, d) { try { const M = window.MSSM_STORE, v = M ? M.get('E.' + k) : localStorage.getItem('E.' + k); return v == null ? d : (JSON.parse(v) ?? d); } catch (e) { return d; } },
+  set(k, v) { try { const M = window.MSSM_STORE, t = JSON.stringify(v); if (M) M.set('E.' + k, t); else localStorage.setItem('E.' + k, t); } catch (e) {} } };
 const C = { blue: '#1849A9', blue2: '#84ADFF', grey: '#98A2B3', grey2: '#E4E7EC', amber: '#DC6803', band: '#EEF4FF', bandLine: '#84ADFF', teal: ['#A6DCD1', '#7ACBBB', '#2E9C88', '#0E7C6B', '#0A4D43'] };
 
 /* ---------- shared chart: monthly bars with an expected band ---------- */
@@ -77,7 +79,7 @@ const decOn = (id, D) => (DECIDED[id] && DECIDED[id].day <= D) ? DECIDED[id] : n
 function rowOn(r, sel, D) {
   const past = D !== TODAY, un = !past && URGENT.recalls.includes(r.id) && !READ.has(r.id), dn = doneOn(r.id, D), dc = decOn(r.id, D);
   const state = dn ? '<span class="tx-green f12 w5">✓ Closed</span>' : dc ? `<span class="f12 w5">${esc(dc.d)}</span>` : '<span class="f12 mute3">Open</span>';
-  return `<a class="row${sel ? ' sel' : ''}${un ? ' unread' : ''}" href="#recalls/${r.id}"><span class="dot${un ? '' : ' off'}" aria-label="${un ? 'Unread' : ''}"></span><span class="nm">${esc(r.short)}</span><span class="rt">${stc(r.cls)}${state}</span><span class="ds">${esc(r.why)}</span></a>`;
+  return `<a class="row${sel ? ' sel' : ''}${un ? ' unread' : ''}" href="#recalls/${esc(r.id)}"><span class="dot${un ? '' : ' off'}" aria-label="${un ? 'Unread' : ''}"></span><span class="nm">${esc(r.short)}</span><span class="rt">${stc(r.cls)}${state}</span><span class="ds">${esc(r.why)}</span></a>`;
 }
 function queueList(D) { return D === TODAY ? R : recallsOn(D, true).map(pastRecallObj).map(o => ({ ...o, status: (RIV.find(x => x.id === o.id) || {}).end ? o.status : o.status })); }
 
@@ -103,20 +105,20 @@ window.renderRecalls = function (id) {
   [1, 2, 3].forEach(c => { if (rf !== 'all' && rf !== String(c)) return; const rs = L.filter(r => r.cls === c); if (!rs.length && past) return; h += `<div class="grp">${CLS[c].sh} ${CLS[c].n}<span class="n">${rs.length}${past ? '' : ' · ' + CLS[c].due}</span></div>` + rs.map(r => rowOn(r, r.id === id, D)).join(''); });
   $('r-list').innerHTML = h || '<div class="empty" style="padding:24px"><span class="f13">No formulary recalls open</span></div>';
   const r = L.find(x => x.id === id);
-  if (!r) { const nx = (!past && unread('recalls')[0]) || (L[0] && L[0].id); $('r-detail').innerHTML = `<div class="empty"><span class="f16 w6" style="color:var(--ink)">Select a recall</span><span class="f13">${past ? L.length + ' open on ' + dmY(D) : unread('recalls').length + ' unread'}</span>${nx ? `<a class="btn pri" href="#recalls/${nx}">Open first</a>` : ''}</div>`; return; }
+  if (!r) { const nx = (!past && unread('recalls')[0]) || (L[0] && L[0].id); $('r-detail').innerHTML = `<div class="empty"><span class="f16 w6" style="color:var(--ink)">Select a recall</span><span class="f13">${past ? L.length + ' open on ' + dmY(D) : unread('recalls').length + ' unread'}</span>${nx ? `<a class="btn pri" href="#recalls/${esc(nx)}">Open first</a>` : ''}</div>`; return; }
   const d = decOn(r.id, D), dn = doneOn(r.id, D), iv = RIV.find(x => x.id === r.id) || {};
   const daysOpen = Math.round((Date.parse(D) - Date.parse(r.report)) / DAYMS);
   $('r-detail').innerHTML = `
     ${past ? `<div class="pastnote">▲ Past view · ${dmY(D)} · decisions read-only</div>` : ''}
     <div class="dhead">${stc(r.cls)}${past ? '' : `<span class="st ${CLS[r.cls].tone === 'plain' ? 'plain' : CLS[r.cls].tone}">${CLS[r.cls].due}</span>`}<span class="case">${dn ? '✓ Closed ' + dn + ' <span class="ex">Example</span>' : d ? 'Decided: ' + esc(d.d) : 'Open'}</span></div>
     <h2 class="dtitle">${esc(r.short)}</h2>
-    <p class="f13 mute">${r.id} · ${esc(r.firm)}</p>
-    <div class="figs"><div><b>${daysOpen}</b><span>Days open${past ? ' then' : ''}</span></div><div><b>${iv.classified && iv.start ? Math.round((Date.parse(iv.classified) - Date.parse(iv.start)) / DAYMS) : '–'}</b><span>Days to FDA class</span></div><div><b>${esc(iv.reasonCat || '–')}</b><span>Reason group</span></div><div><b>${iv.end && iv.end <= D ? 'Ended ' + dmy(iv.end) : 'Open'}</b><span>FDA status${past ? ' then' : ''}</span></div></div>
+    <p class="f13 mute">${esc(r.id)} · ${esc(r.firm)}</p>
+    <div class="figs"><div><b>${daysOpen}</b><span>Days since FDA report${past ? ' then' : ''}</span></div><div><b>${iv.classified && iv.start ? Math.round((Date.parse(iv.classified) - Date.parse(iv.start)) / DAYMS) : '–'}</b><span>Days to FDA class</span></div><div><b>${esc(iv.reasonCat || '–')}</b><span>Reason group</span></div><div><b>${iv.end && iv.end <= D ? 'Ended ' + dmy(iv.end) : 'Open'}</b><span>FDA status${past ? ' then' : ''}</span></div></div>
     <div class="sec"><div class="hd">${q('fda-record', 'FDA record')}<h3>FDA record</h3><span class="aside f12"><a href="${fdaRecall(r.id)}" target="_blank" rel="noopener">Source ↗</a></span></div>
       <dl class="facts"><dt>Problem</dt><dd>${esc(r.why)}</dd><dt>Product</dt><dd>${esc(r.product)}</dd><dt>Reason</dt><dd>${esc(r.reason)}</dd><dt>Started</dt><dd>${dmY(r.start)}</dd><dt>Reported</dt><dd>${dmY(r.report)}</dd>${(window.RCODES || {})[r.id] ? (c => `${c.classified ? `<dt>Classified</dt><dd>${dmY(c.classified)}</dd>` : ''}<dt>Lots</dt><dd>${esc(c.lots || '–')}</dd><dt>NDC</dt><dd class="mono f13">${c.ndc.length ? c.ndc.map(esc).join(' · ') : '–'}</dd><dt>Quantity</dt><dd>${esc(c.qty || r.qty)}</dd>`)(window.RCODES[r.id]) : `<dt>Quantity</dt><dd>${esc(r.qty)}</dd>`}<dt>FDA status</dt><dd>${esc(r.status)}</dd></dl></div>
     <div class="sec"><div class="hd">${q('match', 'formulary match')}<h3>Formulary match</h3></div>
       <div class="box"><p class="w5">${r.matched} product · ${cap(r.drug)} · ${GLP1.includes(r.drug) ? 'GLP-1' : 'Opioid'}</p><p class="f12 mute3" style="margin:2px 0 12px">Confirm strength, form, lot</p>
-      <div class="decide" role="group" aria-label="Decision">${q('decision', 'decision')}${['Affects stock', 'No match', "Can't tell yet"].map(b => `<button class="btn" data-dec="${r.id}" aria-pressed="${!!(d && d.d === b)}"${past ? ' disabled' : ''}>${b}</button>`).join('')}</div></div></div>
+      <div class="decide" role="group" aria-label="Decision">${q('decision', 'decision')}${['Affects stock', 'No match', "Can't tell yet"].map(b => `<button class="btn" data-dec="${esc(r.id)}" aria-pressed="${!!(d && d.d === b)}"${past ? ' disabled' : ''}>${b}</button>`).join('')}</div></div></div>
     <div class="sec"><div class="hd">${q('checklist', 'checklist')}<h3>Checklist</h3>${dn ? '<span class="ex">Example</span>' : ''}</div>
       <ol class="steps">${['Pulled', 'Units told', 'Replaced', 'Returned'].map(s => `<li class="${dn ? 'done' : ''}"><b>${dn ? '✓ ' : ''}${s}</b><span>${dn ? '25 Nov' : 'Not done'}</span></li>`).join('')}</ol></div>`;
 };
@@ -150,7 +152,7 @@ function renderRecallTrends(D) {
       <div><span class="l">Open · 13 drugs</span><b>${openAll.length}</b><span class="s">All makers</span></div>
       <div><span class="l">New · last 30 d</span><b>${new30}</b><span class="s">events · ${new30n} recall numbers</span></div>
       <div><span class="l">Ended · last 30 d</span><b>${end30}</b><span class="s">recall numbers</span></div>
-      <div><span class="l">Median days open</span><b>${isNaN(medOpen) ? '–' : medOpen}</b><span class="s">open recalls, 13 drugs</span></div>
+      <div><span class="l">Median days since report</span><b>${isNaN(medOpen) ? '–' : medOpen}</b><span class="s">open recalls, 13 drugs</span></div>
       <div><span class="l">Days to FDA class</span><b>${c1.length ? Math.round(median(c1)) : '–'}</b><span class="s">Class I median · II ${c2.length ? Math.round(median(c2)) : '–'}</span></div>
     </div></div>
   <div class="card"><div class="hd">${q('r-band', 'expected range')}<h2>Per month vs expected</h2>
@@ -189,7 +191,7 @@ window.renderChanges = function () {
   rep.forEach(r => feed.push({ d: r.report, k: 'recall', t: `${r.f ? '' : ''}${cap(r.drug)} · ${r.f ? esc(r.name) : esc(r.firm)}`, tag: `<span class="st ${r.cls === 1 ? 'red' : r.cls === 2 ? 'amber' : 'plain'}">Recall reported</span>${r.f ? ' <span class="st plain">Formulary</span>' : ''}`, href: r.f ? '#recalls/' + r.id : fdaRecall(r.id), ext: !r.f, id: r.id }));
   end.forEach(r => feed.push({ d: r.end, k: 'recall', t: `${cap(r.drug)} · ${r.f ? esc(r.name) : esc(r.firm)}`, tag: '<span class="st green">✓ Recall ended</span>', href: fdaRecall(r.id), ext: true, id: r.id }));
   lab.forEach(l => feed.push({ d: l.date, k: 'label', t: `${cap(l.drug)} · ${esc(l.name)} · v${esc(l.v)}`, tag: '<span class="st plain">Label version</span>', href: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=' + l.setid, ext: true }));
-  lds.filter(l => l.new).forEach(l => feed.push({ d: l.day, k: 'load', t: `${esc(l.trigger.replace(/ \(.*\)/, ''))} · ${l.n} pipelines · ≈ ${fmt(l.cs)} compute-s · ${usdOf(l.cs)}`, tag: '<span class="st plain">Load</span>', href: '#cost/load/' + l.id }));
+  lds.filter(l => l.new).forEach(l => feed.push({ d: l.day, k: 'load', t: `${esc(l.trigger.replace(/ \(.*\)/, ''))} · ${l.n} pipeline${l.n === 1 ? '' : 's'} · ${V(l.cs)}`, tag: '<span class="st plain">Load · opens Cost</span>', href: '#cost/load/' + l.id }));   // Q5-15: one unit, plural, says where it goes
   Object.entries(FDA_ACTED).forEach(([k, f]) => { if (f.iso > d30 && f.iso <= D) feed.push({ d: f.iso, k: 'fda', t: esc(f.what), tag: '<span class="st amber">▲ FDA action</span>', href: f.src, ext: true }); });
   feed.sort((a, b) => b.d.localeCompare(a.d));
   const shown = feed.filter(x => (CF === 'all' && x.k !== 'load') || x.k === CF || (CF === 'recall' && x.k === 'fda'));
@@ -213,7 +215,7 @@ window.renderChanges = function () {
     <div class="ctiles">
       <div><span class="l">Recalls reported${tgx('x')}</span><b>${rep.length}</b><span class="s">${rep.filter(r => r.f).length} formulary · 13 drugs</span></div>
       <div><span class="l">Recalls ended${tgx('x')}</span><b>${end.length}</b><span class="s">${end.filter(r => r.f).length} formulary</span></div>
-      <div><span class="l">Label versions${tgx('a')}</span><b>${lab.length}</b><span class="s">≥ · newest version only</span></div>
+      <div><span class="l">Label versions${tgx('a')}</span><b>${lab.length}</b><span class="s">At least · newest version only</span></div>
       <div><span class="l">FDA actions</span><b>${feed.filter(x => x.k === 'fda').length}</b><span class="s">on formulary drugs</span></div>
       <div><span class="l">Pulls with new data</span><b>${lds.filter(l => l.new).length}</b><span class="s">All loads: Cost screen</span></div>
     </div></div>
@@ -228,8 +230,8 @@ window.renderChanges = function () {
       <div class="kvl"><span>Recall changed class</span><b>0</b><span>More reports since decision</span><b>0</b><span>Label updated</span><b>0</b></div></div>
   </div>
   <div class="card"><div class="hd">${q('timeline', 'feed')}<h2>Feed</h2><span class="f13 mute">${shown.length}</span>
-    <span class="aside"><span class="seg" role="group" aria-label="Filter feed">${[['all', 'All', feed.filter(x => x.k !== 'load').length], ['recall', 'Recalls + FDA', feed.filter(x => x.k === 'recall' || x.k === 'fda').length], ['label', 'Labels', feed.filter(x => x.k === 'label').length], ['load', 'Data pulls', feed.filter(x => x.k === 'load').length]].map(([k, l, n]) => `<button data-cf="${k}" aria-pressed="${CF === k}">${l} · ${n}</button>`).join('')}</span></span></div>
-    <ul class="tl">${shown.slice(0, 60).map(x => `<li><time>${dmy(x.d)}</time><span><a href="${x.href}"${x.ext ? ' target="_blank" rel="noopener"' : ''}>${x.t}</a></span>${x.tag}</li>`).join('') || '<li><span class="mute3">No changes in these 30 days</span></li>'}${shown.length > 60 ? `<li><span class="mute3">+ ${shown.length - 60} more</span></li>` : ''}</ul></div>`;
+    <span class="aside"><span class="seg" role="group" aria-label="Filter feed">${[['all', 'Data changes', feed.filter(x => x.k !== 'load').length], ['recall', 'Recalls + FDA', feed.filter(x => x.k === 'recall' || x.k === 'fda').length], ['label', 'Labels', feed.filter(x => x.k === 'label').length], ['load', 'Data pulls', feed.filter(x => x.k === 'load').length]].map(([k, l, n]) => `<button data-cf="${k}" aria-pressed="${CF === k}">${l} · ${n}</button>`).join('')}</span></span></div>
+    <ul class="tl">${shown.slice(0, 60).map(x => `<li><time>${dmy(x.d)}</time><span><a href="${esc(x.href)}"${x.ext ? ' target="_blank" rel="noopener"' : ''}>${x.t}</a></span>${x.tag}</li>`).join('') || '<li><span class="mute3">No changes in these 30 days</span></li>'}${shown.length > 60 ? `<li><span class="mute3">+ ${shown.length - 60} more</span></li>` : ''}</ul></div>`;
 };
 
 /* ======================= COST ======================= */
@@ -239,27 +241,22 @@ const origRenderCost = window.renderCost;
 window.renderCost = function () {
   const D = ASOF, past = D !== TODAY;
   const LD = LOADS.filter(l => l.day <= D);
-  if (!LD.length) {
-    $('ctiles').innerHTML = `<div style="grid-column:1/-1;padding:16px"><b style="font-size:16px">No loads by ${dmY(D)}</b><span class="s"> · first load 4 Nov 2026</span></div>`;
-    $('cday').innerHTML = '<p class="f13 mute" style="padding:16px">No loads yet</p>'; $('loads').innerHTML = ''; $('loads-n').textContent = '0'; renderAI(); return;
+  if (!LD.length) {   // Q5-02: every block says "no loads yet", nothing from later days
+    const none = `<div style="grid-column:1/-1;padding:16px"><b style="font-size:16px">No loads by ${dmY(D)}</b><span class="s">First load 4 Nov 2026</span></div>`;
+    $('ctiles').innerHTML = none;
+    if ($('call')) $('call').innerHTML = `<div style="grid-column:1/-1;padding:12px 16px"><span class="tg t">Today only</span> <span class="s">Read 28 Nov · 10–27 Nov</span></div>`;
+    $('cday').innerHTML = '<p class="f13 mute" style="padding:16px">No loads yet</p>'; $('loads').innerHTML = ''; $('loads-n').textContent = '0';
+    $('pipes').innerHTML = '<tr><td colspan="4" class="mute3">No loads yet</td></tr>';
+    $('savings').innerHTML = '<span>Runs by then</span><b>0</b>';
+    if (window.renderRate) renderRate(null);
+    renderAI(); return;
   }
   // reuse the original screen, then correct numbers for the as-of date
   origRenderCost();
   // D070: the exact all-source split is one hand read (28 Nov), so a past view hides it
   if (past && $('call')) $('call').innerHTML = `<div style="grid-column:1/-1;padding:12px 16px"><span class="tg t">Today only</span> <span class="s">Read 28 Nov · 10–27 Nov</span></div>`;
   const runs = LD.flatMap(l => l.pipes), tot = LD.reduce((a, l) => a + l.cs, 0), last = LD[LD.length - 1], top = LD.slice().sort((a, b) => b.cs - a.cs)[0];
-  const failed = runs.filter(p => !p.ok), noch = runs.filter(p => p.ok && !p.wrote);
-  const sum = a => a.reduce((x, p) => x + p.cs, 0);
-  $('savings').innerHTML = $('savings').innerHTML.replace(/<span>Runs that skipped writing<\/span><b>[^<]*<\/b>/, `<span>Failed runs · no-change runs</span><b>${failed.length} · ${noch.length} · ≈ ${fmt(sum(failed) + sum(noch))}</b>`);
-  if (past) {
-    $('ctiles').innerHTML = costTiles(LD, true);
-    if (window.renderRate) renderRate(tot);
-    const ids = new Set(LD.map(l => l.id));
-    document.querySelectorAll('#loads tr[data-load]').forEach(tr => { if (!ids.has(tr.dataset.load)) tr.remove(); });
-    $('loads-n').textContent = document.querySelectorAll('#loads tr[data-load]').length;
-  } else {
-    // A045: the shared tiles already show runs with no result
-  }
+  // fix round 5: renderCost in index.html already counts only loads up to the view date (tiles, table, pipelines, savings, AI reader)
   // cost per day by stage
   const days = []; for (let d = '2026-11-04'; d <= TODAY; d = addDays(d, 1)) days.push(d);
   const by = {}; LD.forEach(l => l.pipes.forEach(p => { const k = l.day + '|' + p.stage; by[k] = (by[k] || 0) + p.cs; }));
@@ -277,7 +274,7 @@ window.renderCost = function () {
   const cmax = Math.max(cum, 1), yc = v => H - v / cmax * (H - 16);
   if (cumPts.length > 1) s += `<polyline points="${cumPts.map(([x, v]) => x + ',' + yc(v).toFixed(1)).join(' ')}" fill="none" stroke="#101828" stroke-width="1.5" stroke-dasharray="1 0"/><text x="${cumPts[cumPts.length - 1][0] + 6}" y="${yc(cum) + 4}" font-size="10.5" font-weight="600" fill="#101828">≈ ${VS(cum)} total</text>`;
   s += `<text x="0" y="${H + 28}" font-size="10" fill="#667085">Nov 2026</text></svg>`;
-  $('cday').innerHTML = `<div class="anbody">${s}</div><div class="stg">${STAGES.map(([k, n]) => `<span><i style="background:${SC[k]}"></i>${n}<b>≈ ${VS(st[k] || 0)}</b><small>${tot ? Math.round((st[k] || 0) / tot * 100) : 0}%</small></span>`).join('')}<span class="mute3 f12">Line = running total · compute-s, estimate</span></div>`;
+  $('cday').innerHTML = `<div class="anbody">${s}</div><div class="stg">${STAGES.map(([k, n]) => `<span><i style="background:${SC[k]}"></i>${n}<b>≈ ${VS(st[k] || 0)}</b><small>${tot ? Math.round((st[k] || 0) / tot * 100) : 0}%</small></span>`).join('')}<span class="mute3 f12">Line = running total · ${unitUsd() ? '$' : 'compute-s'}, estimate</span></div>`;
 };
 
 /* ======================= SOURCES ======================= */
@@ -302,7 +299,8 @@ window.renderSources = function () {
   $('src').innerHTML = rows.map(({ s, last, age, nx }) => { const late = age != null && age > s.cycleD;
     return `<tr><td class="k">${s.name}</td><td class="f13 mute">${s.pub}</td><td class="f13">${s.gives}</td><td>${s.cycle}</td><td class="f13">${s.newest}${past ? ' <span class="tg t">Today</span>' : ''}</td><td>${last ? dmy(last) : '–'}</td>
       <td>${last == null ? '<span class="mute3 f13">Not loaded yet</span>' : late ? `<span class="st amber">▲ Overdue · ${age} d</span>` : `<span class="st green">✓ Within cycle</span> <span class="f12 mute3">${age} d</span>`}</td>
-      <td class="f13">${nx.txt}${nx.note ? ` <span class="st amber">▲ ${nx.note}</span>` : ''}${nx.est ? ' <span class="ex">Estimate</span>' : ''}</td><td><a class="f12" href="${s.url}" target="_blank" rel="noopener">Site ↗</a></td></tr>`; }).join('');
+      <td class="f13">${nx.txt}${nx.note ? ` <span class="st amber">▲ ${nx.note}</span>` : ''}${nx.est ? ' <span class="ex">Estimate</span>' : ''}</td><td><a class="f12" href="${esc(s.url)}" target="_blank" rel="noopener">Site ↗</a></td></tr>`
+      + (s.name === 'Side-effect reports' ? '<tr><td></td><td colspan="8" class="f12 mute3">Reaction names are MedDRA Preferred Terms as coded by FDA in FAERS. No MedDRA hierarchy or SMQs used. MedDRA® is a registered trademark of ICH. Plain words by the project, not MedDRA.</td></tr>' : ''); }).join('');
   // freshness strip: 8 weeks to D, one row per source
   const from = addDays(D, -55), dd = []; for (let d = from; d <= D; d = addDays(d, 1)) dd.push(d);
   const cw = Math.max(13, Math.floor(1120 / dd.length)), LW = 150, W = LW + dd.length * cw + 10, RH = 26;
@@ -334,7 +332,7 @@ H('r-trends', 'Screens', 'Recall trends', 'Recall counts for the 13 drugs, as of
   `<p>Switch the Recalls screen to <b>Trends</b> (top right). Every number uses FDA dates, so it can be rebuilt for any past date: a recall is open on a day if the FDA reported it on or before that day and it had not ended.</p>
    <ul><li><b>Open · formulary</b>: recalls that match a product on the formulary.</li><li><b>Open · 13 drugs</b>: every maker's recalls for the same 13 ingredients.</li>
    <li><b>New · last 30 d</b>: events (one firm action) and recall numbers (one per product).</li><li><b>Median days open</b>: how long today's open recalls have been open; FDA recalls often stay open for over a year.</li>
-   <li><b>Days to FDA class</b>: from the firm starting the recall to the FDA classifying it. Class I usually takes longer; the tile shows the median for recalls classified by the chosen date.</li></ul>`);
+   <li><b>Days to FDA class</b>: from the firm starting the recall to the FDA classifying it; median for Class I, then Class II, for recalls classified by the chosen date.</li></ul>`);
 H('r-band', 'Screens', 'Per month vs expected', 'Recall events per month, with the normal range shaded.',
   `<p>Bars: recalls per month by FDA report date, last 36 months. Dark blue = formulary products, light blue = other makers of the same 13 drugs.</p>
    <p><b>Expected range</b> (shaded): median to 90th percentile of all complete months since January 2019. A bar above it turns amber.</p>
@@ -342,17 +340,19 @@ H('r-band', 'Screens', 'Per month vs expected', 'Recall events per month, with t
 H('r-heat', 'Screens', 'Which drugs, 12 months', 'Recall numbers per drug per month; a dot marks a formulary product.',
   `<p>Rows are the 13 drugs, columns the last 12 months to the chosen date. Darker = more recalls. A small dot means at least one recalled product is on the formulary. Hover a cell for the count.</p>`);
 H('r-reasons', 'Screens', 'Why, 24 months', 'Recall reasons grouped by keyword rules, plus the firms with most recalls.',
-  `<p>The FDA reason text is grouped by keywords (for example "sterility", "particulate", "subpotent"). First match wins, so a few recalls land in a less exact group; "Other" holds the rest. Most recalls for these drugs come from compounding pharmacies and are about sterility.</p>`);
+  `<p>The FDA reason text is grouped by keywords (for example "sterility", "particulate", "subpotent"). First match wins, so a few recalls land in a less exact group; "Other" holds the rest. The bars give the count per group.</p>`);
 H('chg-30', 'Screens', 'Last 30 days', 'What changed in the 30 days up to the chosen date.',
   `<p>Counts come from source dates: recalls reported and ended (openFDA), label versions (DailyMed effective date), FDA actions, and data loads.</p>
    <p><b>Label versions are a floor</b>: only the newest version of each label is stored, so an older change that was later replaced does not show. The tag ≈ marks this.</p>`);
 H('chg-month', 'Screens', 'Changes per month', 'Recalls reported, recalls ended and label versions per month, 24 months.',
   `<p>Stacked bars per month up to the chosen date. The note below gives the normal range for recall changes since 2019. Label versions look low in older months because only the newest version per label is kept.</p>`);
 H('cost-day', 'Cost', 'Cost per day', 'Compute-seconds per day, split by pipeline stage, with a running total.',
-  `<p>Each bar is one day's loads, stacked by stage: raw pull, clean, ontology, AI reader, checks. The line is the running total. Days after the chosen date are left empty. All values are estimates from job records (job seconds × 1.53).</p>
+  `<p>Each bar is one day's loads, stacked by stage: raw pull, clean, ontology, AI reader, checks. The line is the running total. Days after the chosen date are left empty. All values are estimates from job records (job seconds × ${JOB_RATE}).</p>
    <p>Load history starts on 4 Nov 2026, the first build in Foundry.</p>`);
 H('fresh', 'Sources', 'Data age per source', 'How old each source was on each day, 8 weeks to the chosen date.',
   `<p>One row per source. Green = within its cycle (labels 1 day, recalls and products 7, names 31, side-effect reports 92). Amber = overdue. Grey = not loaded yet. A dark dot is a pull. A blue triangle on the side-effect row is an FDA quarterly file release.</p>
    <p><b>Next expected</b> in the table: the FAERS Q3 2026 file is estimated at quarter end + 30 days (Q1 came out 28 days after, Q2 30 days after). If that date has passed and the file is not loaded, the table says so.</p>`);
-window.AN = { bandBars, legend, tgx, C, store2, median, pct, dmY, mLab, monthsTo, addDays };   // slice 3 (faers-ui.js)
+// fix round 5 (Q5-07): the tour can force the Queue view (the view choice is remembered per screen)
+const setView = (k, v) => { if (k === 'recalls') { RV = v; store2.set('rview', v); } };
+window.AN = { bandBars, legend, tgx, C, store2, median, pct, dmY, mLab, monthsTo, addDays, setView };   // slice 3 (faers-ui.js)
 })();

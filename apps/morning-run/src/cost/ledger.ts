@@ -7,12 +7,17 @@
 
 export type DatasetInfo = {
   name: string;
-  rid: string;
+  /** null = RID not known yet (registry `todo`): no receipts are read for it, and it never matches a job output. */
+  rid: string | null;
   stage: string;
   transform: string | null;
   sources: string[];
   exact_30d_cs_9nov: number | null;
+  todo?: string;
 };
+
+/** Datasets whose receipts can be read (RID known). */
+export const readable = (ds: DatasetInfo[]): (DatasetInfo & { rid: string })[] => ds.filter((d): d is DatasetInfo & { rid: string } => typeof d.rid === "string" && d.rid.length > 0);
 
 export type JobRecord = {
   jobRid: string;
@@ -98,7 +103,7 @@ export function median(xs: number[]): number {
  * finished before the window end. Only transforms with both numbers get a rate; the rest use the median rate.
  */
 export function calibrate(jobs: JobRecord[], datasets: DatasetInfo[], windowEnd: string): { rates: Calibration[]; defaultRate: number } {
-  const byRid = new Map(datasets.map((d) => [d.rid, d]));
+  const byRid = new Map(readable(datasets).map((d) => [d.rid, d]));
   const exact = new Map<string, number>();
   for (const d of datasets) {
     if (d.transform && d.exact_30d_cs_9nov) {
@@ -170,7 +175,7 @@ export function buildLedger(
   mode: LedgerMode;
 } {
   const jobs = dedupeJobs(jobsIn);
-  const byRid = new Map(datasets.map((d) => [d.rid, d]));
+  const byRid = new Map(readable(datasets).map((d) => [d.rid, d]));
   const { rates, defaultRate } = calibrate(jobs, datasets, windowEnd);
   const rateOf = new Map(rates.map((r) => [r.transform, r.rate]));
   const byBuild = new Map<string, JobRecord[]>();

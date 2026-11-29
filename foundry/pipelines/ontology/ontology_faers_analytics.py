@@ -1,7 +1,8 @@
 # Curated (gold), F-A1 (A042 slice 3 → Foundry, D069): FAERS analytics per formulary drug for the Drugs screen.
 #   ontology_faers_drug_weekly   one row per drug × week (Monday, FDA-receive date): reports, top merged sender and its share,
 #                                spike (> 3× the drug's median week, >= 50 reports) and batch flag (F-B1).
-#   ontology_faers_drug_profile  one row per drug × window ("q1" = cases in the Q1 2026 file, "all" = Q1 + Q2):
+#   ontology_faers_drug_profile  one row per drug × window ("q1" = cases in the earliest quarter file, today Q1 2026;
+#                                "all" = every quarter file loaded, today Q1 + Q2; the window name is kept for the app):
 #                                reports, people (F-P1), how serious (F-S1), who reported (F-R1), top merged sender (F-M1),
 #                                event-to-FDA lag, US share, indications (top 4, unknown, with a row).
 # Same population as ontology_signals and the prototype: current case versions, duplicate-suppressed cases out, reports
@@ -27,6 +28,10 @@ BATCH_X, BATCH_SHARE, BATCH_LIFT, BATCH_MIN, BATCH_BIG = 3, 0.8, 1.3, 50, 5
 SUFFIX = {"INC", "LLC", "LTD", "LIMITED", "CO", "COMPANY", "CORP", "CORPORATION", "PLC", "AS", "AG", "SA", "GMBH", "BV", "NV", "SPA",
           "PHARMACEUTICAL", "PHARMACEUTICALS", "PHARMA", "PHARM", "INDUSTRIES", "HEALTHCARE", "US", "USA", "LABORATORIES", "AND", "THE"}
 UNKNOWN_INDICATION = "Product used for unknown indication"
+NOT_STATED = "NOT STATED"
+# Quarter bounds from the quarter string ("2026q3" -> Jul 1 .. Sep 30), so new quarters and years need no code change (R5).
+QUARTER_MONTHS = {"q1": ("01", "03"), "q2": ("04", "06"), "q3": ("07", "09"), "q4": ("10", "12")}
+QUARTER_END = {"q1": "03-31", "q2": "06-30", "q3": "09-30", "q4": "12-31"}
 OUT_KEY = {"death": "de", "hospital_or_life_threat": "ho", "other_serious": "os"}
 
 
@@ -40,10 +45,10 @@ def merge_name(raw):
 
 
 def week_of(fda_date, quarter):
-    """Monday of the FDA-receive week, kept inside the case's quarter file (Q1: Jan–Mar, Q2: Apr–Jun)."""
-    lo, hi = {"q1": ("01", "03"), "q2": ("04", "06")}[quarter[4:]]
-    d = min(max(datetime.date.fromisoformat(str(fda_date)[:10]), datetime.date.fromisoformat(f"{quarter[:4]}-{lo}-01")),
-            datetime.date.fromisoformat(f"{quarter[:4]}-{hi}-28") + datetime.timedelta(days=3))
+    """Monday of the FDA-receive week, the date kept inside the case's quarter file (first .. last day of the quarter, R13)."""
+    q = quarter.lower()
+    d = min(max(datetime.date.fromisoformat(str(fda_date)[:10]), datetime.date.fromisoformat(f"{q[:4]}-{QUARTER_MONTHS[q[4:]][0]}-01")),
+            datetime.date.fromisoformat(f"{q[:4]}-{QUARTER_END[q[4:]]}"))
     return d - datetime.timedelta(days=d.weekday())
 
 
@@ -122,6 +127,7 @@ def compute_faers_analytics(weekly_out, profile_out, cases, drug_reaction, sende
                 "ind_top_json": json.dumps(top_ind)}
 
     weeks = sorted({v["wk"] for v in case.values()})
+    first_q = min(v["q"] for v in case.values()) if case else None  # window "q1" = earliest quarter file (R5)
     weekly, prof = [], []
     for rx, cids in sorted(drug_cases.items(), key=lambda kv: names.get(kv[0], kv[0])):
         name = names.get(rx, rx)
@@ -130,17 +136,18 @@ def compute_faers_analytics(weekly_out, profile_out, cases, drug_reaction, sende
             wk[case[c]["wk"]].append(c)
         vol = [len(wk.get(w, [])) for w in weeks]
         med = statistics.median(vol)
-        usual = collections.Counter(sender.get(c) for c in cids)
+        usual = collections.Counter(sender.get(c, NOT_STATED) for c in cids)
         for w in weeks:
             cs = wk.get(w, [])
-            s, k = top1(collections.Counter(sender.get(c) for c in cs)) if cs else (None, 0)
+            s, k = top1(collections.Counter(sender.get(c, NOT_STATED) for c in cs)) if cs else (None, 0)
             share, base = (k / len(cs), usual[s] / len(cids)) if cs else (0.0, 0.0)
             spike = len(cs) >= BATCH_MIN and len(cs) > BATCH_X * med
-            batch = spike and share >= BATCH_SHARE and (share >= BATCH_LIFT * base or len(cs) >= BATCH_BIG * med)
+            # R12: a week whose top "sender" is no sender at all is not a one-company batch
+            batch = spike and s != NOT_STATED and share >= BATCH_SHARE and (share >= BATCH_LIFT * base or len(cs) >= BATCH_BIG * med)
             weekly.append({"drug": name, "ingredient_rxcui": rx, "week": w, "reports": len(cs), "median_week": float(med),
                            "x_median": round(len(cs) / med, 1) if med else None, "top_sender": s, "top_sender_pct": round(100 * share) if cs else None,
                            "usual_pct": round(100 * base) if cs else None, "is_spike": spike, "is_batch": batch})
-        for window, keep in (("q1", lambda c: case[c]["q"] == "2026q1"), ("all", lambda c: True)):
+        for window, keep in (("q1", lambda c: case[c]["q"] == first_q), ("all", lambda c: True)):
             prof.append({"drug": name, "ingredient_rxcui": rx, "window": window, **profile(cids, rx, keep)})
 
     weekly_out.write_table(pl.DataFrame(weekly, schema_overrides={"week": pl.Date, "median_week": pl.Float64, "x_median": pl.Float64}))

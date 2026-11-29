@@ -55,6 +55,11 @@ h1,h2,h3,p{margin:0}
 .bar h1{font-size:20px;line-height:28px;font-weight:600}
 .bar .prod{order:-1;font-size:14px;font-weight:600;color:var(--ink-2,#475467);padding-right:12px;border-right:1px solid var(--line);white-space:nowrap}
 .bar .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.bar .right > *{white-space:nowrap;flex-shrink:0}
+.badge.today-only{opacity:.55}   /* Q5-17: chips never wrap into two lines */
+.asofctl .asof b,.asofctl .asof .asl{white-space:nowrap}
+#mx td.se{min-width:200px}
+@media (max-width:1360px){ .bar .prod{display:none} #sched-chip{display:none} }
 .chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:13px;line-height:18px;font-weight:500;color:var(--ink-2);white-space:nowrap}
 .chip.amber{border-color:var(--amber-line);background:var(--amber-fill);color:var(--amber)}
 .chip.amber:hover{text-decoration:none;border-color:var(--amber-mark)}
@@ -140,7 +145,7 @@ table.mx{table-layout:fixed}
 table.mx td{padding:6px 12px;white-space:nowrap;overflow:hidden;text-overflow:clip}
 table.mx tr.g td{background:var(--surface-2);font-size:12px;line-height:16px;font-weight:600;color:var(--ink-2);padding:6px 12px}
 table.mx tr.today td:first-child{box-shadow:inset 3px 0 0 var(--red-solid)}
-table.mx .se,table.mx td:nth-child(2){white-space:normal}
+table.mx .se,table.mx td:nth-child(2),table.mx td:last-child{white-space:normal}   /* N-07: next step wraps, never clips */
 .legend{display:flex;gap:12px;font-size:12px;color:var(--ink-3)}
 .hl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink)}
 .hl:hover{background:#F5F8FF;text-decoration:none}
@@ -480,6 +485,7 @@ header.bar > .prod{order:-1}
 #s-trends{overflow:auto}
 .figs.f5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .cks.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.cks.c6{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sbar{display:flex;height:18px;border-radius:4px;overflow:hidden;background:#F2F4F7;min-width:0}
 .sbar i{display:block;height:100%;font-size:10.5px;font-style:normal;line-height:18px;text-align:center;overflow:hidden;white-space:nowrap;font-variant-numeric:tabular-nums}
 .prof{display:grid;grid-template-columns:120px 1fr 56px;gap:6px 10px;align-items:center;font-size:13px}
@@ -626,7 +632,7 @@ a.srow:hover{background:var(--hov)}
         <div class="card"><div class="hd"><button class="q" data-h="rep-signals" aria-label="About side-effect figures">?</button><h2>Side effects not on label</h2></div><div class="kvl" id="rep-s"></div></div>
       </div>
       <div class="card">
-        <div class="hd"><button class="q" data-h="minutes" aria-label="About minutes">?</button><h2>Lines for the minutes</h2><span class="aside"><button class="btn sm" onclick="window.print()">Print / PDF</button></span></div>
+        <div class="hd"><button class="q" data-h="minutes" aria-label="About minutes">?</button><h2>Lines for the minutes</h2><span class="aside"><button class="btn sm" data-act="print">Print / PDF</button></span></div>
         <table><thead><tr><th>Item</th><th>Status</th><th>Source</th></tr></thead><tbody id="minutes"></tbody></table>
       </div>
     </div>
@@ -639,14 +645,14 @@ a.srow:hover{background:var(--hov)}
         <div class="rb">
           <div><span class="l">Show cost as</span><span class="useg" role="group" aria-label="Show cost as"><button type="button" data-unit="cs">Compute-s</button><button type="button" data-unit="usd">$</button></span><span class="s">1 vCPU for 1 s ≈ 1 compute-s</span></div>
           <div><label class="l" for="rate">$ per compute-hour</label><span class="rin">$<input id="rate" inputmode="decimal" aria-describedby="rate-note" title="1 compute-hour = 3,600 compute-s"><button class="btn sm" id="rate-reset" type="button">Use $0.05</button></span><span class="s" id="rate-note"></span></div>
-          <div><span class="l">Pipeline cost since 4 Nov</span><b id="rb-tot"></b><span class="s" id="rb-tot-s"></span></div>
+          <div><span class="l">Pipelines only · since 4 Nov</span><b id="rb-tot"></b><span class="s" id="rb-tot-s"></span></div>
         </div></div>
       <div class="card">
-        <div class="hd"><button class="q" data-h="cost-sum" aria-label="About cost summary">?</button><h2>Cost summary</h2><span class="aside f12 mute3">Pipelines only · 4 Nov to today · estimate</span></div>
+        <div class="hd"><button class="q" data-h="cost-sum" aria-label="About cost summary">?</button><h2>Cost summary</h2><span class="aside f12 mute3">Pipelines only · 4 Nov to view date · estimate</span></div>
         <div class="ctiles" id="ctiles"></div>
       </div>
-      <div class="card"><div class="hd"><button class="q" data-h="cost-all" aria-label="About all project compute">?</button><h2>All project compute</h2><span class="aside"><span class="st plain">All sources · 10–27 Nov · exact</span></span></div><div class="ctiles an6" id="call"></div></div>
-      <div class="card"><div class="hd"><button class="q" data-h="cost-day" aria-label="About cost per day">?</button><h2>Cost per day</h2><span class="aside f12 mute3">Compute-s by stage · estimate</span></div><div id="cday"></div></div>
+      <div class="card"><div class="hd"><button class="q" data-h="cost-all" aria-label="About all project compute">?</button><h2>All project compute</h2><span class="aside"><span class="st plain">All sources · 10–27 Nov only · exact</span></span></div><div class="ctiles an6" id="call"></div></div>
+      <div class="card"><div class="hd"><button class="q" data-h="cost-day" aria-label="About cost per day">?</button><h2>Cost per day</h2><span class="aside f12 mute3" id="cday-unit">Compute-s by stage · estimate</span></div><div id="cday"></div></div>
       <div class="card"><div class="hd"><h2>AI label reader</h2><button class="q" data-h="ai-cost" aria-label="About AI label reader cost">?</button><span class="aside"><span class="st plain">Costliest pipeline</span><button class="btn sm" id="ai-runs">9 runs</button></span></div><div class="ctiles ai" id="ai-tiles"></div></div>
       <div class="ccols">
         <div class="card">
@@ -661,8 +667,8 @@ a.srow:hover{background:var(--hov)}
           <div class="kvl" id="savings"></div>
         </div>
         <div class="card" style="flex:1;min-height:0">
-          <div class="hd"><button class="q" data-h="pipes" aria-label="About pipelines">?</button><h2>Pipelines, all loads</h2><span class="aside f12 mute3" id="pipes-unit">Total compute-s</span></div>
-          <div class="body"><table><thead><tr><th>Pipeline</th><th>Type</th><th class="num">Runs</th><th class="num">Compute-s</th></tr></thead><tbody id="pipes"></tbody></table></div>
+          <div class="hd"><button class="q" data-h="pipes" aria-label="About pipelines">?</button><h2>Pipelines, loads to view date</h2><span class="aside f12 mute3" id="pipes-unit">Total compute-s</span></div>
+          <div class="body"><table><thead><tr><th>Pipeline</th><th>Type</th><th class="num">Runs</th><th class="num" id="pipes-col">Compute-s</th></tr></thead><tbody id="pipes"></tbody></table></div>
         </div>
         </div>
       </div>
@@ -713,17 +719,26 @@ a.srow:hover{background:var(--hov)}
 <script src="asof.js"></script>
 <script src="loads.js"></script>
 <script src="project_compute.js"></script>
+<script src="rate.js"></script>
 <script>
 /* =================== constants (would come from the ontology at load) =================== */
 const R = window.RECALLS, S = window.SIGNALS, LOADS = window.LOADS, GRAPH = window.GRAPH;
-const TODAY = '2026-11-26';
+// Fix round 5 (QA Q5-03, code review R3): inside the app the parent passes the real date; standalone keeps the 26 Nov snapshot anchor.
+const TODAY = (()=>{ const t=window.MSSM_TODAY; return typeof t==='string' && /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : '2026-11-26'; })();
+const IN_APP = !!window.MSSM_APP;
+const JOB_RATE = (typeof window.MSSM_RATE==='number' && window.MSSM_RATE>0 && window.MSSM_RATE<100) ? window.MSSM_RATE : 1.53;  // D070 flat rate (R16: the app passes FLAT_RATE)
 const DRUGS = ['fentanyl','morphine','oxycodone','hydrocodone','hydromorphone','methadone','tramadol','buprenorphine','semaglutide','liraglutide','dulaglutide','tirzepatide','exenatide'];
 const GLP1 = ['semaglutide','liraglutide','dulaglutide','tirzepatide','exenatide'];
 const OPI = DRUGS.filter(d=>!GLP1.includes(d));
 const NAION = 'semaglutide-optic-ischaemic-neuropathy';
-const FDA_ACTED = {[NAION]:{iso:'2026-11-09', date:'9 Nov', what:'FDA label change, all GLP-1 drugs', label:'Newest label 3 Nov · before the change', src:'https://www.fda.gov/drugs/drug-safety-communications/fda-requires-safety-labeling-changes-glucagon-peptide-1-receptor-agonists-glp-1-ras-due-potential'}};  // FDA Drug Safety Communication 9 Nov 2026 (verified 27 Nov, docs/12-research)
+// R5-06: a 505(o)(4) safety labelling change is required, not done; R5-16: FDA-action items are due 7 days after the FDA date (hospital rule)
+const FDA_ACTED = {[NAION]:{iso:'2026-11-09', date:'9 Nov', due:'2026-11-16', what:'FDA requires label change', label:'Current label (3 Nov) is older', scope:'FDA action covers all GLP-1 drugs; only semaglutide passes the screening rule here.', src:'https://www.fda.gov/drugs/drug-safety-communications/fda-requires-safety-labeling-changes-glucagon-peptide-1-receptor-agonists-glp-1-ras-due-potential'}};  // FDA Drug Safety Communication 9 Nov 2026 (verified 27 Nov, docs/12-research)
 const NATIONWIDE = 126;  // active drug recalls in the 5 Nov openFDA pull (all drugs)
 const ILLNESS = ['morphine-ewing-s-sarcoma','morphine-gastric-cancer','hydrocodone-gastric-cancer','fentanyl-microcephaly','liraglutide-diabetic-metabolic-decompensation'];  // fix round 2: diabetes worsening on a diabetes drug (PV SME rule: disease, not drug)
+// R5-08: microcephaly is a baby's outcome after exposure in pregnancy, not the illness treated
+const ILL_WHY = {'fentanyl-microcephaly':"Exposure in pregnancy: baby's condition; mother's illness and other drugs may explain it"};
+const illWhy = k => ILL_WHY[k] || 'May be the illness behind the use (e.g. cancer behind the pain)';
+const illLab = k => ILL_WHY[k] ? 'Pregnancy exposure' : 'Illness behind use';
 const SOURCES = [
   {name:'Drug labels', pub:'DailyMed · National Library of Medicine (NIH)', gives:'Label text', cycle:'Daily', cycleD:1, newest:'Label 3 Nov', last:'2026-11-10', url:'https://dailymed.nlm.nih.gov/'},
   {name:'Recalls', pub:'openFDA · U.S. Food and Drug Administration', gives:'Recalls, class, reason', cycle:'Weekly', cycleD:7, newest:'Reported 21 Oct', last:'2026-11-05', url:'https://open.fda.gov/apis/drug/enforcement/'},
@@ -733,12 +748,15 @@ const SOURCES = [
 const CASE_DONE = {'D-0094-2024':'25 Nov'};
 const CASE_DONE_ISO = {'D-0094-2024':'2026-11-25'};   // example closed case
 const SHORT = {'fentanyl-trigemino-cardiac-reflex':'Sudden slow heart rate','oxycodone-shrinking-lung-syndrome':'Lung shrinking (rare)','buprenorphine-cardio-respiratory-distress':'Heart and breathing distress','liraglutide-diabetic-metabolic-decompensation':'Blood sugar out of control',[NAION]:'Eye nerve damage (NAION)'};
-const CLS = {1:{n:'Class I',due:'Due today',tone:'red',sh:'●'},2:{n:'Class II',due:'Due 3 Dec',tone:'amber',sh:'▲'},3:{n:'Class III',due:'Due 26 Dec',tone:'plain',sh:''}};
+// Due = hospital rule counted from the view day (Class I today, II 7 d, III 30 d); class 0 = not yet classified (R10)
+const CLS = {0:{n:'Not yet classified',dueD:7,tone:'plain',sh:''},1:{n:'Class I',dueD:0,tone:'red',sh:'●'},2:{n:'Class II',dueD:7,tone:'amber',sh:'▲'},3:{n:'Class III',dueD:30,tone:'plain',sh:''}};
+Object.values(CLS).forEach(c=>Object.defineProperty(c,'due',{get(){ return c.dueD===0 ? 'Due today' : 'Due '+dmy(isoAdd(TODAY,c.dueD)); }}));
+const QUARTERLY_DUE_D = 30;
 
 /* =================== helpers =================== */
 const $ = id => document.getElementById(id);
-const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));   // R2: ' too
+const cap = s => { const t=String(s==null?'':s); return esc(t.charAt(0).toUpperCase()+t.slice(1)); };   // R2: output is HTML-safe
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const FULL = 'Full rebuild';
 const typeTag = t => t===FULL ? '<span class="st plain">Full rebuild</span>' : `<span class="st inc">↻ ${t}</span>`;
@@ -747,9 +765,11 @@ const careMark = w => w.length ? ` <span class="care" title="${esc(w.join(' · '
 const dmy = iso => { const d=new Date(iso.slice(0,10)+'T12:00:00'); return d.getDate()+' '+d.toLocaleString('en-GB',{month:'short'}); };
 const days = (a,b) => Math.round((Date.parse(b+'T12:00:00')-Date.parse(a+'T12:00:00'))/864e5);
 const nm = s => SHORT[s.key] || (s.gloss ? cap(s.gloss) : s.rx);
-const stc = c => `<span class="st ${CLS[c].tone}">${CLS[c].sh?CLS[c].sh+' ':''}${CLS[c].n}</span>`;
-const q = (id,label) => `<button class="q" data-h="${id}" aria-label="About ${esc(label)}">?</button>`;
-const fdaRecall = id => 'https://api.fda.gov/drug/enforcement.json?search=recall_number:%22'+id+'%22';
+const stc = c => { const k=CLS[c]||CLS[0]; return `<span class="st ${k.tone}">${k.sh?k.sh+' ':''}${k.n}</span>`; };
+const q = (id,label) => `<button class="q" data-h="${esc(id)}" aria-label="About ${esc(label)}">?</button>`;
+const fdaRecall = id => 'https://api.fda.gov/drug/enforcement.json?search=recall_number:%22'+encodeURIComponent(id)+'%22';
+const navEvt = () => { try{ window.dispatchEvent(new Event('mssm:nav')); }catch(e){} };   // app frame mirrors the URL to the parent
+const goHash = v => { if(/^#[a-z0-9\-\/]*$/i.test(v||'')) location.hash = v; };
 const dmSearch = d => 'https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query='+encodeURIComponent(d);
 
 /* =================== AS-OF DATE (A042, D067): one date drives every date-aware screen =================== */
@@ -789,7 +809,7 @@ function setAsof(D, src){
   ASOF = D; asofSrc = src||'';
   if(!asofRaf) asofRaf = requestAnimationFrame(()=>{ asofRaf=0; const t=performance.now(); route(); window.ASOF_MS = +(performance.now()-t).toFixed(1); });
   clearTimeout(asofUrlT);
-  asofUrlT = setTimeout(()=>{ try{ history.replaceState(null,'',(ASOF===TODAY?location.pathname:location.pathname+'?asof='+ASOF)+location.hash); }catch(e){} }, 250);
+  asofUrlT = setTimeout(()=>{ try{ history.replaceState(null,'',(ASOF===TODAY?location.pathname:location.pathname+'?asof='+ASOF)+location.hash); }catch(e){} navEvt(); }, 250);
 }
 let asofSrc = '';
 const CAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
@@ -809,8 +829,10 @@ function renderAsofBar(){
   $('asof-prev').onclick = () => setAsof(isoAdd(ASOF, -1));
   $('asof-next').onclick = () => { if (ASOF < TODAY) setAsof(isoAdd(ASOF, 1)); };
   // one-time hint so the control is discovered (dismissed for good on click)
-  if (!store.get('asofCoach', false) && !V.past) $('asof-coach').innerHTML = `<div class="coach" role="note"><b>Change the date</b><br>See any screen as it was on a past day.<br><button type="button" id="asof-coach-x">Got it</button></div>`;
-  else $('asof-coach').innerHTML = '';
+  // Q5-18: the hint shows once per browser, on the Overview only, and hides itself after 8 s
+  const scr = (location.hash.replace('#','')||'overview').split('/')[0];
+  if (!store.get('asofCoach', false) && !V.past && scr==='overview' && !window.__coachShown){ window.__coachShown=true; $('asof-coach').innerHTML = `<div class="coach" role="note"><b>Change the date</b><br>See any screen as it was on a past day.<br><button type="button" id="asof-coach-x">Got it</button></div>`; setTimeout(()=>{ store.set('asofCoach', true); if($('asof-coach')) $('asof-coach').innerHTML=''; }, 8000); }
+  else if (scr!=='overview' || store.get('asofCoach', false)) $('asof-coach').innerHTML = '';
   if ($('asof-coach-x')) $('asof-coach-x').onclick = () => { store.set('asofCoach', true); $('asof-coach').innerHTML = ''; };
   b.setAttribute('aria-label', (V.past?'Past view, ':'As of ')+dY(ASOF)+'. Change date');
   $('asof-reset-w').innerHTML = V.past ? '<button class="chip reset" id="asof-reset" aria-label="Back to today">↺ Today</button>' : '';
@@ -818,7 +840,7 @@ function renderAsofBar(){
   const n = (location.hash.replace('#','')||'overview').split('/')[0];
   const ps = $('paststrip');
   ps.hidden = !(V.past && !DATE_SCREENS.includes(n));
-  if(!ps.hidden) ps.innerHTML = `<span>▲ Past view on every screen but Help</span><span class="mute">This screen shows today</span><button class="chip reset" onclick="setAsof(TODAY)">↺ Today</button>`;
+  if(!ps.hidden) ps.innerHTML = `<span>▲ Past view on every screen but Help</span><span class="mute">This screen shows today</span><button class="chip reset" data-act="today">↺ Today</button>`;
   if(!$('asof-pop').hidden) syncAsofPop();
 }
 function buildAsofPop(){
@@ -861,32 +883,35 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !$('asof-pop').
 
 
 /* =================== per-viewer state (read / reviewed) — prototype only =================== */
-const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem('E.'+k)) ?? d; }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem('E.'+k, JSON.stringify(v)); }catch(e){} } };
+// Fix round 5 (R1): inside the sandboxed app frame there is no localStorage; MSSM_STORE keeps E.* keys in the parent (by message).
+const store = { get(k,d){ try{ const M=window.MSSM_STORE, v = M ? M.get('E.'+k) : localStorage.getItem('E.'+k); return v==null ? d : (JSON.parse(v) ?? d); }catch(e){ return d; } },
+  set(k,v){ try{ const M=window.MSSM_STORE, t=JSON.stringify(v); if(M) M.set('E.'+k,t); else localStorage.setItem('E.'+k,t); }catch(e){} } };
 /* A044: one $ rate for the whole tool. Default = placeholder (cloud floor: AWS m7i.large $0.1008/h ÷ 2 vCPU), until a contract rate is typed. */
 const RATE_DEFAULT = 0.05;
-const rateSet = () => parseFloat(store.get('rateHr','')) > 0;
-const rateHr = () => rateSet() ? parseFloat(store.get('rateHr','')) : RATE_DEFAULT;
+const rateSet = () => !!window.parseRate && window.parseRate(store.get('rateHr','')).ok;   // N-02: a stored out-of-range rate is ignored
+const rateHr = () => rateSet() ? window.parseRate(store.get('rateHr','')).v : RATE_DEFAULT;
 const fmtUsd = x => x>=100 ? '$'+fmt(x) : x>=1 ? '$'+x.toFixed(2) : x>=0.01 ? '$'+x.toFixed(3) : x>0 ? '$'+x.toPrecision(2) : '$0';
 const usdOf = cs => fmtUsd(cs/3600*rateHr());
 const $u = cs => `<span class="usd">≈ ${usdOf(cs)}</span>`;
 const CS = '<span class="u">compute-s</span>';
 /* A045: one unit at a time for every cost number (switch on the Unit and price card) */
 const unitUsd = () => store.get('unit','usd') === 'usd';  // fix round 2: $ first (manager)
-const V = cs => unitUsd() ? `≈ ${usdOf(cs)}` : `≈ ${fmt(cs)}${CS}`;
+const V = cs => unitUsd() ? `≈ ${usdOf(cs)}` : `≈ ${fmt(cs)} ${CS}`;
 const VS = cs => unitUsd() ? usdOf(cs) : fmt(cs);
+const VSU = cs => unitUsd() ? usdOf(cs) : fmt(cs)+' compute-s';   // with unit, for running text
 function costTiles(LD, past){
   const med = x => { const q = x.slice().sort((a,b)=>a-b); return q[q.length>>1] || 1; };
   const typ = med(LD.map(l=>l.cs)), last = LD[LD.length-1], top = LD.slice().sort((a,b)=>b.cs-a.cs)[0], tot = LD.reduce((a,l)=>a+l.cs,0);
   const runs = LD.flatMap(l=>l.pipes), waste = runs.filter(p=>!p.ok || !p.wrote), ws = waste.reduce((a,p)=>a+p.cs,0);
   const pm = {}; runs.forEach(p=>{ pm[p.name]=(pm[p.name]||0)+p.cs; }); const [tpn,tpc] = Object.entries(pm).sort((a,b)=>b[1]-a[1])[0];
   const x = v => { const r = v/typ; return r >= 1.15 ? `<span class="up">▲ ${r.toFixed(1)}× typical</span>` : r <= 0.85 ? `${r.toFixed(1)}× typical` : '≈ typical'; };
-  const span = Math.max(1, days('2026-11-04', past ? ASOF : TODAY) + 1), month = tot / span * 30;
+  const span = Math.max(1, days('2026-11-04', ASOF) + 1), month = tot / span * 30;   // R8: loads and days both stop at the view date
   const trig = l => l.new ? l.trigger.replace(/ \(.*\)/,'') : 'Rebuild by hand';
-  return `<div title="${dmy(last.day)} ${last.start.slice(11)} · ${last.n} pipelines"><span class="l">Last load${past?tgx('x'):''}</span><b>${V(last.cs)}</b><span class="s">${x(last.cs)} · ${last.new?'new data':'no new data'}</span></div>
-    <div title="${LD.length} loads · ${runs.length} runs · job seconds × 1.53"><span class="l">Since 4 Nov</span><b>${V(tot)}</b><span class="s">At this pace ≈ ${VS(month)} / month</span></div>
-    <div title="${dmy(top.day)} ${top.start.slice(11)}"><span class="l">Costliest load</span><b>${V(top.cs)}</b><span class="s">${esc(trig(top))} · <a href="#cost/load/${top.id}">${x(top.cs)}</a></span></div>
+  return `<div title="${dmy(last.day)} ${last.start.slice(11)} · ${last.n} pipelines"><span class="l">Last load${tg('x',{past})}</span><b>${V(last.cs)}</b><span class="s">${x(last.cs)} · ${last.new?'new data':'no new data'}</span></div>
+    <div title="${LD.length} loads · ${runs.length} runs · job seconds × ${JOB_RATE}"><span class="l">Since 4 Nov</span><b>${V(tot)}</b><span class="s">At this pace ≈ ${VSU(month)} / month</span></div>
+    <div title="${dmy(top.day)} ${top.start.slice(11)}"><span class="l">Costliest load</span><b>${V(top.cs)}</b><span class="s">${esc(trig(top))} · <a href="#cost/load/${esc(top.id)}">${x(top.cs)}</a></span></div>
     <div><span class="l">Costliest pipeline</span><b>${V(tpc)}</b><span class="s">${esc(tpn)} · ${Math.round(tpc/tot*100)}% of all</span></div>
-    <div title="${runs.filter(p=>!p.ok).length} failed · ${runs.filter(p=>p.ok&&!p.wrote).length} ran with no change"><span class="l">Runs with no result</span><b>${waste.length}<span class="u">of ${runs.length}</span></b><span class="s">${runs.filter(p=>!p.ok).length} failed · ${runs.filter(p=>p.ok&&!p.wrote).length} no change · ${Math.round(ws/tot*100)}% of cost</span></div>`;
+    <div title="${runs.filter(p=>!p.ok).length} failed · ${runs.filter(p=>p.ok&&!p.wrote).length} ran with no change"><span class="l">Runs with no result</span><b>${waste.length} <span class="u">of ${runs.length}</span></b><span class="s">${runs.filter(p=>!p.ok).length} failed · ${runs.filter(p=>p.ok&&!p.wrote).length} no change · ${tot?Math.round(ws/tot*100):0}% of cost</span></div>`;
 }
 let READ = new Set(store.get('read',[]));
 let DECIDED = store.get('decided',{});           // id -> {d: decision, day}
@@ -898,7 +923,8 @@ function badges(){
   n.overview = n.recalls + n.signals + n.changes;
   const tip = {overview:`${n.overview} unread = ${n.recalls} recalls + ${n.signals} side effects + ${n.changes} changes. Opening an item marks it read.`,
     recalls:`${n.recalls} unread recalls. Opening one marks it read.`, signals:`${n.signals} unread side effects. Opening one marks it read.`, changes:`${n.changes} unread changes. Mark all read on Changes.`};
-  document.querySelectorAll('[data-badge]').forEach(b=>{ const v=n[b.dataset.badge]; b.textContent=v; b.hidden=!v; b.setAttribute('aria-label', v+' unread'); b.title=tip[b.dataset.badge]||''; });
+  const pv = ASOF!==TODAY;   // N-11: badges always count today's unread items; say so in a past view
+  document.querySelectorAll('[data-badge]').forEach(b=>{ const v=n[b.dataset.badge]; b.textContent=v; b.hidden=!v; b.classList.toggle('today-only', pv); b.setAttribute('aria-label', v+' unread'+(pv?' today':'')); b.title=(pv?'Today, not the view date: ':'')+(tip[b.dataset.badge]||''); });
 }
 const reviewedToday = ids => ids.filter(id=>DECIDED[id] && DECIDED[id].day===TODAY).length;
 
@@ -912,7 +938,7 @@ function buildSummary(V){
   const overdue = SOURCES.filter(s=>s.last<=D && days(s.last,D) > s.cycleD);
   const per = DRUGS.map(d=>[d, RR.filter(r=>r.drug===d).length]).sort((a,b)=>b[1]-a[1]);
   const fda = SS.filter(s=>FDA_ACTED[s.key] && FDA_ACTED[s.key].iso<=D);
-  const single = SS.filter(s=>s.share>=50);
+  const single = SS.filter(s=>oneCoFlag(s));   // R5-02: relative rule F-C1 (faers-ui.js)
   const H = [];
   if(per[0][1]) H.push({id:'H1', lab:'Most recalls', val:`${cap(per[0][0])} · ${per[0][1]}`, sub:[1,2,3].map(c=>{const n=RR.filter(r=>r.drug===per[0][0]&&r.cls===c).length; return n?n+' '+CLS[c].n:'';}).filter(Boolean).join(' · '), href:'#recalls'});
   if(fda.length) H.push({id:'H2', lab:'FDA action, not on label', val:fda.length, sub:`${nm(fda[0])} · ${FDA_ACTED[fda[0].key].date}`, href:'#signals/'+fda[0].key, tone:'amber'});
@@ -920,24 +946,25 @@ function buildSummary(V){
   else H.push({id:'H3', lab:'Newest data pull', val:'None yet', sub:'First load 4 Nov 2026', href:'#sources'});
   const oldest = RR.slice().sort((a,b)=>a.report.localeCompare(b.report))[0];
   if(oldest) H.push({id:'H8', lab:'Oldest open recall', val:new Date(oldest.report+'T12:00:00').toLocaleString('en-GB',{month:'short',year:'numeric'}), sub:`${cap(oldest.drug)} · ${oldest.id}`, href:'#recalls/'+oldest.id});
-  if(single.length && !V.past) H.push({id:'H4', lab:'One company ≥ 50% of reports', val:`${single.length} / ${SS.length}`, sub:'Side effects to read with care', href:'#signals'});
+  if(single.length && !V.past) H.push({id:'H4', lab:'One company far above usual', val:`${single.length} / ${SS.length}`, sub:'Side effects to read with care', href:'#signals'});
   const op = RR.filter(r=>OPI.includes(r.drug)).length;
   if(RR.length) H.push({id:'H6', lab:'Opioid / GLP-1 recalls', val:`${op} / ${RR.length-op}`, sub:`${RR.length} on formulary`, href:'#recalls'});
   return {c1, age, lastLoad, overdue, H};
 }
-function pipeTotals(){
+const loadsTo = D => LOADS.filter(l=>l.day<=(D||ASOF));   // R8 / Q5-02: nothing after the view date
+function pipeTotals(D){
   const m = {};
-  LOADS.forEach(l=>l.pipes.forEach(p=>{ const k=p.t; m[k]=m[k]||{t:k,name:p.name,type:p.type,cs:0,runs:0}; m[k].cs+=p.cs; m[k].runs++; }));
+  loadsTo(D).forEach(l=>l.pipes.forEach(p=>{ const k=p.t; m[k]=m[k]||{t:k,name:p.name,type:p.type,cs:0,runs:0}; m[k].cs+=p.cs; m[k].runs++; }));
   return Object.values(m).sort((a,b)=>b.cs-a.cs);
 }
 
 /* =================== HELP: one source for popovers and the guide =================== */
 const HELP = {
   start:{g:'Quick start', t:'First 5 minutes', s:'Five steps to clear the morning queue.', l:`<ol><li>Overview: read the status block. Red means a Class I recall needs a stock check today.</li><li>Open the red rail badges first. A badge counts urgent items not opened yet.</li><li>Recalls: open each item, check the FDA record, set <b>Affects stock</b>, <b>No match</b> or <b>Can't tell yet</b>.</li><li>Side effects: start with "FDA action". Set <b>No action</b>, <b>Watch</b> or <b>To committee</b>.</li><li>Report: print the month's lines for the committee.</li></ol>`},
-  overview:{g:'Screens', t:'Overview', s:'Today at a glance: urgent recalls, key numbers, formulary grid, highlights.', l:'<p>The status block shows open Class I recalls. Key numbers count the queues. The formulary grid shows each drug\'s recalls and strongest side effect. Highlights are rules run on the data at each load.</p>'},
+  overview:{g:'Screens', t:'Overview', s:'Today at a glance: urgent recalls, key numbers, formulary grid, highlights.', l:'<p>The status block shows open Class I recalls. Key numbers count the queues. The formulary grid shows each drug\'s recalls and top side effect to review. Highlights are rules run on the data at each load.</p>'},
   status:{g:'Screens', t:'Status block', s:'Open Class I recalls and their products. Red when any is open.', l:'<p>Generated by rule S1: the count of open Class I recalls that match a formulary product, with one chip per product. With none open, the block turns green.</p>'},
   kpis:{g:'Screens', t:'Key numbers', s:'Counts for each queue and the age of the data.', l:'<p>Each number links to its list. "Reviewed today" counts items with a decision today. "Data age" is days since the newest load of any source.</p>'},
-  grid:{g:'Screens', t:'Formulary grid', s:'Each formulary drug with its recalls and its strongest side effect not on the label.', l:'<p>Rows are the 13 formulary drugs, grouped as opioids and GLP-1 drugs. ▲ after a side effect means: read with care. Hover it for the reason. Click a row to open the drug.</p>'},
+  grid:{g:'Screens', t:'Formulary grid', s:'Each drug: recalls, top side effect to review (FDA action, then strongest unmarked), next step.', l:'<p>Rows are the 13 formulary drugs, grouped as opioids and GLP-1 drugs. Top side effect: an FDA action first, then the strongest row with no read-with-care mark; if every row has a mark, "No clear item". Click a row to open the drug.</p>'},
   highlights:{g:'Screens', t:'Highlights', s:'Rule-based facts computed at each load. No hand-written text.', l:'<p>Each tile is one rule (H1–H7) run over recalls, side effects, sources and the load ledger. A rule with nothing to show is hidden. Rules are listed in UI-COPY-RULES.md.</p>'},
   queue:{g:'Screens', t:'Queue bar', s:'Unread, reviewed today and decided for this list.', l:'<p><b>Unread</b>: urgent items not opened yet; the rail badge shows the same count. <b>Reviewed today</b>: items with a decision today. <b>Decided</b>: items with any decision, out of the list total.</p>'},
   recalls:{g:'Screens', t:'Recalls', s:'Active FDA recalls that match a formulary product.', l:'<p>Sorted by class. Open one to see the FDA record, the formulary match and the checklist. Set a decision to count it as reviewed.</p>'},
@@ -946,7 +973,7 @@ const HELP = {
   checklist:{g:'Screens', t:'Checklist', s:'Pulled, units told, replaced, returned.', l:'<p>Four dated steps for a recall that affects the hospital. The case closes when all four are done.</p>'},
   signals:{g:'Screens', t:'Side effects not on label', s:'Reactions reported far more often than expected, missing from the label.', l:'<p>Early warnings from FDA reports, not proof of cause. Items with an FDA action come first; the rest are for the quarterly review.</p>'},
   'label-check':{g:'Screens', t:'Label check', s:'How many current labels were searched and whether the reaction was found.', l:'<p>Word search on every label of the drug, plus an AI reader on some. "Not found" in both = not on label.</p>'},
-  caution:{g:'Screens', t:'Read with care', s:'Reasons a big number may mislead. Marked with ⓘ in lists.', l:'<p>Checks behind the ⓘ mark: one company sent most reports; most reports came from lawyers (litigation); possible duplicates; few reports, so the number may move; the reaction may be the illness being treated. That last one is a data rule when the same term is also listed as a reason for use in 3 or more reports, and a reviewer\'s mark otherwise.</p><p>On the Overview, the top side effect per drug is an FDA action first, then the strongest row without these marks, then the rest.</p>'},
+  caution:{g:'Screens', t:'Read with care', s:'Reasons a big number may mislead. Marked with ⓘ in lists.', l:'<p>Six checks behind the ⓘ mark: one company far above its usual share; most reports from lawyers (litigation); possible duplicates; few reports; old events (median over a year before the report); the illness behind the use or a reason for use (≥ 3 reports and ≥ 10% of the side effect\'s count), or exposure in pregnancy.</p><p>On the Overview, the top side effect per drug is an FDA action first, then the strongest row without these marks, then the rest.</p>'},
   decision:{g:'Screens', t:'Decision', s:'Sets the item as reviewed today and records who decided.', l:'<p>Every decision is stored with time and person in the decision history.</p>'},
   since:{g:'Screens', t:'Since last load', s:'What changed in the data at the newest load.', l:'<p>New recalls, new labels and changed side-effect results compared with the load before.</p>'},
   reopen:{g:'Screens', t:'Cases to re-open', s:'Closed cases whose facts changed.', l:'<p>A recall changing class, more reports after a decision, or a label update re-opens a case.</p>'},
@@ -956,17 +983,17 @@ const HELP = {
   'rep-recalls':{g:'Screens', t:'Report: recalls', s:'Month figures for the committee.', l:'<p>Counts of active recalls on the formulary by class, decided items and items past the due rule.</p>'},
   'rep-signals':{g:'Screens', t:'Report: side effects', s:'Month figures for the committee.', l:'<p>Side effects not on the label, those with an FDA action, those to read with care, and those sent to committee.</p>'},
   minutes:{g:'Screens', t:'Lines for the minutes', s:'One line per item, with its source.', l:'<p>Class I recalls and FDA-action side effects, each with the record it rests on. Print or save as PDF for the meeting pack.</p>'},
-  'cost-sum':{g:'Cost', t:'Cost summary', s:'Computer time used by data loads, in compute-seconds.', l:'<p>Estimate = job seconds × 1.53, one rate for every pipeline (D070). The rate comes from Foundry\'s exact pipeline usage for 10–27 Nov: 1,703 compute-s over 1,110 job seconds. Covers pipeline builds only; indexing, screen queries and Actions are in All project compute.</p><p>The first estimate used a rate per pipeline and was 28% too high when checked against Foundry on 28 Nov (A035).</p>'},
+  'cost-sum':{g:'Cost', t:'Cost summary', s:'Computer time used by data loads, in compute-seconds.', l:'<p>Estimate = job seconds × {{rate}}, one rate for every pipeline (D070). The rate comes from Foundry\'s exact pipeline usage for 10–27 Nov: 1,703 compute-s over 1,110 job seconds. Covers pipeline builds only; indexing, screen queries and Actions are in All project compute.</p><p>The first estimate used a rate per pipeline and was 28% too high when checked against Foundry on 28 Nov (A035).</p>'},
   rate:{g:'Cost', t:'Unit and price', s:'What the numbers count, and the $ rate used on every cost.', l:'<p>All cost numbers are Foundry <b>compute-seconds</b>: one virtual CPU busy for one second ≈ 1 compute-second. 3,600 compute-seconds = 1 compute-hour.</p><p>Dollars = compute-seconds ÷ 3,600 × the rate. Palantir does not publish a price; it is set per contract. Until a contract rate is typed, the tool uses a placeholder of $0.05 per compute-hour: the cloud cost of one CPU for an hour (AWS m7i.large on-demand, $0.1008 per hour for 2 CPUs, us-east-1). A platform price will be higher. Typing a rate changes every $ on the Cost screen and in Add drug. The rate is kept in this browser only.</p>'},
   'since-yday':{g:'Screens', t:'Since yesterday', s:'What is new since the day before the view date.', l:'<p>Counts recalls reported or ended, new label versions and FDA actions dated on the view date. If nothing came in, it says so, and shows how fresh each source is: newest recall report (openFDA), newest label version (DailyMed), and the last day the FDA side-effect reports cover. Data pulls are not changes in the data; they are on the Cost screen and behind the Data pulls filter.</p>'},
   'cost-all':{g:'Cost', t:'All project compute', s:'Every kind of compute the project used, exact, for one window.', l:'<p>Read by hand from Foundry Resource Management for 10–27 Nov (UTC days). Pipelines were about a third; the rest is indexing (objects updated after builds and Actions), screen queries (mostly the Morning Run app while it was built) and Actions. Not split per load.</p>'},
-  loads:{g:'Cost', t:'Loads', s:'One row per build. Sort by cost to find the expensive ones; the map icon opens the pipeline map.', l:'<p>A load is one Foundry build: one or more pipeline runs started together. 75 loads held 121 pipeline runs. "Trigger" names the source pulled in that build; "By hand" means no new source data was pulled. Compute-s = job seconds × a rate per pipeline, calibrated on Foundry\'s exact 9 Nov usage; 21 runs of pipelines with no calibration use the median rate (2.05 per second).</p>'},
+  loads:{g:'Cost', t:'Loads', s:'One row per build. Sort by cost to find the expensive ones; the map icon opens the pipeline map.', l:'<p>A load is one Foundry build: one or more pipeline runs started together. "Trigger" names the source pulled in that build; "By hand" means no new source data was pulled. Compute-s = job seconds × one rate for every pipeline (D070), from Foundry\'s exact pipeline usage for 10–27 Nov.</p>'},
   pipes:{g:'Cost', t:'Pipelines, all loads', s:'Total cost per pipeline across every load, with how each one handles change.', l:'<p><b>Skips if unchanged</b>: stops without writing when its input is the same (labels pull, app objects). <b>Cached</b>: reuses earlier AI answers and calls the model only for new label sections, but still rewrites its output. <b>New data only</b>: processes only report quarters it has not seen. <b>Full rebuild</b>: redoes every row each run.</p>'},
   savings:{g:'Cost', t:'Savings from change-aware runs', s:'What skipping and caching saved, and the monthly model.', l:'<p>Measured: runs that ended without writing and their cost. Model (A022, not measured): monthly compute if every run rewrote everything vs writing only what changed. Developer Tier shows no dollar price; enter a contract rate to convert.</p>'},
   trend:{g:'Screens', t:'Recall trend', s:'Formulary recalls by the month the FDA reported them.', l:'<p>Counted from the FDA report date of each active recall that matches a formulary product. Older recalls that are still open are counted below the chart.</p>'},
   'cost-map':{g:'Cost', t:'Pipeline map', s:'Every pipeline from raw data to app objects. Coloured = ran in this load; darker = cost more.', l:'<p>Columns: Raw (pull) → Clean → AI → Ontology (objects the app reads) → Checks. Lines show what feeds what. Colour scale is per load. ↻ = change-aware (skips, caches or takes new data only). Only lines touching a pipeline that ran are drawn.</p>'},
   'load-pipes':{g:'Cost', t:'Pipelines in this load', s:'Each pipeline run, its seconds and compute-seconds.', l:'<p>Result: Wrote = new data saved; No change = ended without writing; Failed = the run stopped with an error.</p>'},
-  sources:{g:'Sources', t:'Sources', s:'Public data used, who publishes it, and when it was last loaded.', l:'<p>Four public sources, no patient records. "Overdue" = last load older than the source\'s cycle.</p>'},
+  sources:{g:'Sources', t:'Sources', s:'Public data used, who publishes it, and when it was last loaded.', l:'<p>Public sources only, no patient records. "Overdue" = last load older than the source\'s cycle. Reaction names are MedDRA Preferred Terms as coded by FDA in FAERS; no MedDRA hierarchy or SMQs used. MedDRA® is a registered trademark of ICH.</p>'},
   audit:{g:'Sources', t:'Decision history', s:'Every decision with time, person and evidence.', l:'<p>Append-only: a decision is never edited, a new one is added. Entries shown are examples until real cases exist.</p>'},
   tl:{g:'Screens', t:'Timeline', s:'Look back to any date: recalls open, reports received, spikes.', l:'<p>Drag the as-of date or jump 10 days, 2 months or 6 months back. Recall counts are exact for any date. FAERS report counts are by week and stop at the newest quarterly file (June 2026). Side-effect results exist only at quarter ends, so they are marked approx.</p>'},
   'tl-asof':{g:'Screens', t:'As-of date', s:'Pick a past date; the four numbers recompute for that date.', l:'<p>Recalls open = reported on or before the date and not ended. FAERS reports = received in weeks starting on or before the date. Side effects above bar = the last quarter that ended before the date.</p>'},
@@ -976,8 +1003,8 @@ const HELP = {
   'tl-drugs':{g:'Screens', t:'Report rate by drug', s:'Monthly reports per drug and the latest month against the months before.', l:'<p>▲ = latest month at least 25% above the average of earlier months. ▼ = at least 25% below. → = within 25%. Last report = newest FDA receive date in the data.</p>'},
   'over-time':{g:'Screens', t:'Reports over time', s:'Reports per month for this drug or side effect.', l:'<p>Counted by the month the FDA received the report. Click a month to see the top reactions. Amber bars contain a spike week. For a side effect, the quarter-end rows show how the ≥ N× number moved.</p>'},
   'ai-cost':{g:'Cost', t:'AI label reader', s:'Model, runs, tokens and cost of the AI that reads labels.', l:'<p>Two costs: the pipeline run (Foundry compute-s, estimate from job seconds) and the model tokens (AIP, measured). Cached runs reuse earlier answers and call the model 0 times. Model swap is future scope.</p>'},
-  'faq-class':{g:'FAQ', t:'What is a Class I recall?', s:'', l:'<p>The FDA sorts recalls by risk. Class I: could cause serious harm or death. Class II: could cause temporary harm. Class III: unlikely to cause harm.</p>'},
-  'faq-times':{g:'FAQ', t:'What does "≥ 29×" mean?', s:'', l:'<p>A cautious estimate. Even at the low end of its range, the reaction is reported at least 29 times more often with this drug than across all FDA reports. For specialists: the lower 95% bound of the information component (IC025).</p>'},
+  'faq-class':{g:'FAQ', t:'What is a Class I recall?', s:'', l:'<p>The FDA sorts recalls by risk. Class I: a reasonable chance of serious harm or death. Class II: may cause temporary or medically reversible harm; serious harm is unlikely. Class III: unlikely to cause harm.</p>'},
+  'faq-times':{g:'FAQ', t:'What does "≥ 29×" mean?', s:'', l:'<p>Even at the cautious low end, this reaction is reported at least 29 times more often with this drug than expected if drug and reaction were unrelated, based on all FAERS reports received Jan–Jun 2026. For specialists: 2^IC025 (BCPNN). The screening rule itself is PRR with Evans criteria (N ≥ 3, PRR ≥ 2, χ² ≥ 4).</p>'},
   'faq-label':{g:'FAQ', t:'Why "not on label"?', s:'', l:'<p>The reaction was not found in any current label of the drug, by word search and, where run, by the AI reader. A label update moves it to "on label".</p>'},
   'faq-read':{g:'FAQ', t:'What clears a badge?', s:'', l:'<p>Opening the item (clicking it in a list). Badges count urgent items only: Class I recalls, side effects with an FDA action, and new changes.</p>'},
   'faq-load':{g:'FAQ', t:'How often does data load?', s:'', l:'<p>In this pilot, loads are started by hand. The schedule chip in the top bar shows "Manual" until a schedule is set.</p>'},
@@ -1005,7 +1032,7 @@ function openPop(b){
   const h = HELP[b.dataset.h]; if(!h) return;
   if(popFor) popFor.setAttribute('aria-expanded','false');
   popFor = b; b.setAttribute('aria-expanded','true');
-  pop.innerHTML = `<b>${esc(h.t)}</b>${esc(h.s)}<br><a href="#help/${b.dataset.h}">Learn more →</a>`;
+  pop.innerHTML = `<b>${esc(h.t)}</b>${esc(helpFill(h.s))}<br><a href="#help/${esc(b.dataset.h)}">Learn more →</a>`;
   pop.hidden = false;
   const r = b.getBoundingClientRect();
   pop.style.left = Math.min(r.left, innerWidth-316)+'px';
@@ -1014,21 +1041,33 @@ function openPop(b){
 function closePop(){ pop.hidden = true; if(popFor) popFor.setAttribute('aria-expanded','false'); popFor = null; }
 
 /* =================== OVERVIEW =================== */
+// R5-16: the next step is the EARLIEST due item for the drug (hospital rules: Class I today, II 7 d, III 30 d, FDA action FDA date + 7 d)
+const fdaDue = k => FDA_ACTED[k] && (FDA_ACTED[k].due || isoAdd(FDA_ACTED[k].iso, 7));
+const decOnD = (id, D) => DECIDED[id] && DECIDED[id].day <= D;
+function dueItems(d, V){
+  const D=V.D, out=[];
+  V.R.filter(r=>r.drug===d && !decOnD(r.id,D)).forEach(r=>{ const c=CLS[r.cls]||CLS[0]; out.push({due:isoAdd(D,c.dueD), rank:r.cls===1?0:2, kind:r.cls===1?'stock':'recall', cls:r.cls}); });
+  V.S.filter(s=>s.drug===d && FDA_ACTED[s.key] && FDA_ACTED[s.key].iso<=D && !decOnD(s.key,D)).forEach(s=>out.push({due:fdaDue(s.key), rank:1, kind:'fda'}));
+  return out.sort((a,b)=>a.due.localeCompare(b.due) || a.rank-b.rank);
+}
 function nextStep(d, V){
   V = V || view(TODAY);
-  const rs=V.R.filter(r=>r.drug===d), ss=V.S.filter(s=>s.drug===d), p=V.past;
-  if(rs.some(r=>r.cls===1)) return `<span class="tx-red w6 f13">● Check stock${p?'':' · today'}</span>`;
-  if(ss.some(s=>FDA_ACTED[s.key] && FDA_ACTED[s.key].iso<=V.D)) return `<span class="tx-amber w6 f13">▲ Review${p?'':' · 26 Dec'}</span>`;
-  if(rs.some(r=>r.cls===2)) return `<span class="tx-amber w5 f13">▲ Check recalls${p?'':' · 3 Dec'}</span>`;
-  if(rs.length) return `<span class="f13 w5">Check recall${p?'':' · 26 Dec'}</span>`;
-  return ss.length ? '<span class="f13 mute">Quarterly review</span>' : '<span class="f13 tx-green w5">✓ None open</span>';
+  const ss=V.S.filter(s=>s.drug===d), p=V.past, D=V.D, it=dueItems(d,V)[0];
+  if(!it) return ss.length ? '<span class="f13 mute">Quarterly review</span>' : '<span class="f13 tx-green w5">✓ None open</span>';
+  const late = !p && it.due<D;   // N-07: short form so the cell never clips
+  const when = p ? '' : late ? ' overdue · '+dmy(it.due) : it.due===D ? ' · today' : ' · '+dmy(it.due);
+  if(it.kind==='stock') return `<span class="tx-red w6 f13">● Check stock${when}</span>`;
+  if(it.kind==='fda') return `<span class="tx-amber w6 f13">▲ Review${when}</span>`;
+  return it.cls===2 ? `<span class="tx-amber w5 f13">▲ Check recalls${when}</span>` : `<span class="f13 w5">Check recall${when}</span>`;
 }
+const pastDue = (V) => DRUGS.reduce((a,d)=>a+dueItems(d,V).filter(x=>x.due<V.D).length,0);
+const oneCoFlag = s => window.oneCompany ? window.oneCompany(s).flag : s.share>=50;
 function recallCell(d, V){
   const rs=(V?V.R:R).filter(r=>r.drug===d); if(!rs.length) return '<span class="mute3">None</span>';
   return [1,2,3].map(c=>{const n=rs.filter(r=>r.cls===c).length; return n?`<span class="st ${CLS[c].tone}">${CLS[c].sh?CLS[c].sh+' ':''}${n} ${CLS[c].n}</span>`:''}).filter(Boolean).join(' ');
 }
 function cautionWhy(s){
-  const w=[]; if(ILLNESS.includes(s.key)) w.push('May come from the illness treated'); if(s.share>=50) w.push(s.share+'% of reports from one company'); if(s.few) w.push('Few reports'); return w;
+  const w=[]; if(ILLNESS.includes(s.key)) w.push(illWhy(s.key)); if(s.share>=50) w.push(s.share+'% of reports from one company'); if(s.few) w.push('Few reports'); return w;
 }
 function renderOverview(){
   const V = view(ASOF), D = V.D;
@@ -1040,15 +1079,15 @@ function renderOverview(){
   st.innerHTML = sum.c1.length
     ? `<div class="hd">${q('status','status')}<h2>${head}</h2><span class="aside">${V.past?'<span class="tg">Exact</span>':'<span class="st red">● Due today</span>'}</span></div>
        <div class="big"><b>${sum.c1.length}</b><span>Class I recall${sum.c1.length>1?'s':''} open</span></div>
-       <div class="pchips">${sum.c1.map(r=>`<a class="pchip" href="#recalls/${r.id}">${esc(r.short)}<small>${r.id}</small></a>`).join('')}</div>`
+       <div class="pchips">${sum.c1.map(r=>`<a class="pchip" href="#recalls/${esc(r.id)}">${esc(r.short)}<small>${esc(r.id)}</small></a>`).join('')}</div>`
     : `<div class="hd">${q('status','status')}<h2>${head}</h2></div><div class="big"><b style="color:var(--green)">✓</b><span>No Class I recalls open</span></div>`;
-  const ids = [...R.map(r=>r.id), ...S.map(s=>s.key)];
+  const ids = [...V.R.map(r=>r.id), ...V.S.map(s=>s.key)];   // Q5-13: the denominator follows the view date
   $('kpi-asof').textContent = sum.lastLoad ? 'Data to '+dmy(sum.lastLoad) : 'No data pull yet';
   const sigDrugs = new Set(V.S.map(s=>s.drug)).size;
   $('kgrid').innerHTML = `
     <a href="#recalls"><span class="kl">Recalls on formulary${tg('x',V)}</span><span class="kv">${V.R.length}</span><span class="ks">of ${V.all} open · 13 drugs</span></a>
-    <a href="#signals"><span class="kl">Not on label${tg('a',V)}</span><span class="kv">${V.q?V.S.length:'–'}</span><span class="ks">${V.q?`${sigDrugs} of ${DRUGS.length} drugs`:'First FAERS file '+dmy(AD.faersPublished['2026q1'])}</span></a>
-    <a href="#recalls"><span class="kl">${V.past?'Reviewed that day':'Reviewed today'}${tg('x',V)}</span><span class="kv">${reviewedOn(ids,D)}</span><span class="ks">Decided ${decidedBy(ids,D)} / ${ids.length} <span class="ex">Example</span></span></a>
+    <a href="#signals"><span class="kl">Not on label · to review${tg('a',V)}</span><span class="kv">${V.q?V.S.length:'–'}</span><span class="ks">${V.q?`Top 3 per drug · ${sigDrugs} of ${DRUGS.length} drugs`:'First FAERS file '+dmy(AD.faersPublished['2026q1'])}</span></a>
+    <a href="#recalls"><span class="kl">${V.past?'Reviewed that day':'Reviewed today'}${tg('x',V)}</span><span class="kv">${reviewedOn(ids,D)}</span><span class="ks">Decided ${decidedBy(ids,D)} / ${ids.length} items${IN_APP && Object.keys(DECIDED).length ? ' <span class="ex">Practice</span>' : ' <span class="ex">Example</span>'}</span></a>
     <a href="#sources"><span class="kl">Data pulled${tg('x',V)}</span><span class="kv ${sum.overdue.length?'tx-amber':''}">${sum.age==null?'–':sum.age+'<small>d</small>'}</span><span class="ks">${sum.age==null?'First load 4 Nov':sum.overdue.length?'▲ '+sum.overdue.length+' sources overdue':'✓ All within cycle'}</span></a>`;
   let h='';
   [['Opioids',OPI],['GLP-1 drugs',GLP1]].forEach(([g,list])=>{
@@ -1057,16 +1096,21 @@ function renderOverview(){
       const ss=V.S.filter(s=>s.drug===d).sort((a,b)=>b.ic-a.ic);
       // fix round 2: FDA action first, then a row with no caution (illness treated, one company, lawyers, duplicates), then the rest
       const clean=s=>!cautionWhy(s).some(w=>w!=='Few reports');
-      const top=ss.find(s=>FDA_ACTED[s.key] && FDA_ACTED[s.key].iso<=D)||ss.find(clean)||ss[0];
+      // R5-01: FDA action first, then the strongest row with no read-with-care mark; never fall back to a marked row
+      const top=ss.find(s=>FDA_ACTED[s.key] && FDA_ACTED[s.key].iso<=D)||ss.find(clean);
+      const nCare=ss.filter(s=>!clean(s)).length, fa=window.FA && FA.drugs[d] && FA.drugs[d][V.q==='2026q1'?'q1':'all'];
       const why = top?cautionWhy(top):[];
       const acted = top && FDA_ACTED[top.key] && FDA_ACTED[top.key].iso<=D;
-      const se = top?`<span class="w5">${esc(nm(top))}</span>${careMark(why)}${acted?` <span class="st amber">FDA ${FDA_ACTED[top.key].date}</span>`:''}`:`<span class="mute3">${V.q?'None found':'No FAERS file yet'}</span>`;
-      h+=`<tr class="click${V.R.some(r=>r.drug===d&&r.cls===1)?' today':''}" data-d="${d}" tabindex="0"><td class="k">${cap(d)}</td><td>${recallCell(d,V)}</td><td class="se">${se}</td><td class="num w6">${top?'≥ '+top.x+'×':''}</td><td>${nextStep(d,V)}</td></tr>`;
+      const noClear = !top && ss.length ? `<a class="mute f13" href="#signals/${esc(ss[0].key)}" title="Every row for this drug has a read-with-care mark">No clear item · ${nCare} to read with care</a>` : '';
+      const se = top?`<span class="w5">${esc(nm(top))}</span>${careMark(why)}${acted?` <span class="st amber">FDA ${FDA_ACTED[top.key].date}</span>`:''}`
+        : noClear || `<span class="mute3">${!V.q?'No FAERS file yet':fa&&fa.n<100?`Too few reports (${fmt(fa.n)})`:'None found'}</span>`;
+      const showX = top && clean(top);   // never a ≥ N× next to a marked row
+      h+=`<tr class="click${V.R.some(r=>r.drug===d&&r.cls===1)?' today':''}" data-d="${esc(d)}" tabindex="0"><td class="k">${cap(d)}</td><td>${recallCell(d,V)}</td><td class="se">${se}</td><td class="num w6">${showX?'≥ '+top.x+'×':''}</td><td>${nextStep(d,V)}</td></tr>`;
     });
   });
   $('mx').innerHTML=h;
-  $('mx').querySelectorAll('tr.click').forEach(tr=>{ const go=()=>{location.hash='#drug/'+tr.dataset.d}; tr.onclick=go; tr.onkeydown=e=>{if(e.key==='Enter')go()}; });
-  $('hl').innerHTML = sum.H.map(x=>`<a class="hl" href="${x.href}"><span class="lab" title="Rule ${x.id}">${esc(x.lab)}</span><span class="val ${x.tone==='amber'?'tx-amber':''}">${esc(String(x.val))}</span><span class="sub">${esc(x.sub)}</span></a>`).join('')
+  $('mx').querySelectorAll('tr.click').forEach(tr=>{ const go=()=>{location.hash='#drug/'+tr.dataset.d}; tr.onclick=e=>{ if(!e.target.closest('a')) go(); }; tr.onkeydown=e=>{if(e.key==='Enter')go()}; });
+  $('hl').innerHTML = sum.H.map(x=>`<a class="hl" href="${esc(x.href)}"><span class="lab" title="Rule ${x.id}">${esc(x.lab)}</span><span class="val ${x.tone==='amber'?'tx-amber':''}">${esc(String(x.val))}</span><span class="sub">${esc(x.sub)}</span></a>`).join('')
     + (V.past ? '<p class="f12 mute3" style="padding:8px 16px 0">One-company share: today only</p>' : '');
   const ac=$('age-chip');
   ac.innerHTML = sum.lastLoad ? `${sum.overdue.length?'▲ ':''}Newest data pull ${dmy(sum.lastLoad)} · ${sum.age} d` : 'No data pull yet';
@@ -1106,7 +1150,7 @@ function qbar(kind, total, ids){
 function rRow(r, sel){
   const un = URGENT.recalls.includes(r.id) && !READ.has(r.id);
   const state = CASE_DONE[r.id] ? '<span class="tx-green f12 w5">✓ Closed</span>' : DECIDED[r.id] ? `<span class="f12 w5">${esc(DECIDED[r.id].d)}</span>` : '<span class="f12 mute3">Open</span>';
-  return `<a class="row${sel?' sel':''}${un?' unread':''}" href="#recalls/${r.id}"><span class="dot${un?'':' off'}" aria-label="${un?'Unread':''}"></span><span class="nm">${esc(r.short)}</span><span class="rt">${stc(r.cls)}${state}</span><span class="ds">${esc(r.why)}</span></a>`;
+  return `<a class="row${sel?' sel':''}${un?' unread':''}" href="#recalls/${esc(r.id)}"><span class="dot${un?'':' off'}" aria-label="${un?'Unread':''}"></span><span class="nm">${esc(r.short)}</span><span class="rt">${stc(r.cls)}${state}</span><span class="ds">${esc(r.why)}</span></a>`;
 }
 function renderRecalls(id){
   const ids=R.map(r=>r.id);
@@ -1116,23 +1160,23 @@ function renderRecalls(id){
   [1,2,3].forEach(c=>{ if(rf!=='all'&&rf!==String(c)) return; const rs=R.filter(r=>r.cls===c); h+=`<div class="grp">${CLS[c].sh} ${CLS[c].n}<span class="n">${rs.length} · ${CLS[c].due}</span></div>`+rs.map(r=>rRow(r,r.id===id)).join(''); });
   $('r-list').innerHTML=h;
   const r = R.find(x=>x.id===id);
-  if(!r){ const nx=unread('recalls')[0]||R[0].id; $('r-detail').innerHTML=`<div class="empty"><span class="f16 w6" style="color:var(--ink)">Select a recall</span><span class="f13">${unread('recalls').length} unread</span><a class="btn pri" href="#recalls/${nx}">Open ${unread('recalls').length?'first unread':'first'}</a></div>`; return; }
+  if(!r){ const nx=unread('recalls')[0]||R[0].id; $('r-detail').innerHTML=`<div class="empty"><span class="f16 w6" style="color:var(--ink)">Select a recall</span><span class="f13">${unread('recalls').length} unread</span><a class="btn pri" href="#recalls/${esc(nx)}">Open ${unread('recalls').length?'first unread':'first'}</a></div>`; return; }
   const d = DECIDED[r.id];
   $('r-detail').innerHTML = `
     <div class="dhead">${stc(r.cls)}<span class="st ${CLS[r.cls].tone==='plain'?'plain':CLS[r.cls].tone}">${CLS[r.cls].due}</span><span class="case">${CASE_DONE[r.id]?'✓ Closed '+CASE_DONE[r.id]+' <span class="ex">Example</span>':d?'Decided: '+esc(d.d):'Open'}</span></div>
     <h2 class="dtitle">${esc(r.short)}</h2>
-    <p class="f13 mute">${r.id} · ${esc(r.firm)}</p>
+    <p class="f13 mute">${esc(r.id)} · ${esc(r.firm)}</p>
     <div class="sec"><div class="hd">${q('fda-record','FDA record')}<h3>FDA record</h3><span class="aside f12"><a href="${fdaRecall(r.id)}" target="_blank" rel="noopener">Source ↗</a></span></div>
       <dl class="facts"><dt>Problem</dt><dd>${esc(r.why)}</dd><dt>Product</dt><dd>${esc(r.product)}</dd><dt>Reason</dt><dd>${esc(r.reason)}</dd><dt>Started</dt><dd>${dmy(r.start)} ${r.start.slice(0,4)}</dd><dt>Reported</dt><dd>${dmy(r.report)} ${r.report.slice(0,4)}</dd><dt>Quantity</dt><dd>${esc(r.qty)}</dd><dt>FDA status</dt><dd>${esc(r.status)}</dd></dl></div>
     <div class="sec"><div class="hd">${q('match','formulary match')}<h3>Formulary match</h3></div>
       <div class="box"><p class="w5">${r.matched} product · ${cap(r.drug)} · ${GLP1.includes(r.drug)?'GLP-1':'Opioid'}</p><p class="f12 mute3" style="margin:2px 0 12px">Confirm strength, form, lot</p>
-      <div class="decide" role="group" aria-label="Decision">${q('decision','decision')}${['Affects stock','No match',"Can't tell yet"].map(b=>`<button class="btn" data-dec="${r.id}" aria-pressed="${!!(d&&d.d===b)}">${b}</button>`).join('')}</div></div></div>
+      <div class="decide" role="group" aria-label="Decision">${q('decision','decision')}${['Affects stock','No match',"Can't tell yet"].map(b=>`<button class="btn" data-dec="${esc(r.id)}" aria-pressed="${!!(d&&d.d===b)}">${b}</button>`).join('')}</div></div></div>
     <div class="sec"><div class="hd">${q('checklist','checklist')}<h3>Checklist</h3>${CASE_DONE[r.id]?'<span class="ex">Example</span>':''}</div>
       <ol class="steps">${['Pulled','Units told','Replaced','Returned'].map(s=>`<li class="${CASE_DONE[r.id]?'done':''}"><b>${CASE_DONE[r.id]?'✓ ':''}${s}</b><span>${CASE_DONE[r.id]?'25 Nov':'Not done'}</span></li>`).join('')}</ol></div>`;
 }
 function sRow(s, sel){
   const un = URGENT.signals.includes(s.key) && !READ.has(s.key);
-  return `<a class="row${sel?' sel':''}${un?' unread':''}" href="#signals/${s.key}"><span class="dot${un?'':' off'}"></span><span class="nm">${esc(nm(s))}</span><span class="rt"><b>≥ ${s.x}×</b><span class="f12 mute3">${fmt(s.n)} reports</span></span><span class="ds">${cap(s.drug)}${cautionWhy(s).length?' · <span class="mute3">Read with care</span>':''}${DECIDED[s.key]?' · '+esc(DECIDED[s.key].d):''}</span></a>`;
+  return `<a class="row${sel?' sel':''}${un?' unread':''}" href="#signals/${esc(s.key)}"><span class="dot${un?'':' off'}"></span><span class="nm">${esc(nm(s))}</span><span class="rt"><b>≥ ${s.x}×</b><span class="f12 mute3">${fmt(s.n)} reports</span></span><span class="ds">${cap(s.drug)}${cautionWhy(s).length?' · <span class="mute3">Read with care</span>':''}${DECIDED[s.key]?' · '+esc(DECIDED[s.key].d):''}</span></a>`;
 }
 function renderSignals(key){
   const ids=S.map(s=>s.key);
@@ -1141,12 +1185,12 @@ function renderSignals(key){
   const acted=S.filter(s=>FDA_ACTED[s.key]), rest=S.filter(s=>!FDA_ACTED[s.key]);
   $('s-list').innerHTML = `<div class="grp"><span style="color:var(--amber-mark)">▲</span> FDA action<span class="n">${acted.length} · Due 26 Dec</span></div>${acted.map(s=>sRow(s,s.key===key)).join('')}<div class="grp">Quarterly review<span class="n">${rest.length} · Due 26 Dec</span></div>${rest.map(s=>sRow(s,s.key===key)).join('')}`;
   const s = S.find(x=>x.key===key);
-  if(!s){ const nx=unread('signals')[0]||S[0].key; $('s-detail').innerHTML=`<div class="empty"><span class="f16 w6" style="color:var(--ink)">Select a side effect</span><span class="f13">${unread('signals').length} unread</span><a class="btn pri" href="#signals/${nx}">Open ${unread('signals').length?'first unread':'first'}</a></div>`; return; }
+  if(!s){ const nx=unread('signals')[0]||S[0].key; $('s-detail').innerHTML=`<div class="empty"><span class="f16 w6" style="color:var(--ink)">Select a side effect</span><span class="f13">${unread('signals').length} unread</span><a class="btn pri" href="#signals/${esc(nx)}">Open ${unread('signals').length?'first unread':'first'}</a></div>`; return; }
   const why = cautionWhy(s), f = FDA_ACTED[s.key], d = DECIDED[s.key];
   $('s-detail').innerHTML = `
     <div class="dhead">${f?`<span class="st amber">▲ ${f.what} · ${f.date}</span>`:'<span class="st plain">Quarterly review</span>'}<span class="case">${d?'Decided: '+esc(d.d):'Open'}</span></div>
     <h2 class="dtitle">${esc(nm(s))}</h2>
-    <p class="f13 mute">${esc(s.rx)} · ${cap(s.drug)}${f?' · '+esc(f.label)+(f.src?` · <a href="${f.src}" target="_blank" rel="noopener">FDA notice ↗</a>`:' · <span class="ex">Source link to add</span>'):''}</p>
+    <p class="f13 mute">${esc(s.rx)} · ${cap(s.drug)}${f?' · '+esc(f.label)+(f.src?` · <a href="${esc(f.src)}" target="_blank" rel="noopener">FDA notice ↗</a>`:' · <span class="ex">Source link to add</span>'):''}</p>
     <div class="figs"><div><b>≥ ${s.x}×</b><span>More than expected</span></div><div><b>${fmt(s.n)}</b><span>FDA reports</span></div><div><b>${s.share}%</b><span>Top company share</span></div><div><b>Jan–Jun</b><span>2026 reports</span></div></div>
     ${window.signalOverTime?signalOverTime(s.key):''}
     <div class="sec"><div class="hd">${q('label-check','label check')}<h3>Label check</h3><span class="aside f12"><a href="${dmSearch(s.drug)}" target="_blank" rel="noopener">Labels ↗</a></span></div>
@@ -1154,11 +1198,11 @@ function renderSignals(key){
     <div class="sec"><div class="hd">${q('caution','read with care')}<h3>Read with care</h3><span class="aside"><span class="st plain">${why.length} of 3</span></span></div>
       <div class="cks"><div><b class="${s.share>=50?'tx-amber':'tx-green'}">${s.share>=50?'▲':'✓'} ${s.share}%</b><span class="f12 mute">One company</span></div><div><b class="${s.few?'tx-amber':'tx-green'}">${s.few?'▲ Few':'✓ '+fmt(s.n)}</b><span class="f12 mute">Report count</span></div><div><b class="${ILLNESS.includes(s.key)?'tx-amber':'tx-green'}">${ILLNESS.includes(s.key)?'▲ Possible':'✓ Not flagged'}</b><span class="f12 mute">Illness treated <span class="ex">Reviewer mark</span></span></div></div></div>
     <div class="sec"><div class="hd">${q('decision','decision')}<h3>Decision</h3><span class="aside f12 mute3">Due 26 Dec</span></div>
-      <div class="decide" role="group" aria-label="Decision">${['No action','Watch','To committee'].map(b=>`<button class="btn" data-dec="${s.key}" aria-pressed="${!!(d&&d.d===b)}">${b}</button>`).join('')}</div></div>`;
+      <div class="decide" role="group" aria-label="Decision">${['No action','Watch','To committee'].map(b=>`<button class="btn" data-dec="${esc(s.key)}" aria-pressed="${!!(d&&d.d===b)}">${b}</button>`).join('')}</div></div>`;
 }
 document.addEventListener('click', e=>{
   const b=e.target.closest('[data-dec]');
-  if(b){ DECIDED[b.dataset.dec]={d:b.textContent, day:TODAY}; store.set('decided',DECIDED); route(); toast(`Reviewed · ${b.textContent}`); return; }
+  if(b){ DECIDED[b.dataset.dec]={d:b.textContent, day:TODAY}; store.set('decided',DECIDED); route(); toast(IN_APP ? `Practice · ${b.textContent} · kept in this browser` : `Reviewed · ${b.textContent}`); return; }
   const f=e.target.closest('[data-rf]'); if(f){ rf=f.dataset.rf; route(); return; }
   const a=e.target.closest('[data-allread]'); if(a){ URGENT[a.dataset.allread].forEach(id=>READ.add(id)); store.set('read',[...READ]); badges(); route(); }
 });
@@ -1174,55 +1218,57 @@ function renderReport(){
   const ids=[...R.map(r=>r.id),...S.map(s=>s.key)];
   $('rep-r').innerHTML = `<span>Active · US</span><b>126</b><span>On formulary</span><b>${R.length}</b>${[1,2,3].map(c=>`<span>${stc(c)}</span><b>${R.filter(r=>r.cls===c).length}</b>`).join('')}<span>Decided</span><b>${R.filter(r=>DECIDED[r.id]||CASE_DONE[r.id]).length} / ${R.length}</b><span>Past due</span><b>0</b>`;
   $('rep-s').innerHTML = `<span>For review</span><b>${S.length}</b><span>FDA action</span><b>${S.filter(s=>FDA_ACTED[s.key]).length}</b><span>One company ≥ 50%</span><b>${S.filter(s=>s.share>=50).length}</b><span>Few reports</span><b>${S.filter(s=>s.few).length}</b><span>To committee</span><b>${S.filter(s=>DECIDED[s.key]&&DECIDED[s.key].d==='To committee').length}</b><span>Past due</span><b>0</b>`;
-  const m = [...R.filter(r=>r.cls===1).map(r=>[r.short+' · '+r.why, stc(1), `<a href="${fdaRecall(r.id)}" target="_blank" rel="noopener">${r.id} ↗</a>`]), [nm(S.find(s=>s.key===NAION))+' · semaglutide', '<span class="st amber">▲ FDA action</span>', 'FDA reports Jan–Jun 2026 · 3 labels searched']];
+  const m = [...R.filter(r=>r.cls===1).map(r=>[r.short+' · '+r.why, stc(1), `<a href="${fdaRecall(r.id)}" target="_blank" rel="noopener">${esc(r.id)} ↗</a>`]), [nm(S.find(s=>s.key===NAION))+' · semaglutide', '<span class="st amber">▲ FDA action</span>', 'FDA reports Jan–Jun 2026 · 3 labels searched']];
   $('minutes').innerHTML = m.map(x=>`<tr><td class="k">${esc(x[0])}</td><td>${x[1]}</td><td class="f13">${x[2]}</td></tr>`).join('');
 }
 function renderDrug(d){
   $('dlist').innerHTML = DRUGS.map(x=>`<option value="${cap(x)}">`).join('');
-  $('dchips').innerHTML = DRUGS.map(x=>`<button class="btn sm" data-d="${x}" aria-pressed="${x===d}">${cap(x)}</button>`).join('');
+  $('dchips').innerHTML = DRUGS.map(x=>`<button class="btn sm" data-d="${esc(x)}" aria-pressed="${x===d}">${cap(x)}</button>`).join('');
   $('dq').value = d?cap(d):'';
   const ans=$('dans'); if(!d||!DRUGS.includes(d)){ ans.innerHTML=''; return; }
   const rs=R.filter(r=>r.drug===d), ss=S.filter(s=>s.drug===d);
   ans.innerHTML = `<div class="card"><div class="hd"><h2>${cap(d)}</h2><span class="f13 mute">${GLP1.includes(d)?'GLP-1':'Opioid'} · formulary</span><span class="aside">${rs.some(r=>r.cls===1)?'<span class="st red">● Class I recall</span>':rs.length?`<span class="st amber">▲ ${rs.length} recalls</span>`:'<span class="st green">✓ No recall</span>'}<span class="st plain">${ss.length} not on label</span><a class="btn sm" href="${dmSearch(d)}" target="_blank" rel="noopener">Labels ↗</a></span></div>
-    <div class="cols" style="gap:0"><div style="border-right:1px solid var(--line)"><table><thead><tr><th>Recall</th><th>Class</th><th>Problem</th></tr></thead><tbody>${rs.map(r=>`<tr class="click" onclick="location.hash='#recalls/${r.id}'"><td class="k">${esc(r.short)}</td><td>${stc(r.cls)}</td><td class="f13">${esc(r.why)}</td></tr>`).join('')||'<tr><td colspan="3" class="mute3">None</td></tr>'}</tbody></table></div>
-    <div><table><thead><tr><th>Side effect</th><th class="num">≥ N×</th><th class="num">Reports</th></tr></thead><tbody>${ss.map(s=>`<tr class="click" onclick="location.hash='#signals/${s.key}'"><td class="k">${esc(nm(s))}</td><td class="num">≥ ${s.x}×</td><td class="num">${fmt(s.n)}</td></tr>`).join('')||'<tr><td colspan="3" class="mute3">None found</td></tr>'}</tbody></table></div></div></div>${window.drugOverTime?drugOverTime(d):''}`;
+    <div class="cols" style="gap:0"><div style="border-right:1px solid var(--line)"><table><thead><tr><th>Recall</th><th>Class</th><th>Problem</th></tr></thead><tbody>${rs.map(r=>`<tr class="click" data-href="#recalls/${esc(r.id)}" tabindex="0"><td class="k">${esc(r.short)}</td><td>${stc(r.cls)}</td><td class="f13">${esc(r.why)}</td></tr>`).join('')||'<tr><td colspan="3" class="mute3">None</td></tr>'}</tbody></table></div>
+    <div><table><thead><tr><th>Side effect</th><th class="num">≥ N×</th><th class="num">Reports</th></tr></thead><tbody>${ss.map(s=>`<tr class="click" data-href="#signals/${esc(s.key)}" tabindex="0"><td class="k">${esc(nm(s))}</td><td class="num">≥ ${s.x}×</td><td class="num">${fmt(s.n)}</td></tr>`).join('')||'<tr><td colspan="3" class="mute3">None found</td></tr>'}</tbody></table></div></div></div>${window.drugOverTime?drugOverTime(d):''}`;
   if(window.wireDrugOverTime) wireDrugOverTime(d);
 }
 document.addEventListener('click', e=>{ const b=e.target.closest('#dchips [data-d]'); if(b) location.hash='#drug/'+b.dataset.d; });
 document.getElementById('dq').addEventListener('change', e=>{ const v=e.target.value.trim().toLowerCase(); if(DRUGS.includes(v)) location.hash='#drug/'+v; });
 function renderSources(){
   const o=SOURCES.filter(s=>days(s.last,TODAY)>s.cycleD).length; $('src-over').innerHTML = o?`<span class="st amber">▲ ${o} of ${SOURCES.length} overdue</span>`:'<span class="st green">✓ All within cycle</span>';
-  $('src').innerHTML = SOURCES.map(s=>{ const a=days(s.last,TODAY), late=a>s.cycleD; return `<tr><td class="k">${s.name}</td><td class="f13 mute">${s.pub}</td><td class="f13">${s.gives}</td><td>${s.cycle}</td><td class="f13">${s.newest}</td><td>${dmy(s.last)}</td><td>${late?`<span class="st amber">▲ Overdue · ${a} d</span>`:`<span class="st green">✓ Within cycle</span> <span class="f12 mute3">${a} d</span>`} <a class="f12" href="${s.url}" target="_blank" rel="noopener">Site ↗</a></td></tr>`; }).join('');
+  $('src').innerHTML = SOURCES.map(s=>{ const a=days(s.last,TODAY), late=a>s.cycleD; return `<tr><td class="k">${s.name}</td><td class="f13 mute">${s.pub}</td><td class="f13">${s.gives}</td><td>${s.cycle}</td><td class="f13">${s.newest}</td><td>${dmy(s.last)}</td><td>${late?`<span class="st amber">▲ Overdue · ${a} d</span>`:`<span class="st green">✓ Within cycle</span> <span class="f12 mute3">${a} d</span>`} <a class="f12" href="${esc(s.url)}" target="_blank" rel="noopener">Site ↗</a></td></tr>`; }).join('');
 }
 
 /* =================== COST =================== */
 let sortBy='cost', lf='all';
 const costliest = l => l.pipes.slice().sort((a,b)=>b.cs-a.cs)[0];
 function renderCost(){
-  const last=LOADS[LOADS.length-1], tot=LOADS.reduce((a,l)=>a+l.cs,0), top=LOADS.slice().sort((a,b)=>b.cs-a.cs)[0];
-  const runs=LOADS.flatMap(l=>l.pipes), nothing=runs.filter(p=>!p.wrote), pt=pipeTotals(), topInc=pt.find(p=>p.type!==FULL), RATE=1.53;
-  $('ctiles').innerHTML = costTiles(LOADS, false);
+  const LDS=loadsTo(ASOF), tot=LDS.reduce((a,l)=>a+l.cs,0);
+  const runs=LDS.flatMap(l=>l.pipes), nothing=runs.filter(p=>!p.wrote), pt=pipeTotals(ASOF);
+  $('ctiles').innerHTML = costTiles(LDS, ASOF!==TODAY);
   const ALL=window.PROJECT_COMPUTE, at=ALL.parts.reduce((a,p)=>a+p.cs,0);
   const pipeShare = Math.round(ALL.parts[0].cs/at*100);
-  $('call').innerHTML = `<div title="${ALL.days} days · all sources"><span class="l">Total</span><b>${V(at)}</b><span class="s">Pipelines only ${pipeShare}% of it</span></div>`+ALL.parts.map(p=>`<div title="${p.sub}"><span class="l">${p.label}</span><b>${V(p.cs)}</b><span class="s">${Math.round(p.cs/at*100)}% of total</span></div>`).join('');
+  $('call').innerHTML = `<div title="${ALL.days} days · all sources"><span class="l">Total</span><b>${V(at)}</b><span class="s">Pipelines only ${pipeShare}% of it</span></div>`+ALL.parts.map(p=>`<div title="${esc(p.sub)}"><span class="l">${p.label}</span><b>${V(p.cs)}</b><span class="s">${Math.round(p.cs/at*100)}% of total</span></div>`).join('');
   $('loads-unit').textContent = unitUsd() ? '$' : 'Compute-s'; $('pipes-unit').textContent = unitUsd() ? 'Total $' : 'Total compute-s';
+  if($('pipes-col')) $('pipes-col').textContent = unitUsd() ? '$' : 'Compute-s';
+  if($('cday-unit')) $('cday-unit').textContent = (unitUsd() ? '$' : 'Compute-s')+' by stage · estimate';   // Q5-10
   document.querySelectorAll('[data-unit]').forEach(b=>{ b.setAttribute('aria-pressed', String((b.dataset.unit==='usd')===unitUsd())); b.onclick=()=>{ store.set('unit', b.dataset.unit); renderCost(); }; });
   renderAI();
-  let L = LOADS.filter(l=>lf==='all'||(lf==='new'?l.new:!l.new));
+  let L = LDS.filter(l=>lf==='all'||(lf==='new'?l.new:!l.new));
   L = L.slice().sort(sortBy==='cost'?(a,b)=>b.cs-a.cs:(a,b)=>b.start.localeCompare(a.start));
-  const max = Math.max(...LOADS.map(l=>l.cs)), top3 = LOADS.slice().sort((a,b)=>b.cs-a.cs).slice(0,3).map(l=>l.id);
+  const max = Math.max(1,...LDS.map(l=>l.cs)), top3 = LDS.slice().sort((a,b)=>b.cs-a.cs).slice(0,3).map(l=>l.id);
   $('loads-n').textContent = L.length;
-  $('loads').innerHTML = L.map(l=>{ const c=costliest(l); return `<tr class="click cost" data-load="${l.id}" tabindex="0">
+  $('loads').innerHTML = L.map(l=>{ const c=costliest(l); return `<tr class="click cost" data-load="${esc(l.id)}" tabindex="0">
     <td class="k nw" style="white-space:nowrap">${dmy(l.day)} <span class="mute3 w5">${l.start.slice(11)}</span>${top3.includes(l.id)?' <span class="st amber">▲ Top cost</span>':''}</td>
     <td class="f13">${l.new?esc(l.trigger.replace(/ \(.*\)/,'')):'<span class="mute">By hand</span>'}</td>
     <td class="num">${l.n}${l.failed?` <span class="tx-red f12">· ${l.failed} failed</span>`:''}</td>
-    <td class="f13">${c.type!==FULL?`<span style="color:var(--t4)" title="${c.type}">↻</span> `:''}${esc(c.name)}</td>
+    <td class="f13">${c.type!==FULL?`<span style="color:var(--t4)" title="${esc(c.type)}">↻</span> `:''}${esc(c.name)}</td>
     <td><div class="costcell"><span class="w6">${VS(l.cs)}</span><span class="meter"><i style="width:${(l.cs/max*100).toFixed(1)}%"></i></span></div></td>
-    <td><button class="mapbtn" data-map="${l.id}" aria-label="Open pipeline map"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8M16 7.5l-3 8"/></svg></button></td></tr>`; }).join('');
-  const pmax = pt[0].cs;
+    <td><button class="mapbtn" data-map="${esc(l.id)}" aria-label="Open pipeline map"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8M16 7.5l-3 8"/></svg></button></td></tr>`; }).join('');
+  const pmax = pt.length ? pt[0].cs : 1;
   $('pipes').innerHTML = pt.map(p=>`<tr><td class="f13 k">${esc(p.name)}</td><td>${typeTag(p.type)}</td><td class="num">${p.runs}</td><td><div class="costcell"><span class="w6">${VS(p.cs)}</span><span class="meter" style="width:70px"><i style="width:${(p.cs/pmax*100).toFixed(1)}%"></i></span></div></td></tr>`).join('');
   const sk=nothing.reduce((a,p)=>a+p.cs,0);
-  $('savings').innerHTML = `<span>Runs that skipped writing</span><b>${nothing.length} · ≈ ${VS(sk)}</b><span>Change-aware share of runs</span><b>${runs.filter(p=>p.type!==FULL).length} / ${runs.length}</b><span>Month, rewrite everything <span class="ex">Model</span></span><b>≈ ${VS(43000)}</b><span>Month, write only changes <span class="ex">Model</span></span><b class="tx-green">≈ ${VS(24500)} · −43%</b>`;
+  $('savings').innerHTML = `<span>Failed · no-change runs</span><b>${runs.filter(p=>!p.ok).length} · ${runs.filter(p=>p.ok&&!p.wrote).length} · ${V(sk)}</b><span>Change-aware share of runs</span><b>${runs.filter(p=>p.type!==FULL).length} / ${runs.length}</b><span>Month, rewrite everything <span class="ex">Model</span></span><b>${V(43000)}</b><span>Month, write only changes <span class="ex">Model</span></span><b class="tx-green">${V(24500)} · −43%</b>`;
   renderRate(tot);
   document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sort===sortBy)));
   document.querySelectorAll('[data-lf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lf===lf)));
@@ -1258,25 +1304,38 @@ function mapSvg(l){
 function renderRate(tot){
   const r=$('rate'); if(!r) return;
   if(document.activeElement!==r) r.value = rateSet() ? store.get('rateHr','') : RATE_DEFAULT.toFixed(2);
-  $('rate-tag').innerHTML = rateSet() ? '<span class="st green">✓ Contract rate</span>' : '<span class="st amber">▲ Placeholder rate</span>';
-  $('rate-note').textContent = rateSet() ? `1 compute-hour = 3,600 compute-s` : 'Cloud floor · not a Foundry price';
+  // Q5-11: a typed rate is not a confirmed contract rate
+  $('rate-tag').innerHTML = rateSet() ? '<span class="st plain">Typed rate · not confirmed</span>' : '<span class="st amber">▲ Placeholder rate</span>';
+  if(!r.dataset.bad) $('rate-note').textContent = rateSet() ? `1 compute-hour = 3,600 compute-s` : 'Cloud floor · not a Foundry price';
   const span = Math.max(1, days('2026-11-04', ASOF) + 1);
-  $('rb-tot').innerHTML = `≈ ${usdOf(tot)} so far`; $('rb-tot-s').textContent = `≈ ${usdOf(tot / span * 30)} a month at this pace · ≈ ${fmt(tot)} compute-s`;
-  r.oninput = () => { const v=parseFloat(r.value); store.set('rateHr', v>0 ? String(v) : ''); renderCost(); };
-  $('rate-reset').onclick = () => { store.set('rateHr',''); r.blur(); renderCost(); r.value = RATE_DEFAULT.toFixed(2); };
+  if(tot==null){ $('rb-tot').textContent = 'No loads yet'; $('rb-tot-s').textContent = 'First load 4 Nov 2026'; }
+  else { $('rb-tot').innerHTML = `≈ ${usdOf(tot)} so far`; $('rb-tot-s').textContent = `4 Nov – ${dmy(ASOF)} · ≈ ${usdOf(tot / span * 30)} a month at this pace · ≈ ${fmt(tot)} compute-s`; }
+  // N-02: typing only checks and warns; the rate is saved on blur or Enter, and only when valid
+  const check = () => { const p=window.parseRate(r.value);
+    if(p.ok || p.empty){ delete r.dataset.bad; r.removeAttribute('aria-invalid'); $('rate-note').textContent = p.empty ? 'Empty · uses $0.05' : 'Press Enter to use $'+p.v+' per compute-hour'; }
+    else { r.dataset.bad='1'; r.setAttribute('aria-invalid','true'); $('rate-note').textContent=p.msg+' · not saved'; }
+    return p; };
+  r.oninput = () => { check(); };
+  r.onchange = () => { const p=check(); if(p.empty){ store.set('rateHr',''); } else if(p.ok){ store.set('rateHr', String(p.v)); } else return; delete r.dataset.bad; renderCost(); };
+  r.onkeydown = e => { if(e.key==='Enter') r.blur(); };
+  $('rate-reset').onclick = () => { store.set('rateHr',''); delete r.dataset.bad; r.removeAttribute('aria-invalid'); r.blur(); renderCost(); r.value = RATE_DEFAULT.toFixed(2); };
 }
 function renderAI(){
-  const A=window.AI_READER; if(!A||!$('ai-tiles')) return;
+  const A0=window.AI_READER; if(!A0||!$('ai-tiles')) return;
+  const runsD=A0.runs.filter(r=>!r.day || r.day<=ASOF);
+  if($('ai-runs')) $('ai-runs').textContent = runsD.length+' run'+(runsD.length===1?'':'s');
+  if(!runsD.length){ $('ai-tiles').innerHTML = `<div style="grid-column:1/-1;padding:16px"><b>No AI reader runs by ${dmy(ASOF)}</b></div>`; return; }
+  const A = ASOF===TODAY ? A0 : {...A0, runs:runsD, totals:{...A0.totals, runs:runsD.length, cs:runsD.reduce((a,r)=>a+r.cs,0), share:(()=>{ const t=loadsTo(ASOF).reduce((a,l)=>a+l.cs,0); return t ? runsD.reduce((a,r)=>a+r.cs,0)/t : 0; })()}};
   const fresh=A.runs.filter(r=>r.cached===false), cached=A.runs.filter(r=>r.cached===true);
   const avg=a=>a.reduce((x,r)=>x+r.cs,0)/(a.length||1);
-  const tok=A.runs.reduce((a,r)=>a+(r.tokensIn||0)+(r.tokensOut||0),0), MODEL_CS=2310, tot=LOADS.reduce((a,l)=>a+l.cs,0);
+  const tok=A.runs.reduce((a,r)=>a+(r.tokensIn||0)+(r.tokensOut||0),0), MODEL_CS=ASOF===TODAY?2310:Math.round(2310*fresh.length/Math.max(1,A0.runs.filter(r=>r.cached===false).length)), tot=loadsTo(ASOF).reduce((a,l)=>a+l.cs,0);
   const usd=cs=>` · ≈ ${usdOf(cs)}`;
   $('ai-tiles').innerHTML = `
     <div title="AIP · prompt p2 · 21 label sections"><span class="l">Model</span><b class="f16" style="line-height:32px">Claude Sonnet 5.5</b><span class="s">Reads label sections</span></div>
-    <div title="${A.totals.runs} runs, job seconds × 1.53"><span class="l">Pipeline runs</span><b>${V(A.totals.cs)}</b><span class="s">${Math.round(A.totals.share*100)}% of pipeline cost</span></div>
+    <div title="${A.totals.runs} runs, job seconds × ${JOB_RATE}"><span class="l">Pipeline runs</span><b>${V(A.totals.cs)}</b><span class="s">${Math.round(A.totals.share*100)}% of pipeline cost</span></div>
     <div title="${Math.round(tok/1000)}k tokens · AIP, 30 days to 9 Nov"><span class="l">Model tokens</span><b>${V(MODEL_CS)}</b><span class="s">${fresh.length} fresh runs only</span></div>
     <div><span class="l">AI reader total</span><b>${V(A.totals.cs+MODEL_CS)}</b><span class="s">${Math.round((A.totals.cs+MODEL_CS)/(tot+MODEL_CS)*100)}% of all, with model</span></div>
-    <div title="${fmt(avg(cached))} cached vs ${fmt(avg(fresh))} fresh compute-s per run"><span class="l">Cache saving</span><b class="tx-green">−${Math.round((1-avg(cached)/avg(fresh))*100)}%</b><span class="s">per cached run · 0 tokens</span></div>`;
+    <div title="${fmt(avg(cached))} cached vs ${fmt(avg(fresh))} fresh compute-s per run"><span class="l">Cache saving</span><b class="tx-green">${cached.length&&fresh.length?'−'+Math.round((1-avg(cached)/avg(fresh))*100)+'%':'–'}</b><span class="s">per cached run · no model calls</span></div>`;
   $('ai-runs').onclick=openAI;
 }
 function openAI(){
@@ -1289,7 +1348,7 @@ function openAI(){
         <p class="f12 mute3" style="padding:8px 16px">Test: gold set F1 ≥ 0.85 · drop ≤ 0.05 · grounded quotes ≥ 0.95</p></div>
       <p class="f12 mute3">Pipeline compute-s: estimate from job seconds. Model compute-s: AIP Resource Management, 30 d to 9 Nov. Tokens: measured per fresh run.</p>
     </div>`;
-  $('drawer').hidden=false; $('scrim').hidden=false; $('dx').onclick=closeDrawer;
+  focusOpen(); $('drawer').hidden=false; $('scrim').hidden=false; $('dx').onclick=closeDrawer; $('dx').focus();
 }
 function openLoad(id){
   const l = LOADS.find(x=>x.id===id); if(!l) return;
@@ -1303,12 +1362,12 @@ function openLoad(id){
         <table><thead><tr><th>Pipeline</th><th>Type</th><th class="num">Seconds</th><th class="num">Compute-s</th><th class="num">$</th><th class="num">Share</th><th>Result</th></tr></thead><tbody>
         ${l.pipes.slice().sort((a,b)=>b.cs-a.cs).map(p=>`<tr><td class="k f13">${esc(p.name)}</td><td>${typeTag(p.type)}</td><td class="num">${fmt(p.s)}</td><td class="num w6">${fmt(p.cs)}</td><td class="num">${usdOf(p.cs)}</td><td class="num">${Math.round(p.cs/l.cs*100)}%</td><td>${!p.ok?'<span class="st red">● Failed</span>':p.wrote?'<span class="st green">✓ Wrote</span>':'<span class="st plain">No change</span>'}</td></tr>`).join('')}
         </tbody></table></div>
-      <p class="f12 mute3">Build ${l.id}… · estimate = job seconds × 1.53 (one rate, D070) · $ at ${fmtUsd(rateHr())} per compute-hour${rateSet()?'':' (placeholder)'}</p>
+      <p class="f12 mute3">Build ${esc(l.id)}… · estimate = job seconds × ${JOB_RATE} (one rate, D070) · $ at ${fmtUsd(rateHr())} per compute-hour${rateSet()?'':' (placeholder)'}</p>
     </div>`;
-  $('drawer').hidden=false; $('scrim').hidden=false;
-  $('dx').onclick=()=>{ history.replaceState(null,'','#cost'); closeDrawer(); };
+  focusOpen(); $('drawer').hidden=false; $('scrim').hidden=false; $('dx').focus();
+  $('dx').onclick=()=>{ history.replaceState(null,'','#cost'); navEvt(); closeDrawer(); };
 }
-function closeDrawer(){ $('drawer').hidden=true; $('scrim').hidden=true; if(location.hash.startsWith('#cost/load/')) history.replaceState(null,'','#cost'); }
+function closeDrawer(){ const was=!$('drawer').hidden; $('drawer').hidden=true; if($('modal').hidden) $('scrim').hidden=true; if(location.hash.startsWith('#cost/load/')){ history.replaceState(null,'','#cost'); navEvt(); } if(was) focusBack(); }
 $('scrim').onclick=()=>{ closeDrawer(); closeModal(); };
 
 /* =================== ADD DRUG (mock) =================== */
@@ -1328,7 +1387,7 @@ async function rxSuggest(term){
   try{
     const r = await fetch('https://rxnav.nlm.nih.gov/REST/Prescribe/approximateTerm.json?maxEntries=20&option=1&term='+encodeURIComponent(term),{signal:ctl.signal});
     const j = await r.json(); const seen=new Map();
-    for(const c of (j.approximateGroup&&j.approximateGroup.candidate)||[]){ if(c.name && !seen.has(c.rxcui)) seen.set(c.rxcui,{rxcui:c.rxcui,name:c.name,src:'RxNorm'}); }
+    for(const c of (j.approximateGroup&&j.approximateGroup.candidate)||[]){ if(typeof c.name==='string' && /^\d{1,10}$/.test(String(c.rxcui)) && !seen.has(c.rxcui)) seen.set(c.rxcui,{rxcui:String(c.rxcui),name:c.name.slice(0,120),src:'RxNorm'}); }   // R2: id shape checked
     const local=DRUGS.filter(n=>n.startsWith(term.toLowerCase())).map(n=>({rxcui:null,name:n,src:'Formulary'}));
     const live=[...seen.values()].filter(x=>!local.some(l=>l.name===x.name.toLowerCase()));
     return {live:true, items:local.concat(live).slice(0,8)};
@@ -1337,20 +1396,21 @@ async function rxSuggest(term){
   }finally{ clearTimeout(to); }
 }
 async function rxIngredient(rxcui){
+  if(!/^\d{1,10}$/.test(String(rxcui))) return null;
   try{ const j=await (await fetch(`https://rxnav.nlm.nih.gov/REST/rxcui/${rxcui}/related.json?tty=IN`)).json();
     const cp=(j.relatedGroup.conceptGroup||[]).flatMap(g=>g.conceptProperties||[]); return cp[0]||null; }catch(e){ return null; }
 }
 function acRender(){
   const v=$('an').value.trim().toLowerCase();
   $('aclist').innerHTML = acItems.map((it,i)=>{ const on=DRUGS.includes(it.name.toLowerCase());
-    return `<li role="option" id="aco-${i}" data-i="${i}" aria-selected="${i===acIdx}" class="${on?'have':''}"><span>${esc(it.name)}</span><span class="f12 mute3">${on?'✓ On formulary':(it.rxcui?'RxCUI '+it.rxcui:it.src)}</span></li>`; }).join('') || (v.length>=2?'<li class="none">No match</li>':'');
+    return `<li role="option" id="aco-${i}" data-i="${i}" aria-selected="${i===acIdx}" class="${on?'have':''}"><span>${esc(it.name)}</span><span class="f12 mute3">${on?'✓ On formulary':esc(it.rxcui?'RxCUI '+it.rxcui:it.src)}</span></li>`; }).join('') || (v.length>=2?'<li class="none">No match</li>':'');
   $('aclist').hidden = !acItems.length && v.length<2;
   $('an').setAttribute('aria-activedescendant', acIdx>=0?'aco-'+acIdx:'');
 }
 async function acPick(i){
   const it=acItems[i]; if(!it) return; const have=DRUGS.includes(it.name.toLowerCase());
   $('an').value=it.name; $('aclist').hidden=true; $('an').setAttribute('aria-expanded','false'); acSel=null;
-  if(have){ $('apick').innerHTML=`<span class="st green">✓ Already on formulary</span> <a href="#drug/${it.name.toLowerCase()}">Open ${esc(cap(it.name))}</a>`; $('aok').disabled=true; return; }
+  if(have){ $('apick').innerHTML=`<span class="st green">✓ Already on formulary</span> <a href="#drug/${esc(it.name.toLowerCase())}">Open ${cap(it.name)}</a>`; $('aok').disabled=true; return; }
   $('apick').innerHTML='<span class="mute3 f12">Checking RxNorm…</span>';
   const ing = it.rxcui ? await rxIngredient(it.rxcui) : null;
   acSel = ing ? {name:ing.name, rxcui:ing.rxcui} : {name:it.name, rxcui:null};
@@ -1375,7 +1435,7 @@ function openAdd(){
       <ul class="plan" style="margin-top:8px"><li><span>Name check · RxNorm</span><span class="mute">ID + spellings</span></li><li><span>Recalls · openFDA</span><span class="mute">New drug only</span></li><li><span>Labels · DailyMed + AI reader</span><span class="mute">New drug only</span></li><li><span>Products · openFDA</span><span class="mute">New drug only</span></li><li><span>Side-effect reports · FAERS</span><span class="mute">Filter only</span></li></ul></details>
     </div>
     <div class="mf"><span class="f12 mute3" style="margin-right:auto" title="This product uses publicly available data from the U.S. National Library of Medicine (NLM), National Institutes of Health, Department of Health and Human Services; NLM is not responsible for the product and does not endorse or recommend this or any other product.">Names: RxNorm · NLM</span><button class="btn" id="acx">Cancel</button><button class="btn pri" id="aok" disabled>Add drug</button></div>`;
-  $('modal').hidden=false; $('scrim').hidden=false; acItems=[]; acIdx=-1; acSel=null;
+  focusOpen(); $('modal').hidden=false; $('scrim').hidden=false; acItems=[]; acIdx=-1; acSel=null;
   const inp=$('an'); inp.focus();
   inp.oninput=()=>{ clearTimeout(acT); acSel=null; $('aok').disabled=true; $('apick').innerHTML='';
     const v=inp.value.trim(); if(v.length<2){ acItems=[]; acRender(); return; }
@@ -1388,9 +1448,11 @@ function openAdd(){
   $('aclist').onmousedown=e=>{ const li=e.target.closest('li[data-i]'); if(li){ e.preventDefault(); acPick(+li.dataset.i); } };
   $('acx').onclick=closeModal; $('aok').onclick=()=>{ closeModal(); toast(acSel?`Prototype: ${acSel.name} not saved`:'Prototype: drug not added'); };
 }
-function closeModal(){ $('modal').hidden=true; if($('drawer').hidden) $('scrim').hidden=true; }
+function closeModal(){ const was=!$('modal').hidden; $('modal').hidden=true; if($('drawer').hidden) $('scrim').hidden=true; if(was) focusBack(); }
 
 /* =================== HELP =================== */
+// R5-05 / D062: {{name}} tokens in Help text are filled from the data when Help opens (window.HELP_VALS, faers-ui.js)
+function helpFill(t){ return String(t||'').replace(/\{\{(\w+)\}\}/g,(m,k)=>{ try{ const f=window.HELP_VALS&&window.HELP_VALS[k]; return f?esc(String(f())):'–'; }catch(e){ return '–'; } }); }
 function renderHelp(id){
   const qv = ($('hq').value||'').toLowerCase();
   const groups = window.HELP_GROUPS || ['Quick start','Screens','Cost','Sources','FAQ','Glossary'];
@@ -1399,15 +1461,40 @@ function renderHelp(id){
   let keys = Object.keys(HELP).filter(k=>!qv || (HELP[k].t+' '+HELP[k].s+' '+plain(HELP[k].l)).toLowerCase().includes(qv));
   keys.sort((a,b)=>{ const ia=ord.indexOf(a), ib=ord.indexOf(b); return (ia<0?1e4:ia)-(ib<0?1e4:ib); });
   id = id && HELP[id] ? id : (keys[0]||'start');
-  $('hnav').innerHTML = `<div style="padding:0 16px 12px"><button class="btn sm pri" onclick="startTour()">▶ Start tour</button></div>` + groups.map(g=>{ const ks=keys.filter(k=>HELP[k].g===g); return ks.length?`<h4>${g}</h4>`+ks.map(k=>`<a href="#help/${k}" aria-current="${k===id}">${esc(HELP[k].t)}</a>`).join(''):''; }).join('');
+  $('hnav').innerHTML = `<div style="padding:0 16px 12px"><button class="btn sm pri" data-act="tour">▶ Start tour</button></div>` + groups.map(g=>{ const ks=keys.filter(k=>HELP[k].g===g); return ks.length?`<h4>${g}</h4>`+ks.map(k=>`<a href="#help/${esc(k)}" aria-current="${k===id}">${esc(HELP[k].t)}</a>`).join(''):''; }).join('');
   const h = HELP[id];
-  $('hart').innerHTML = `<article class="hg"><p class="grp-l">${h.g}</p><h2>${esc(h.t)}</h2>${h.s?`<p class="mute">${esc(h.s)}</p>`:''}${h.l||''}</article>`;
+  $('hart').innerHTML = `<article class="hg"><p class="grp-l">${esc(h.g)}</p><h2>${esc(h.t)}</h2>${h.s?`<p class="mute">${esc(helpFill(h.s))}</p>`:''}${helpFill(h.l||'')}</article>`;
   $('hart').scrollTop = 0;
 }
 $('hq').addEventListener('input', ()=>renderHelp());
 
+/* =================== fix round 5: delegated actions (no inline handlers; CSP script-src 'self') =================== */
+document.addEventListener('click', e=>{
+  const a=e.target.closest('[data-act]');
+  if(a){ const k=a.dataset.act;
+    if(k==='print') window.print(); else if(k==='today') setAsof(TODAY); else if(k==='tour'){ if(window.startTour) window.startTour(); }
+    else if(k==='zoom'){ const f=a.closest('.hg-fig'); if(f) f.classList.toggle('big'); }
+    return; }
+  const h=e.target.closest('[data-href]'); if(h && !e.target.closest('a,button')) goHash(h.dataset.href);
+});
+document.addEventListener('keydown', e=>{ if(e.key!=='Enter' || !e.target.closest) return; const h=e.target.closest('[data-href]'); if(h && !e.target.closest('a,button')) goHash(h.dataset.href); });
+/* focus: remember the opener of a modal or drawer, keep Tab inside, give focus back on close (QA Q5-16) */
+let focusFrom=null;
+function focusOpen(){ if(!focusFrom) focusFrom=document.activeElement; }
+function focusBack(){ const f=focusFrom; focusFrom=null; if(f && f.isConnected && f.focus) f.focus(); }
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Tab') return;
+  const box = !$('modal').hidden ? $('modal') : !$('drawer').hidden ? $('drawer') : null; if(!box) return;
+  const f=[...box.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,summary,[tabindex="0"]')].filter(x=>x.offsetParent!==null);
+  if(!f.length) return;
+  const first=f[0], last=f[f.length-1];
+  if(!box.contains(document.activeElement)){ e.preventDefault(); first.focus(); }
+  else if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+});
+
 /* =================== toast =================== */
-let tt; function toast(msg, link){ const t=$('toast'); t.innerHTML=esc(msg)+(link?` <a href="${link[1]}">${link[0]}</a>`:''); t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true, 5000); }
+let tt; function toast(msg, link){ const t=$('toast'); t.innerHTML=esc(msg)+(link?` <a href="${esc(link[1])}">${esc(link[0])}</a>`:''); t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true, 5000); }
 
 /* =================== router =================== */
 const SCREENS=['overview','recalls','signals','changes','timeline','drug','report','cost','sources','help'];
@@ -1417,7 +1504,7 @@ function route(){
   closePop();
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id==='s-'+n));
   document.querySelectorAll('[data-nav]').forEach(a=>a.dataset.nav===n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('bar-title').textContent=TITLES[n]; $('bar-q').dataset.h=SCREEN_HELP[n]; $('bar-q').setAttribute('aria-label','About '+TITLES[n]);
+  $('bar-title').textContent = n==='report' ? 'Monthly report · '+new Date(ASOF+'T12:00:00').toLocaleString('en-GB',{month:'short',year:'numeric'}) : TITLES[n];   // Q5-05 $('bar-q').dataset.h=SCREEN_HELP[n]; $('bar-q').setAttribute('aria-label','About '+TITLES[n]);
   $('bar-extra').innerHTML = n==='drug' ? '<button class="btn sm pri" id="addbtn">+ Add drug</button>' : '';
   if($('addbtn')) $('addbtn').onclick=openAdd;
   renderOverview();

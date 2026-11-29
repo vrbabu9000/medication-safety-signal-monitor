@@ -74,3 +74,11 @@ Compare Foundry's own datasets with the local copies the prototype used:
 - semaglutide, week of 20 Apr 2026: distinct cases in `clean_faers_drug_reaction` ⨝ `clean_faers_cases_current` (expect 7,725);
 - top sender that week (expect NOVO NORDISK 7,676).
 Tool: dataset preview / SQL in Foundry, read only. Nothing is built or saved.
+
+## 5. Wired into the real app (28 Nov) — `/drugs` in Morning Run
+- **Read path:** the public Datasets API `readTable` (CSV, named columns) on `ontology_faers_drug_weekly` (`ri.foundry.main.dataset.11ec8fdd-…`) and `ontology_faers_drug_profile` (`…12ffec3f-…`). Scope `api:use-datasets-read` was already granted for the ledger; **no Ontology or Developer Console change needed**.
+- **Code:** [faers/rules.ts](../../apps/morning-run/src/faers/rules.ts) (CSV parser, drug model, serious share, insight line, Q1 weeks) + 4 tests · [faers/data.ts](../../apps/morning-run/src/faers/data.ts) (reader) · [Drugs.tsx](../../apps/morning-run/src/components/Drugs.tsx) (page) · route `/drugs`.
+- **Live check (read only, your sign-in):** 351 + 26 rows read in 1.1–2.4 s; 74,580 reports (Q1 file 30,910); semaglutide 20,892 / ≈ 17,646 people / 47% serious / Novo Nordisk 90%, Q1 4,335 / 3,940 / 97% / 74.7% — all equal to the prototype. Detail: reason for use (type 2 diabetes 5,885 …), spike weeks 20 Apr 7,725 and 27 Apr 2,195 (batch).
+- **Bug found + fixed:** the Q1 view showed Q2 batch weeks in the insight line; insight and spike list now use only the weeks in the chosen files (test added).
+- **Later:** an Ontology object type would let Workshop and Actions use these rows; not needed for this screen.
+

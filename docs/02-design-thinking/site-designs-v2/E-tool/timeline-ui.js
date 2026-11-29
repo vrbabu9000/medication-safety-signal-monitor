@@ -12,7 +12,7 @@ const DAY = 864e5;
 const iso = t => new Date(t).toISOString().slice(0,10);
 const addD = (d,n) => iso(Date.parse(d+'T12:00:00Z')+n*DAY);
 const dm = d => { const x=new Date(d+'T12:00:00'); return x.getDate()+' '+x.toLocaleString('en-GB',{month:'short'}); };
-const dmy = d => { const x=new Date(d+'T12:00:00'); return x.getDate()+' '+x.toLocaleString('en-GB',{month:'short'})+' '+String(x.getFullYear()).slice(2); };
+const dmy = d => { const x=new Date(d+'T12:00:00'); return x.getDate()+' '+x.toLocaleString('en-GB',{month:'short'})+' '+x.getFullYear(); };   // Q5-20: 4-digit year
 const mon = m => new Date(m+'-15T12:00:00').toLocaleString('en-GB',{month:'short'});
 const median = a => { const b=a.filter(v=>v>0).sort((x,y)=>x-y); return b.length? b[Math.floor(b.length/2)] : 0; };
 // known causes, each with its source (not generated: a reviewer note with an id)
@@ -69,8 +69,8 @@ function weekChart(D, sel){
   const ly=H+40; s+=`<line x1="0" y1="${ly}" x2="${W}" y2="${ly}" stroke="#EAECF0"/>`;
   FREC().filter(r=>r.report>=START && r.report<=D).forEach(r=>{ const i=Math.floor((Date.parse(r.report)-Date.parse(START))/(7*DAY)); const x=i*(bw+gap)+bw/2;
     const c=r.cls===1?'#D92D20':r.cls===2?'#DC6803':'#98A2B3';
-    s+= r.cls===2 ? `<path class="tlrec" data-r="${r.id}" d="M${x} ${ly-5}l5 9h-10z" fill="${c}"><title>${r.id} · Class II · ${dm(r.report)}</title></path>`
-                  : `<circle class="tlrec" data-r="${r.id}" cx="${x}" cy="${ly}" r="${r.cls===1?5.5:4}" fill="${c}"><title>${r.id} · Class ${r.cls===1?'I':'III'} · ${dm(r.report)}</title></circle>`; });
+    s+= r.cls===2 ? `<path class="tlrec" data-r="${esc(r.id)}" d="M${x} ${ly-5}l5 9h-10z" fill="${c}"><title>${esc(r.id)} · Class II · ${dm(r.report)}</title></path>`
+                  : `<circle class="tlrec" data-r="${esc(r.id)}" cx="${x}" cy="${ly}" r="${r.cls===1?5.5:4}" fill="${c}"><title>${esc(r.id)} · Class ${r.cls===1?'I':'III'} · ${dm(r.report)}</title></circle>`; });
   const ci=Math.min(n-1,Math.max(0,(Date.parse(D)-Date.parse(START))/(7*DAY))); const cx=ci*(bw+gap)+bw/2;
   s+=`<line x1="${cx}" y1="-6" x2="${cx}" y2="${ly+10}" stroke="#101828" stroke-width="1.5" stroke-dasharray="3 3"/>`;
   return s+'</svg>';
@@ -106,7 +106,7 @@ window.TLX = {monthBars, spark, trendTag, mon, dm, dmy, KNOWN, FAERS_END};
 let TL_W = null;
 window.renderTimeline = function(arg){
   const today=TODAY_();
-  if(arg && /^\d{4}-\d{2}-\d{2}$/.test(arg)){ try{ history.replaceState(null,'',location.pathname+location.search+'#timeline'); }catch(e){} if(arg!==ASOF){ setAsof(arg); return; } }
+  if(arg && /^\d{4}-\d{2}-\d{2}$/.test(arg)){ try{ history.replaceState(null,'',location.pathname+location.search+'#timeline'); }catch(e){} try{ window.dispatchEvent(new Event('mssm:nav')); }catch(e){} if(arg!==ASOF){ setAsof(arg); return; } }
   const D=ASOF, minD=START, span=Math.round((Date.parse(today)-Date.parse(minD))/DAY);
   const o=openOn(D), rv=recvTo(D), sg=sigAsOf(D), back=Math.round((Date.parse(today)-Date.parse(D))/DAY), sp=spikes(D);
   if(TL_W && !visW(TL_W,D)) TL_W=null;
@@ -144,16 +144,16 @@ window.renderTimeline = function(arg){
   const med = top[0] ? median(((TL.drugs[top[0].d]||{}).weekly||[]).filter((v,i)=>visW(TL.weeks[i],D))) : 0;
   $('tl-week').innerHTML = wi<0 ? `<div class="empty" style="padding:24px"><span class="f13">No FAERS file out by ${dmy(D)}</span></div>` : `
     <div class="kvl"><span>Week of</span><b>${dm(wk)} – ${dm(addD(wk,6))}</b><span>Reports received</span><b>${fmt(total[WEEKS.indexOf(wk)])}</b>
-    <span>Top drug</span><b><a href="#drug/${top[0].d}">${cap(top[0].d)}</a> · ${fmt(top[0].n)}</b><span>vs its weekly median</span><b class="${top[0].n>3*med?'tx-amber':''}">${med?(top[0].n/med).toFixed(1)+'×':'–'}</b>
-    ${kn?`<span>Known cause</span><b class="f13 w5">${esc(kn.txt)} · <span class="ex">${kn.src}</span></b>`:''}
-    <span>Recalls reported</span><b>${recs.length?recs.map(r=>`<a href="#recalls/${r.id}">${r.id}</a>`).join(', '):'0'}</b></div>
+    <span>Top drug</span><b><a href="#drug/${esc(top[0].d)}">${cap(top[0].d)}</a> · ${fmt(top[0].n)}</b><span>vs its weekly median</span><b class="${top[0].n>3*med?'tx-amber':''}">${med?(top[0].n/med).toFixed(1)+'×':'–'}</b>
+    ${kn?`<span>Known cause</span><b class="f13 w5">${esc(kn.txt)} · <span class="ex">${esc(kn.src)}</span></b>`:''}
+    <span>Recalls reported</span><b>${recs.length?recs.map(r=>`<a href="#recalls/${esc(r.id)}">${esc(r.id)}</a>`).join(', '):'0'}</b></div>
     ${mi>=0?`<div class="f12 w6 mute" style="padding:10px 16px 4px">Top reactions · ${cap(top[0].d)} · ${mon(wk.slice(0,7))}</div><ol class="tterms">${((TL.drugs[top[0].d].topTermsByMonth||[])[mi]||[]).map(t=>`<li><span>${esc(t[0])}</span><b>${fmt(t[1])}</b></li>`).join('')}</ol>`:''}`;
-  $('tl-spikes').innerHTML = sp.map(x=>`<tr class="click" data-sw="${x.week}"><td class="k">${cap(x.drug)}</td><td>${dm(x.week)}</td><td class="num">${fmt(x.n)}</td><td class="num w6 tx-amber">${x.x}×</td><td class="f12">${KNOWN[x.drug+'|'+x.month]?esc(KNOWN[x.drug+'|'+x.month].txt):'<span class="mute3">No cause noted</span>'}</td></tr>`).join('') || `<tr><td colspan="5" class="mute3">${rv==null?'No FAERS file yet':'None'}</td></tr>`;
+  $('tl-spikes').innerHTML = sp.map(x=>`<tr class="click" data-sw="${esc(x.week)}"><td class="k">${cap(x.drug)}</td><td>${dm(x.week)}</td><td class="num">${fmt(x.n)}</td><td class="num w6 tx-amber">${x.x}×</td><td class="f12">${KNOWN[x.drug+'|'+x.month]?esc(KNOWN[x.drug+'|'+x.month].txt):'<span class="mute3">No cause noted</span>'}</td></tr>`).join('') || `<tr><td colspan="5" class="mute3">${rv==null?'No FAERS file yet':'None'}</td></tr>`;
   const km = TL.periods.filter(m=>visM(m,D)).length;
   $('tl-drugs').innerHTML = DRUGS.map(d=>{ const t=TL.drugs[d]; if(!t) return ''; const rep=t.reports.slice(0,km);
     let li=-1; t.weekly.forEach((v,i)=>{ if(v>0 && visW(TL.weeks[i],D)) li=i; });
     const last = li<0 ? null : (km===TL.periods.length ? t.lastReport : addD(TL.weeks[li],6));
-    return `<tr class="click" data-d="${d}"><td class="k">${cap(d)}</td><td>${spark(rep)}</td><td class="num">${km?fmt(rep[km-1]):'–'}</td><td>${trendTag(rep)}</td><td class="num">${km?fmt(rep.reduce((a,b)=>a+b,0)):'–'}</td><td>${last?dm(last):'–'}</td></tr>`; }).join('');
+    return `<tr class="click" data-d="${esc(d)}"><td class="k">${cap(d)}</td><td>${spark(rep)}</td><td class="num">${km?fmt(rep[km-1]):'–'}</td><td>${trendTag(rep)}</td><td class="num">${km?fmt(rep.reduce((a,b)=>a+b,0)):'–'}</td><td>${last?dm(last):'–'}</td></tr>`; }).join('');
   document.querySelectorAll('#tl-chart .tlbar').forEach(b=>b.onclick=()=>{ TL_W=b.dataset.w; renderTimeline(); });
   document.querySelectorAll('#tl-chart .tlrec').forEach(c=>c.onclick=()=>location.hash='#recalls/'+c.dataset.r);
   document.querySelectorAll('#tl-spikes [data-sw]').forEach(t=>t.onclick=()=>{ TL_W=t.dataset.sw; renderTimeline(); });
@@ -166,13 +166,13 @@ window.drugOverTime = function(d){
   const pk=t.reports.indexOf(Math.max(...t.reports));
   return `<div class="card"><div class="hd"><h3>Reports over time</h3>${q('over-time','reports over time')}<span class="aside f12 mute3">FAERS · received · Jan–Jun 2026</span></div>
     <div class="ot"><div class="otc" id="ot-chart">${monthBars(t.reports, labels, {hot})}</div>
-    <div class="kvl ot-k"><span>Last report</span><b>${dm(t.lastReport)}</b><span>Last month vs before</span><b>${trendTag(t.reports)}</b><span>Peak month</span><b>${mon(TL.periods[pk])} · ${fmt(t.reports[pk])}</b><span>Spike weeks</span><b>${sp.length?`<a href="#timeline/${addD(sp[0].week,6)}">${sp.length} · open</a>`:'0'}</b></div></div>
+    <div class="kvl ot-k"><span>Last report</span><b>${dm(t.lastReport)}</b><span>Last month vs before</span><b>${trendTag(t.reports)}</b><span>Peak month</span><b>${mon(TL.periods[pk])} · ${fmt(t.reports[pk])}</b><span>Spike weeks</span><b>${sp.length?`<a href="#timeline/${esc(addD(sp[0].week,6))}">${sp.length} · open</a>`:'0'}</b></div></div>
     <div id="ot-terms" class="f13"></div></div>`;
 };
 window.wireDrugOverTime = function(d){
   const t=TL.drugs[d]; if(!t||!$('ot-chart')) return;
   const show=i=>{ const kn=KNOWN[d+'|'+TL.periods[i]];
-    $('ot-terms').innerHTML=`<div class="f12 w6 mute" style="padding:8px 16px 2px">Top reactions · ${mon(TL.periods[i])} · ${fmt(t.reports[i])} reports${kn?` · <span class="tx-amber">${esc(kn.txt)}</span> <span class="ex">${kn.src}</span>`:''}</div><ol class="tterms">${(t.topTermsByMonth[i]||[]).map(x=>`<li><span>${esc(x[0])}</span><b>${fmt(x[1])}</b></li>`).join('')}</ol>`;
+    $('ot-terms').innerHTML=`<div class="f12 w6 mute" style="padding:8px 16px 2px">Top reactions · ${mon(TL.periods[i])} · ${fmt(t.reports[i])} reports${kn?` · <span class="tx-amber">${esc(kn.txt)}</span> <span class="ex">${esc(kn.src)}</span>`:''}</div><ol class="tterms">${(t.topTermsByMonth[i]||[]).map(x=>`<li><span>${esc(x[0])}</span><b>${fmt(x[1])}</b></li>`).join('')}</ol>`;
     $('ot-chart').innerHTML=monthBars(t.reports, TL.periods.map(mon), {sel:i, hot:[...new Set(spikes().filter(x=>x.drug===d).map(x=>TL.periods.indexOf(x.month)))]});
     document.querySelectorAll('#ot-chart .mbar').forEach(b=>b.onclick=()=>show(+b.dataset.i)); };
   show(t.reports.length-1);

@@ -24,3 +24,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# A046: generated copy of design E (npm run sync:design-e)
+public/design-e/

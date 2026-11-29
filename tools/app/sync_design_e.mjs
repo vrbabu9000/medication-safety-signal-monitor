@@ -1,0 +1,122 @@
+#!/usr/bin/env node
+// A046: copy design E (docs/02-design-thinking/site-designs-v2/E-tool) into the Morning Run app (public/design-e).
+// E-tool itself is never changed, so it still runs standalone on port 8765.
+// In the copy, index.html's <script> tags are replaced by ONE external loader, mssm-frame.js (tools/app/design_e_frame.js
+// with window.MSSM_ORDER in front). Round 5 (R1): the app frames the copy sandboxed (no allow-same-origin) and the copy
+// carries a CSP (script-src 'self', connect-src 'none'), so there is no inline script and no inline event handler.
+//   inside the app  -> the loader asks the parent for live data by postMessage, then loads the scripts in order
+//   anywhere else   -> the loader adds the original scripts in the original order (= plain design E, snapshot data)
+// Inline scripts are moved to mssm-inline-N.js unchanged, so the order and the global scope stay the same.
+// Run: node tools/app/sync_design_e.mjs   (or: npm run sync:design-e in apps/morning-run)
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const SRC = path.join(ROOT, "docs/02-design-thinking/site-designs-v2/E-tool");
+const DEST = path.join(ROOT, "apps/morning-run/public/design-e");
+const DATA_FILES = ["data.js", "asof.js", "loads.js", "timeline.js", "recall_codes.js", "faers.js"];
+const FRAME = path.join(ROOT, "tools/app/design_e_frame.js");
+export const CSP =
+  "default-src 'self'; script-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+  "font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+/** Inline event handler attributes (blocked by the CSP): ` onclick="…"` in HTML or in a JS template string. */
+const INLINE_HANDLER = /\son[a-z]+\s*=\s*["']/g;
+const MON = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" };
+
+// Not needed to run the tool: notes, review screenshots in the top folder, the help preview, review scripts.
+function keep(src) {
+  const rel = path.relative(SRC, src);
+  if (rel === "") return true;
+  if (rel.endsWith(".md")) return false;
+  if (!rel.includes(path.sep) && rel.endsWith(".png")) return false;
+  if (rel === "help-preview.html") return false;
+  if (rel.startsWith(path.join("analytics-review", "scripts"))) return false;
+  return true;
+}
+
+/** ISO day a snapshot file was made: a date in its header line, else the file's modified day. */
+function snapDate(file) {
+  const p = path.join(SRC, file);
+  const text = fs.readFileSync(p, "utf8");
+  const head = text.split("\n", 1)[0];
+  const mtime = fs.statSync(p).mtime;
+  // Round 6 (QA N-06): asof.js has no date in its header; its snapshot date is the newest date inside the data
+  // (not the day the file was copied or edited).
+  if (file === "asof.js") {
+    const pad2 = (x) => String(x).padStart(2, "0");
+    const cap = `${mtime.getFullYear()}-${pad2(mtime.getMonth() + 1)}-${pad2(mtime.getDate())}`;
+    const days = [...text.matchAll(/"(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]).filter((d) => d <= cap).sort();
+    if (days.length) return days[days.length - 1];
+  }
+  const iso = /(\d{4}-\d{2}-\d{2})/.exec(head);
+  if (iso) return iso[1];
+  const dm = /\b(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/.exec(head);
+  if (dm) return `${mtime.getFullYear()}-${MON[dm[2]]}-${dm[1].padStart(2, "0")}`;
+  const pad = (x) => String(x).padStart(2, "0");
+  return `${mtime.getFullYear()}-${pad(mtime.getMonth() + 1)}-${pad(mtime.getDate())}`; // local day
+}
+
+function main() {
+  fs.rmSync(DEST, { recursive: true, force: true });
+  fs.cpSync(SRC, DEST, { recursive: true, filter: keep });
+
+  const html = fs.readFileSync(path.join(SRC, "index.html"), "utf8");
+  const re = /<script(\s[^>]*)?>([\s\S]*?)<\/script>/g;
+  const found = [...html.matchAll(re)];
+  if (!found.length) throw new Error("no <script> in index.html");
+  // Every script must sit in one block at the end of <body> (only white space between them), or order could change.
+  const first = found[0].index;
+  const last = found.at(-1).index + found.at(-1)[0].length;
+  const between = html.slice(first, last).replace(re, "");
+  if (between.trim() !== "") throw new Error(`non-script content between scripts: ${between.trim().slice(0, 80)}`);
+
+  const order = [];
+  let n = 0;
+  for (const m of found) {
+    const src = /\ssrc="([^"]+)"/.exec(m[1] ?? "");
+    if (src) {
+      order.push(src[1]);
+    } else {
+      n += 1;
+      const name = `mssm-inline-${n}.js`;
+      fs.writeFileSync(path.join(DEST, name), `// moved unchanged from E-tool/index.html by tools/app/sync_design_e.mjs\n${m[2]}`);
+      order.push(name);
+    }
+  }
+  const loader = `<script src="mssm-frame.js"></script>`;
+  fs.writeFileSync(
+    path.join(DEST, "mssm-frame.js"),
+    `/* generated by tools/app/sync_design_e.mjs from tools/app/design_e_frame.js; do not edit */\nwindow.MSSM_ORDER = ${JSON.stringify(order)};\n${fs.readFileSync(FRAME, "utf8")}`,
+  );
+  let out = html.slice(0, first) + loader + html.slice(last);
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${CSP}">`;
+  if (!/<meta charset="utf-8">/i.test(out)) throw new Error("no <meta charset> in index.html to put the CSP after");
+  out = out.replace(/<meta charset="utf-8">/i, (m) => `${m}\n${meta}`);
+  fs.writeFileSync(path.join(DEST, "index.html"), out);
+
+  // The CSP blocks inline event handlers: list any left in the copy (index.html and every script).
+  const hits = [];
+  for (const f of ["index.html", ...order]) {
+    const p = path.join(DEST, f);
+    if (!fs.existsSync(p)) continue;
+    const text = fs.readFileSync(p, "utf8");
+    for (const m of text.matchAll(INLINE_HANDLER)) {
+      const line = text.slice(0, m.index).split("\n").length;
+      hits.push(`${f}:${line}: ${text.slice(Math.max(0, m.index - 30), m.index + 50).replace(/\s+/g, " ")}`);
+    }
+  }
+  if (hits.length) {
+    const msg = `${hits.length} inline event handler(s) in the copy; the CSP blocks them:\n  ${hits.join("\n  ")}`;
+    if (process.env.MSSM_STRICT_HANDLERS === "1") throw new Error(msg);
+    console.warn(`WARNING: ${msg}`);
+  }
+
+  const snap = Object.fromEntries(DATA_FILES.map((f) => [f, snapDate(f)]));
+  snap.tables = snapDate("index.html"); // hand-written tables inside design E (e.g. the Sources table)
+  const manifest = { source: path.relative(ROOT, SRC), synced: new Date().toISOString(), order, snap };
+  fs.writeFileSync(path.join(DEST, "mssm-manifest.json"), JSON.stringify(manifest, null, 1) + "\n");
+  console.log(`design E -> ${path.relative(ROOT, DEST)} · ${order.length} scripts (${n} inline) · snapshots ${JSON.stringify(snap)}`);
+}
+
+main();

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { buildLedger, calibrate, FLAT_RATE, causeOf, dedupeJobs, type DatasetInfo, type JobRecord, seconds, summarize, wroteSomething } from "./ledger";
+import { buildLedger, calibrate, FLAT_RATE, causeOf, readable, dedupeJobs, type DatasetInfo, type JobRecord, seconds, summarize, wroteSomething } from "./ledger";
 
 const D: DatasetInfo[] = [
   { name: "raw_dailymed_spl_index", rid: "r-idx", stage: "raw", transform: "raw_dailymed_spl.compute", sources: ["Drug labels (DailyMed)"], exact_30d_cs_9nov: 500 },
@@ -57,7 +57,7 @@ describe("compute ledger rules (A035)", () => {
   });
 
   test("cause: a build that pulled a source names it; otherwise it is a rebuild by hand", () => {
-    const by = new Map(D.map((d) => [d.rid, d]));
+    const by = new Map(D.map((d) => [d.rid as string, d]));
     const pull = job("p", "b1", "2026-11-04T10:00:00Z", 100, ["r-xml"]);
     const down = job("c", "b1", "2026-11-04T10:02:00Z", 20, ["c-lv"]);
     expect(causeOf(down, [pull, down], by)).toBe("New pull: Drug labels (DailyMed)");
@@ -91,5 +91,25 @@ describe("compute ledger rules (A035)", () => {
     expect(s.computeS).toBe(rows.reduce((a, r) => a + r.computeS, 0));
     expect(s.wroteNothing.loads).toBe(2); // j2 and j3 have no transaction
     expect(s.firstDay).toBe("2026-11-04");
+  });
+
+  test("R7: a dataset with no RID yet is skipped safely (no receipts, never matches a job)", () => {
+    const withTodo: DatasetInfo[] = [...D, { name: "app_design_e_payload", rid: null, stage: "ontology", transform: "app_design_e_payload.compute_design_e_payload", sources: [], exact_30d_cs_9nov: null, todo: "RID not known" }];
+    expect(readable(withTodo).map((d) => d.name)).toEqual(D.map((d) => d.name));
+    const { rows } = buildLedger([job("j1", "b1", "2026-11-04T10:00:00Z", 10, ["r-idx"])], [], withTodo, END);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].transform).toBe("raw_dailymed_spl.compute");
+  });
+
+  test("R7: registry lists the 28 Nov datasets; unknown RIDs carry a todo", async () => {
+    const reg = (await import("./registry.json")).default as { datasets: DatasetInfo[] };
+    const by = new Map(reg.datasets.map((d) => [d.name, d]));
+    for (const n of ["clean_faers_case_outcomes", "clean_faers_drug_indications", "ontology_faers_drug_weekly", "ontology_faers_drug_profile", "app_design_e_payload"]) {
+      const d = by.get(n);
+      expect(d, n).toBeDefined();
+      expect(d!.rid !== null || !!d!.todo, n).toBe(true);
+    }
+    expect(by.get("ontology_faers_drug_weekly")!.rid).toBe("ri.foundry.main.dataset.11ec8fdd-62db-4c19-b455-38de744248f6");
+    expect(new Set(reg.datasets.map((d) => d.name)).size).toBe(reg.datasets.length);
   });
 });

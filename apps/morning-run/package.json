@@ -4,7 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "npm run sync:design-e",
     "dev": "vite",
+    "sync:design-e": "node ../../tools/app/sync_design_e.mjs",
+    "prebuild": "npm run sync:design-e",
     "build": "tsc && vite build",
     "format": "prettier --write src/",
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",

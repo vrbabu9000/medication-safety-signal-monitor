@@ -589,6 +589,72 @@
     "FDA side-effect reports (FAERS)"
    ],
    "exact_30d_cs_9nov": null
+  },
+  {
+   "name": "clean_faers_case_outcomes",
+   "rid": null,
+   "stage": "clean",
+   "transform": "clean_faers_outcomes.compute_outcomes",
+   "sources": [
+    "Drug names (RxNorm)",
+    "Drug products (openFDA)",
+    "FDA side-effect reports (FAERS)"
+   ],
+   "exact_30d_cs_9nov": null,
+   "todo": "RID not known yet (fix round 5, 28 Nov): add it from Foundry; the ledger skips this dataset until then"
+  },
+  {
+   "name": "clean_faers_drug_indications",
+   "rid": null,
+   "stage": "clean",
+   "transform": "clean_faers_outcomes.compute_outcomes",
+   "sources": [
+    "Drug names (RxNorm)",
+    "Drug products (openFDA)",
+    "FDA side-effect reports (FAERS)"
+   ],
+   "exact_30d_cs_9nov": null,
+   "todo": "RID not known yet (fix round 5, 28 Nov): add it from Foundry; the ledger skips this dataset until then"
+  },
+  {
+   "name": "ontology_faers_drug_weekly",
+   "rid": "ri.foundry.main.dataset.11ec8fdd-62db-4c19-b455-38de744248f6",
+   "stage": "ontology",
+   "transform": "ontology_faers_analytics.compute_faers_analytics",
+   "sources": [
+    "Drug names (RxNorm)",
+    "Drug products (openFDA)",
+    "FDA side-effect reports (FAERS)"
+   ],
+   "exact_30d_cs_9nov": null
+  },
+  {
+   "name": "ontology_faers_drug_profile",
+   "rid": "ri.foundry.main.dataset.12ffec3f-94e8-4495-9a12-9fcae1dca4c7",
+   "stage": "ontology",
+   "transform": "ontology_faers_analytics.compute_faers_analytics",
+   "sources": [
+    "Drug names (RxNorm)",
+    "Drug products (openFDA)",
+    "FDA side-effect reports (FAERS)"
+   ],
+   "exact_30d_cs_9nov": null
+  },
+  {
+   "name": "app_design_e_payload",
+   "rid": null,
+   "stage": "ontology",
+   "transform": "app_design_e_payload.compute_design_e_payload",
+   "sources": [
+    "Drug labels (DailyMed)",
+    "Drug names (RxNorm)",
+    "Drug products (openFDA)",
+    "FDA recalls (openFDA)",
+    "FDA side-effect reports (FAERS)"
+   ],
+   "exact_30d_cs_9nov": null,
+   "todo": "RID not known yet (fix round 5, 28 Nov): add it from Foundry; the ledger skips this dataset until then"
   }
- ]
+ ],
+ "updated": "2026-11-28 (fix round 5: R7, 5 FAERS analytics / payload datasets)"
 }

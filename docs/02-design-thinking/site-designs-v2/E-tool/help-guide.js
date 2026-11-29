@@ -28,7 +28,7 @@
   };
 
   /* ---------- helpers ---------- */
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const v = s => `<b class="v">${s}</b>`;                // a value exactly as it shows on screen
   const ui = s => `<span class="hg-ui">${s}</span>`;      // a button or label on screen
   const H = t => `<h3>${t}</h3>`;
@@ -36,9 +36,9 @@
   const note = (t, b) => `<div class="hg-note"><b>${t}</b><p>${b}</p></div>`;
   const warn = (t, b) => `<div class="hg-warn"><b>${t}</b><p>${b}</p></div>`;
   const ex = (b, t = 'Worked example') => `<div class="hg-ex"><b>${t}</b>${b}</div>`;
-  const rel = (...ks) => H('Related') + `<div class="hg-rel">${ks.map(k => `<a href="#help/${k}">${NAME[k] ? esc(NAME[k]) : '@@' + k + '@@'}</a>`).join('')}</div>`;
-  const go = (hash, label, pri) => `<a class="hg-go${pri ? ' pri' : ''}" href="${hash}">${label}</a>`;
-  const tourBtn = `<button class="hg-go pri" type="button" onclick="window.startTour&&window.startTour()">▶ Start the live tour</button>`;
+  const rel = (...ks) => H('Related') + `<div class="hg-rel">${ks.map(k => `<a href="#help/${esc(k)}">${NAME[k] ? esc(NAME[k]) : '@@' + k + '@@'}</a>`).join('')}</div>`;
+  const go = (hash, label, pri) => `<a class="hg-go${pri ? ' pri' : ''}" href="${esc(hash)}">${label}</a>`;
+  const tourBtn = `<button class="hg-go pri" type="button" data-act="tour">▶ Start the live tour</button>`;
 
   /* fig(shot, items, opts): screenshot + numbered callouts + "what each part means".
      items: [[calloutId, title, description], ...]; numbers follow the order of items.
@@ -84,9 +84,10 @@
       if (side === 'bottom') { ax = P(bx + b.w * pos, cw); ay = `calc(${P(by + b.h, ch)} + ${pad + 2}px)`; oy = G; }
       ov += `<div class="hg-co" style="left:${ax};top:${ay}"><i class="hg-stem" style="width:${len}px;transform:rotate(${rot[side]}deg)"></i><span class="hg-num" style="left:${ox}px;top:${oy}px" aria-hidden="true">${p.n}</span></div>`;
     });
-    const img = `<img src="${s.src}" alt="${esc(o.alt || ('Screenshot: ' + s.title))}" loading="lazy" style="width:${P(FW, cw)};left:${P(-cx, cw)};top:${P(-cy, ch)}">`;
+    // round 6 (N-09): no loading="lazy": inside the sandboxed app frame lazy images in cropped figures never load
+    const img = `<img src="${esc(s.src)}" alt="${esc(o.alt || ('Screenshot: ' + s.title))}" decoding="async" style="width:${P(FW, cw)};left:${P(-cx, cw)};top:${P(-cy, ch)}">`;
     return `<figure class="hg-fig" style="--ar:${(cw / ch).toFixed(3)}"><div class="hg-stage"><div class="hg-crop" style="aspect-ratio:${cw} / ${ch}">${img}</div><div class="hg-ov">${ov}</div></div>
-      <figcaption><span>${esc(o.caption || s.title)}${found.length < list.length ? ' · some parts not on screen' : ''}</span><button type="button" class="hg-zoom" onclick="this.closest('.hg-fig').classList.toggle('big')">Enlarge</button><a href="${s.hash}">Open this screen →</a></figcaption></figure>` + partsHtml;
+      <figcaption><span>${esc(o.caption || s.title)}${found.length < list.length ? ' · some parts not on screen' : ''}</span><button type="button" class="hg-zoom" data-act="zoom">Enlarge</button><a href="${esc(s.hash)}">Open this screen →</a></figcaption></figure>` + partsHtml;
   }
   /* multi(shot, [[items, opts], ...]): several crops of one screenshot, numbered on, one parts list. */
   function multi(shotId, groups, o = {}) {
@@ -107,7 +108,7 @@
   G.start = { g: 'Start here', t: '5-minute demo walkthrough', s: 'Ten steps, in order: the morning queue first, cost and help last.', shots: ['overview', 'chrome', 'recalls', 'recalls-decided', 'signals', 'drug', 'cost-load'],
     l: `<p class="hg-lead">This is the path to take the first time you open the tool, or when you show it to someone. It answers the safety officer's three morning questions in order, then shows what the data costs to run.</p>
     <div class="hg-actions">${tourBtn}${go('#overview', 'Go to Overview')}</div>
-    ${note('Before you start', `The prototype's "today" is fixed at ${v('Thu 26 Nov 2026')} (top-right chip). Decisions and "read" marks are saved only in this browser. The numbers below are what a fresh browser shows.`)}
+    ${note('Before you start', `Today here is ${v('{{today}}')}: the real date inside the app, the 26 Nov 2026 snapshot day in the standalone prototype. Decisions and "read" marks are saved only in this browser (practice only in the app). Numbers marked like ${v('this')} are read from the data when Help opens; a few walkthrough numbers are from the 26 Nov snapshot.`)}
     <ol class="hg-steps">
     ${step('Read the status block on Overview', '0:00 – 0:30', dl([
       ['Click', `${ui('Overview')} in the dark rail on the left. It is also the start screen.`],
@@ -121,7 +122,7 @@
       fig('chrome', [['badge', 'Recalls badge: 2 urgent recalls not opened'], ['rail', 'The rail: one icon per screen']], { parts: false, crop: [0, 60, 700, 420] }))}
     ${step('Open the Recalls queue', '1:00 – 1:30', dl([
       ['Click', `${ui('Recalls')} in the rail, or the badge.`],
-      ['You see', `The queue bar (${v('Unread')}, ${v('Reviewed today')}, ${v('Decided 1 / 25')}) and the list grouped by class: ${v('● Class I · 2 · Due today')}, ${v('▲ Class II · 19 · Due 3 Dec')}, ${v('Class III · 4 · Due 26 Dec')}.`],
+      ['You see', `The queue bar (${v('Unread')}, ${v('Reviewed today')}, ${v('Decided 1 / 25')}) and the list grouped by class: ${v('● Class I · 2 · Due today')}, ${v('▲ Class II · 19 · Due {{due2}}')}, ${v('Class III · 4 · Due {{due3}}')}.`],
       ['It means', 'All 25 active FDA recalls that match a formulary product, most serious first. A red dot marks an unread urgent item.']]) +
       fig('recalls', [['qbar', 'Unread count'], ['group', 'Class I group, due today'], ['unread', 'Red dot = not opened yet']], { parts: false }))}
     ${step('Open recall D-0788-2026 and read the FDA record', '1:30 – 2:30', dl([
@@ -141,8 +142,8 @@
       fig('signals', [['fdagroup', 'FDA action: read first'], ['quarterly', 'The rest: quarterly review']], { parts: false }))}
     ${step('Open the NAION item', '3:30 – 4:15', dl([
       ['Click', `${v('Eye nerve damage (NAION)')} at the top of the list.`],
-      ['You see', `${v('▲ FDA label change, all GLP-1 drugs · 9 Nov')}. ${v('≥ 24×')} more than expected, ${v('394')} FDA reports, ${v('68%')} from one company. Label check: ${v('3')} labels searched, ${v('Not found')} by word search, ${v('3 read')} by the AI reader.`],
-      ['It means', 'Semaglutide is reported with sudden eye-nerve damage at least 24 times more often than expected. The newest label the tool holds (3 Nov) is older than the FDA change (9 Nov), so the label does not mention it yet. The 68% share is a "read with care" flag: one company sent most reports.']]) +
+      ['You see', `${v('▲ FDA requires label change · 9 Nov')}. ${v('≥ {{naionX}}×')} more than expected, ${v('{{naionN}}')} FDA reports, ${v('{{naionShare}}%')} from one company (usual ${v('{{naionUsual}}%')}, so no ⓘ for that). Label check: ${v('3')} labels searched, ${v('Not found')} by word search, ${v('3 read')} by the AI reader.`],
+      ['It means', `Semaglutide is reported with sudden eye-nerve damage at least ${v('{{naionX}}')} times more often than expected. The FDA required a label change on 9 Nov; the newest label the tool holds (3 Nov) is older, so the label does not mention it yet. One company sending most reports is normal for a brand drug and is not a flag here. Read with care: ${v('{{naionCare}}')}.`]]) +
       fig('signals', [['figs', 'How strong, how many'], ['labelcheck', 'Label searched: not found'], ['care', 'Reasons to read with care']], { parts: false }))}
     ${step('Look up one drug', '4:15 – 4:35', dl([
       ['Click', `${ui('Drugs')} in the rail. Morphine opens by default; any chip picks another drug.`],
@@ -187,7 +188,7 @@
       <dt>Drugs</dt><dd>Everything about one drug. Also where a drug is added.</dd>
       <dt>Report</dt><dd>Month figures and lines for the committee minutes.</dd>
       <dt>Cost</dt><dd>Computer time used by each data load and each pipeline.</dd>
-      <dt>Sources</dt><dd>The four public data sources, when each last loaded, and the decision history.</dd>
+      <dt>Sources</dt><dd>The public data sources, when each last loaded, and the decision history.</dd>
       <dt>Help</dt><dd>This guide.</dd>
     </dl>
     ${tip('Trust rule', 'Every flag in the tool links back to its source: the FDA recall record, the FDA report counts, or the drug label on DailyMed. If you cannot find the source of a number, that is a bug.')}
@@ -200,7 +201,7 @@
       <li><b>Overview.</b> Red status block? Open each product chip. Green? Go on.</li>
       <li><b>Follow the badges.</b> Recalls first, then Side effects, then Changes. Each badge drops as you open items.</li>
       <li><b>Decide each Class I recall today.</b> Check shelves for the product, strength, form and lot. Set ${ui('Affects stock')}, ${ui('No match')} or ${ui("Can't tell yet")}.</li>
-      <li><b>Class II by its due date</b> (${v('3 Dec')} in this prototype), Class III by ${v('26 Dec')}.</li>
+      <li><b>Class II by its due date</b> (${v('{{due2}}')} here, 7 days), Class III by ${v('{{due3}}')} (30 days).</li>
       <li><b>Side effects with an FDA action:</b> read the label check and the read-with-care flags, then set ${ui('No action')}, ${ui('Watch')} or ${ui('To committee')}.</li>
       <li><b>Glance at the top bar.</b> An amber "Newest data pull" chip means the data is older than its usual cycle.</li>
     </ol>
@@ -229,7 +230,7 @@
       ['highlights', 'Highlights', 'Short facts found by fixed rules at each load, such as the drug with most recalls. Each tile links to its list.'],
       ['trend', 'Recall trend', 'Formulary recalls by the month the FDA reported them, Dec 2025 – Nov 2026.'],
     ], { crop: [0, 220, 1440, 680], caption: 'Overview · grid and highlights' }]])}
-    ${H('Worked example')}${ex(`<p>Read the Fentanyl row from left to right: ${v('● 1 Class I')} recall, top side effect not on label ${v('Sudden slow heart rate')} with an ⓘ mark, ${v('≥ 11×')}, next step ${v('● Check stock · today')}. Translation: one serious recall needs a shelf check today; separately, a heart-rate reaction is reported at least 11 times more than expected but should be read with care (hover the ⓘ for why).</p>`)}
+    ${H('Worked example')}${ex(`<p>Read the Fentanyl row from left to right: ${v('● 1 Class I')} recall, top side effect not on label ${v('{{fentTop}}')}, next step ${v('● Check stock · today')}. Translation: one serious recall needs a shelf check today; separately, the side-effect cell is a screening hit to review, not proof of harm. When every row of a drug carries a read-with-care mark, the cell says ${v('No clear item · N to read with care')} and shows no ≥ N× number.</p>`)}
     ${H('What to do next')}<ul><li>Red status block → click each product chip and decide it on Recalls.</li><li>Any red badge in the rail → open that screen.</li><li>Otherwise scan the grid's "Next step" column for the nearest due date.</li></ul>
     ${rel('status', 'kpis', 'grid', 'highlights', 'trend', 'rail')}` };
 
@@ -246,23 +247,23 @@
     ${fig('overview', [['kpis', 'Four counts', 'Click any of them to open the list behind it.'], ['kpi-age', 'Data pulled', 'Amber when one or more sources are past their usual cycle.']], { minW: 800 })}
     <dl class="hg-dl">
       <dt>Recalls on formulary</dt><dd>${v('25')} · ${v('of 126 active · US')}. Of all active US drug recalls in the newest FDA pull, 25 match a hospital product.</dd>
-      <dt>Not on label</dt><dd>${v('36')} · ${v('12 of 13 drugs')}. Side effects reported more than expected and not found on the label. Exenatide is the one drug with none.</dd>
+      <dt>Not on label · to review</dt><dd>${v('{{sigN}}')} · ${v('Top 3 per drug · {{sigDrugs}} of 13 drugs')}. The list shows the 3 strongest per drug (ranked by the cautious ≥ N×). More pass the screening rule; open a drug to see all. Exenatide: ${v('{{exeN}}')} reports, too few to screen.</dd>
       <dt>Reviewed today</dt><dd>${v('0')} · ${v('Decided 1 / 61')}. Decisions made today, and all decisions out of 61 items (25 recalls + 36 side effects). The one decided item is a marked ${ui('Example')}.</dd>
       <dt>Data pulled</dt><dd>${v('16 d')} · ${v('▲ 2 sources overdue')}. Days since new data was last pulled (10 Nov). See Sources for which ones.</dd>
     </dl>
     ${rel('queue', 'sources', 'faq-overdue', 'faq-example')}` };
 
   G.grid = { g: 'Screens', shots: ['overview'],
-    l: `${H('What it is')}<p>One row per formulary drug: ${v('Opioids · 8 drugs')} then ${v('GLP-1 drugs · 5 drugs')}. It shows each drug's recalls, its strongest side effect not on the label, and the next step.</p>
+    l: `${H('What it is')}<p>One row per formulary drug: ${v('Opioids · 8 drugs')} then ${v('GLP-1 drugs · 5 drugs')}. It shows each drug's recalls, its top side effect to review (FDA action first, then the strongest row with no read-with-care mark), and the next step.</p>
     ${fig('overview', [['legend', 'Legend', 'Shapes and colours used in the rows.'], ['grid', 'A row with a Class I recall', 'Red left edge. Click the row to open the drug page.']], { minW: 900 })}
     <dl class="hg-dl">
       <dt>Recalls</dt><dd>Count by class, e.g. Morphine ${v('● 1 Class I')} ${v('▲ 2 Class II')} ${v('1 Class III')}.</dd>
-      <dt>Top side effect</dt><dd>The strongest one not on the label. If the FDA has acted on one, that one is shown instead, with a tag such as ${v('FDA 9 Nov')}.</dd>
+      <dt>Top side effect</dt><dd>An FDA action first, with a tag such as ${v('FDA 9 Nov')}; then the strongest row with no read-with-care mark. If every row has a mark: ${v('No clear item · N to read with care')}, with no ≥ N× number.</dd>
       <dt>≥ N×</dt><dd>How many times more often than expected it is reported, at the cautious low end. See <a href="#help/faq-times">What does "≥ 29×" mean?</a></dd>
-      <dt>Next step</dt><dd>Fixed rules, first match wins: Class I → ${v('● Check stock · today')}; FDA action → ${v('▲ Review · 26 Dec')}; Class II → ${v('▲ Check recalls · 3 Dec')}; other recall → ${v('Check recall · 26 Dec')}; only side effects → ${v('Quarterly review')}; nothing → ${v('✓ None open')}.</dd>
+      <dt>Next step</dt><dd>The earliest due item for the drug (hospital rules, not FDA requirements): Class I → ${v('● Check stock · today')}; FDA action → due 7 days after the FDA date, e.g. ${v('▲ Review overdue · 16 Nov')}; Class II → 7 days; other recall → 30 days; only side effects → ${v('Quarterly review')}; nothing → ${v('✓ None open')}.</dd>
       <dt>ⓘ mark</dt><dd>Read with care. Hover it to see why.</dd>
     </dl>
-    ${ex(`<p>Semaglutide: ${v('▲ 5 Class II')} recalls, top side effect ${v('Eye nerve damage (NAION)')} with ${v('FDA 9 Nov')}, ${v('≥ 24×')}, next step ${v('▲ Review · 26 Dec')}. The FDA action outranks the Class II recalls, so review comes first.</p>`)}
+    ${ex(`<p>Semaglutide: ${v('▲ 5 Class II')} recalls, top side effect ${v('Eye nerve damage (NAION)')} with ${v('FDA 9 Nov')} and an ⓘ (so no ≥ N× is shown), next step ${v('▲ Review overdue · 16 Nov')}. The FDA action was due 7 days after 9 Nov, earlier than the Class II recalls (${v('{{due2}}')}), so review comes first. After a decision on it, the next step becomes the recalls.</p>`)}
     ${rel('lookup', 'caution', 'faq-times', 'g-opioid')}` };
 
   G.highlights = { g: 'Screens', shots: ['overview'],
@@ -273,7 +274,7 @@
       <dt>FDA action, not on label</dt><dd>${v('1')} · Eye nerve damage (NAION) · 9 Nov</dd>
       <dt>Newest data pull</dt><dd>${v('16 d ago')} · 10 Nov · 2 of 4 sources overdue</dd>
       <dt>Oldest open recall</dt><dd>${v('Nov 2023')} · Oxycodone · D-0094-2024</dd>
-      <dt>One company ≥ 50% of reports</dt><dd>${v('12 / 36')} side effects to read with care</dd>
+      <dt>One company far above usual</dt><dd>${v('{{oneCoN}} / {{sigN}}')} side effects to read with care (share ≥ 80% and ≥ 1.3× the company's usual share)</dd>
       <dt>Opioid / GLP-1 recalls</dt><dd>${v('16 / 9')} · 25 on formulary</dd>
     </dl>
     ${tip('For a manager', 'The tiles are the quickest "anything unusual?" check. Amber values need attention; plain values are context.')}
@@ -329,7 +330,7 @@
       ['checklist', 'Checklist', 'Four steps for a recall that affects stock.'],
     ], { caption: 'Recalls · the open item' }]])}
     ${H('Worked example')}${ex(`<p>${v('D-0788-2026')} · Fresenius Kabi USA, LLC. Problem: ${v('Labelled morphine, holds hydromorphone (Dilaudid) 0.5 mg/0.5 mL')}. Reason (FDA text): a label mix-up, a syringe labelled Morphine 2 mg/1 mL that contains Dilaudid 0.5 mg/0.5 mL. ${v('625,500 syringes')}, started ${v('4 Aug 2026')}, ${v('Ongoing')}. Match: ${v('1 product · Morphine · Opioid')}. The officer checks the shelves for Simplist 2 mg/mL morphine syringes, finds them, sets ${ui('Affects stock')}, and works the checklist.</p>`)}
-    ${H('What to do next')}<ol><li>Open every Class I item today.</li><li>Confirm strength, form and lot against stock.</li><li>Set a decision. If it affects stock, work the checklist.</li><li>Class II by ${v('3 Dec')}, Class III by ${v('26 Dec')}.</li></ol>
+    ${H('What to do next')}<ol><li>Open every Class I item today.</li><li>Confirm strength, form and lot against stock.</li><li>Set a decision. If it affects stock, work the checklist.</li><li>Class II by ${v('{{due2}}')}, Class III by ${v('{{due3}}')}.</li></ol>
     ${warn('Not a stock system', 'The tool matches by drug names and product codes. It cannot see shelves or lot numbers, so "1 product" means "a product of this kind is on the formulary", not "it is in stock".')}
     ${rel('fda-record', 'match', 'decision', 'checklist', 'queue', 'faq-class', 'faq-stock')}` };
 
@@ -362,29 +363,29 @@
      SCREENS · Side effects
      ===================================================================================== */
   G.signals = { g: 'Screens', shots: ['signals', 'signals-care'],
-    l: `${H('What it is')}<p>The work queue for side effects not on the label. Each item is a reaction that FDA reports link to a drug far more often than expected, and that was not found on the drug's current label. ${v('36')} items today.</p>
+    l: `${H('What it is')}<p>The work queue for side effects not on the label. Each item is a reaction that FDA reports link to a drug far more often than expected, and that was not found on the drug's current label. ${v('{{sigN}}')} items today. The list shows the 3 strongest per drug (ranked by the cautious ≥ N×). More pass the screening rule; open a drug to see all.</p>
     ${warn('Early warning, not proof', 'A high number means "reported together often", not "the drug caused it". Patients, doctors and companies send reports for many reasons.')}
     ${multi('signals', [[[
-      ['fdagroup', 'FDA action group', `${v('1 · Due 26 Dec')}. Items the FDA has already acted on. Read these first.`],
+      ['fdagroup', 'FDA action group', `${v('1 · Past due 16 Nov')}. Items the FDA has already acted on, due 7 days after the FDA date (hospital rule). Read these first.`],
       ['row', 'Row', 'Reaction in plain words, drug, ≥ N× and report count. "Read with care" when a flag applies.'],
-      ['quarterly', 'Quarterly review group', `${v('35 · Due 26 Dec')}. The rest, for the quarterly review.`],
+      ['quarterly', 'Quarterly review group', `The rest, for the quarterly review, due 30 days after the view date.`],
     ], { crop: [0, 50, 640, 280], caption: 'Side effects · the list' }], [[
-      ['tag', 'FDA tag', `${v('▲ FDA label change, all GLP-1 drugs · 9 Nov')}.`],
+      ['tag', 'FDA tag', `${v('▲ FDA requires label change · 9 Nov')}. Required, not yet in the label; the current label (3 Nov) is older.`],
       ['figs', 'Key figures', '≥ N×, FDA reports, top company share, report period.'],
       ['overtime', 'Over time', 'Reports per month and how the ≥ N× number moved at each quarter end.'],
       ['labelcheck', 'Label check', 'How many labels were searched and whether the reaction was found.'],
-      ['care', 'Read with care', 'Three checks that can make a big number misleading.'],
+      ['care', 'Read with care', 'Six checks that can make a big number misleading.'],
       ['decide', 'Decision', 'No action · Watch · To committee.'],
     ], { caption: 'Side effects · NAION open' }]])}
-    ${H('Worked example')}${ex(`<p>${v('Eye nerve damage (NAION)')} on semaglutide: ${v('≥ 24×')} more than expected, ${v('394')} FDA reports in Jan–Jun 2026, ${v('68%')} from one company. At end Q1 2026 it was ${v('198 · ≥ 50×')}; at end Q2 ${v('394 · ≥ 24×')}: more reports, but a weaker ratio. All ${v('3')} labels searched; ${v('Not found')} by word search and by the AI reader. The FDA announced a label change for all GLP-1 drugs on ${v('9 Nov')}; the newest label held is from 3 Nov, so it predates the change. A sensible decision: ${ui('To committee')}, so the formulary note can be updated before the new label arrives.</p>`)}
-    ${H('What to do next')}<ol><li>Open the FDA action item(s) first.</li><li>Read the label check and the read-with-care flags.</li><li>Set a decision by ${v('26 Dec')}.</li></ol>
+    ${H('Worked example')}${ex(`<p>${v('Eye nerve damage (NAION)')} on semaglutide: ${v('≥ {{naionX}}×')} more than expected, ${v('{{naionN}}')} FDA reports in Jan–Jun 2026, ${v('{{naionShare}}%')} from one company (usual ${v('{{naionUsual}}%')}). At end Q1 2026 it was ${v('198 · ≥ 50×')}; at end Q2 ${v('394 · ≥ 24×')}. The ratio fell because semaglutide's total rose (company batch in April), not because NAION reports fell. Publicity since 2024 raises reports too (stimulated reporting): count and ratio are both inflated or diluted by reporting, not by harm. All ${v('3')} labels searched; ${v('Not found')} by word search and by the AI reader. On ${v('9 Nov')} the FDA required a safety label change for all GLP-1 drugs; it is not in the label yet, and the current label (3 Nov) is older. Only semaglutide passes the screening rule here. A sensible decision: ${ui('To committee')}, so the formulary note can be updated before the new label arrives.</p>`)}
+    ${H('What to do next')}<ol><li>Open the FDA action item(s) first.</li><li>Read the label check and the read-with-care flags.</li><li>Set a decision by the due date in the list (FDA action: FDA date + 7 days).</li></ol>
     ${rel('over-time', 'label-check', 'caution', 'decision', 'faq-times', 'faq-proof', 'g-nc')}` };
 
   G['over-time'] = { g: 'Screens', shots: ['signals'],
     l: `${H('What it is')}<p>How many FDA reports arrived each month, for one drug (Drugs screen) or one side effect (Side effects screen). For a side effect it also shows the ≥ N× number at each quarter end.</p>
     ${fig('signals', [['overtime', 'Over time', 'Bars per month (by the date the FDA received the report) and a small table on the right.']], { minW: 820 })}
     ${ex(`<p>NAION on semaglutide: ${v('36')} reports in Jan, ${v('77')} Feb, ${v('85')} Mar, ${v('58')} Apr, ${v('40')} May, ${v('98')} Jun. ${v('Last month vs before ▲ +66%')}: June is 66% above the average of earlier months. Quarter ends: ${v('End Q1 2026 · 198 · ≥ 50×')}, ${v('End Q2 2026 · 394 · ≥ 24×')}.</p>`)}
-    ${note('Why counts and ratio move apart', 'The ≥ N× ratio compares this drug with all reports. When many more reports arrive overall, the ratio can drop even as the count rises.')}
+    ${note('Why counts and ratio move apart', 'The ≥ N× ratio compares this drug with all reports. When many more reports arrive for the drug (for example a company batch), the expected count rises and the ratio can drop even as the count rises. That is a reporting effect, not weaker evidence.')}
     ${rel('signals', 'tl-drugs', 'faq-times')}` };
 
   G['label-check'] = { g: 'Screens', shots: ['signals'],
@@ -394,10 +395,11 @@
     ${rel('faq-label', 'faq-ai', 'g-dailymed', 'ai-cost')}` };
 
   G.caution = { g: 'Screens', shots: ['signals-care'],
-    l: `${H('What it is')}<p>Three checks that can make a big ≥ N× number misleading. Each shows ✓ (fine) or ▲ (careful). In lists the flag shows as "Read with care" or an ⓘ mark.</p>
-    <dl class="hg-dl"><dt>One company</dt><dd>▲ when one company sent 50% or more of the reports. Batches from one sender can inflate a number.</dd><dt>Report count</dt><dd>▲ Few when there are few reports, so the number may move a lot.</dd><dt>Illness treated</dt><dd>▲ Possible when the reaction may come from the illness being treated, not the drug (for example a cancer reported with morphine). This is a reviewer's mark, not yet a data rule.</dd></dl>
-    ${fig('signals-care', [['row', 'Row in the list', `${v('Feeling full very early')} · Dulaglutide · Read with care.`], ['figs', 'Top company share', `${v('85%')}.`], ['care', 'Read with care', `${v('1 of 3')} flags.`], ['company', 'The flag', `${v('▲ 85%')} One company.`]], { crop: 'full' })}
-    ${ex(`<p>${v('≥ 27×')} sounds strong, but it rests on ${v('39')} reports and ${v('85%')} came from one company. Treat it as "worth watching", not "new harm". Across the list, ${v('12 / 36')} items carry the one-company flag.</p>`)}
+    l: `${H('What it is')}<p>Six checks that can make a big ≥ N× number misleading. Each shows ✓ (fine) or ▲ (careful). In lists the flag shows as "Read with care" or an ⓘ mark. The card and the ⓘ use the same rule list.</p>
+    <dl class="hg-dl"><dt>One company</dt><dd>▲ when one company sent at least 80% of the reports and that is at least 1.3× its usual share of the drug's reports (or at least 50% for a generic drug whose top company sends under 30%). Brand makers send most reports for their own drug, so a high share alone is normal.</dd><dt>Report count</dt><dd>▲ Few when there are few reports, so the number may move a lot.</dd><dt>Illness or reason for use</dt><dd>▲ when the reaction may be the illness behind the use (for example a cancer behind the pain, a reviewer's mark), when the term is also the reason for use on at least 3 reports and at least 10% as many reports as the side effect has, or for a baby's condition after exposure in pregnancy.</dd><dt>Lawyer reports</dt><dd>▲ when half or more come from lawyers: usually litigation.</dd><dt>Duplicates</dt><dd>▲ when few people may be behind many reports.</dd><dt>Old events</dt><dd>▲ when the median event happened over a year before the report and at least half the reports are dated: often claim or litigation backlogs, not new harm.</dd></dl>
+    <p>On the Overview the top side effect per drug is an FDA action first, then the strongest row without these marks. No marked row is shown with a ≥ N× number there.</p>
+    ${fig('signals-care', [['row', 'Row in the list', `${v('Feeling full very early')} · Dulaglutide · Read with care.`], ['figs', 'Top company share', `${v('85%')}.`], ['care', 'Read with care', `How many of the six checks fire.`], ['company', 'The flag', `One company, with its usual share.`]], { crop: 'full' })}
+    ${ex(`<p>${v('≥ 27×')} sounds strong, but it rests on ${v('39')} reports, most from lawyers, about events years before the report. Treat it as "worth watching", not "new harm". Across the list, ${v('{{oneCoN}} / {{sigN}}')} items carry the one-company flag under the relative rule.</p>`)}
     ${rel('signals', 'faq-proof', 'highlights', 'tl-spikes')}` };
 
   /* =====================================================================================
@@ -418,7 +420,7 @@
   G.timeline = { g: 'Screens', shots: ['changes'],
     l: `${H('What it is')}<p>On the Changes screen: every change in the 30 days up to the as-of date, newest first. Recalls reported and ended (13 drugs; formulary ones link to the queue), label versions (DailyMed), FDA actions, and data loads. Filter with All · Recalls · Labels · Loads.</p>
     ${fig('changes', [['timeline', 'Feed', 'Date, what changed, and a tag: Recall reported, ✓ Recall ended, Label version, ▲ FDA action or Load.']], { minW: 900 })}
-    ${ex(`<ul><li>${v('10 Nov')} Drug labels · 1 pipelines · ≈ 135 compute-s · Load</li><li>${v('9 Nov')} FDA label change, all GLP-1 drugs · ▲ FDA action</li><li>${v('30 Oct')} Liraglutide · Lupin label · v11 · Label version</li></ul><p>Drag the as-of date back and the feed shows the 30 days before that date. Label versions are a floor: only the newest version of each label is stored.</p>`)}
+    ${ex(`<ul><li>${v('10 Nov')} Drug labels · 1 pipelines · ≈ 135 compute-s · Load</li><li>${v('9 Nov')} FDA requires label change · ▲ FDA action</li><li>${v('30 Oct')} Liraglutide · Lupin label · v11 · Label version</li></ul><p>Drag the as-of date back and the feed shows the 30 days before that date. Label versions are a floor: only the newest version of each label is stored.</p>`)}
     ${rel('since', 'tl', 'loads')}` };
 
   G.tl = { g: 'Screens', shots: ['timeline'],
@@ -469,7 +471,7 @@
     l: `${H('What it is')}<p>Recall figures for the month, for the committee.</p>${fig('report', [['recalls', 'Recall figures', `${v('Active · US 126')}, ${v('On formulary 25')}, ${v('Class I 2')}, ${v('Class II 19')}, ${v('Class III 4')}, ${v('Decided 1 / 25')}, ${v('Past due 0')}.`]], { minW: 760 })}
     <p>${v('Past due')} counts items still open after their due date. It should be ${v('0')}.</p>${rel('minutes', 'rep-signals', 'recalls')}` };
   G['rep-signals'] = { g: 'Screens', shots: ['report'],
-    l: `${H('What it is')}<p>Side-effect figures for the month.</p>${fig('report', [['effects', 'Side-effect figures', `${v('For review 36')}, ${v('FDA action 1')}, ${v('One company ≥ 50% 12')}, ${v('Few reports 2')}, ${v('To committee 0')}, ${v('Past due 0')}.`]], { minW: 760 })}
+    l: `${H('What it is')}<p>Side-effect figures for the month.</p>${fig('report', [['effects', 'Side-effect figures', `${v('For review 36')}, ${v('FDA action 1')}, ${v('One company far above usual {{oneCoN}}')}, ${v('Past due · FDA action {{pastDueFda}}')}, ${v('Few reports 2')}, ${v('To committee 0')}.`]], { minW: 760 })}
     ${rel('minutes', 'rep-recalls', 'signals', 'caution')}` };
   G.minutes = { g: 'Screens', shots: ['report'],
     l: `${H('What it is')}<p>The Report screen gives month figures and one line per item for the committee minutes, each with the record it rests on.</p>
@@ -553,7 +555,8 @@
      SOURCES
      ===================================================================================== */
   G.sources = { g: 'Sources', shots: ['sources'],
-    l: `${H('What it is')}<p>The four public data sources, who publishes them, how often they update, and when each was last loaded. No patient records are used.</p>
+    l: `${H('What it is')}<p>The ${v('{{srcN}}')} public data sources, who publishes them, how often they update, and when each was last loaded. No patient records are used.</p>
+    <p>Reaction names are MedDRA Preferred Terms as coded by FDA in FAERS. No MedDRA hierarchy or SMQs used. MedDRA® is a registered trademark of ICH. Plain words next to them are by the project, not MedDRA.</p>
     ${fig('sources', [['pull', 'Pull now', `Opens a check: pipelines that would run, estimate in compute-s and $, time. ${v('Practice · not sent')} until the app has write access (A043).`], ['overdue', 'Overdue summary', `${v('▲ 3 of 5 overdue')}.`], ['table', 'Sources table', 'Source, publisher, what it gives, cycle, newest data inside, last loaded, status, and a link to the site.'], ['late', 'An overdue source', `Drug labels: daily cycle, last loaded ${v('10 Nov')}, ${v('▲ Overdue · 16 d')}.`], ['history', 'Decision history', ''], ['example', 'Example tag', 'The rows shown are examples.']], { crop: 'full' })}
     <dl class="hg-dl"><dt>Drug labels</dt><dd>DailyMed (NIH) · daily · last ${v('10 Nov')} · ${v('▲ Overdue · 16 d')}</dd><dt>Recalls</dt><dd>openFDA (FDA) · weekly · last ${v('5 Nov')} · ${v('▲ Overdue · 21 d')}</dd><dt>Drug names</dt><dd>RxNorm (NIH) · monthly · last ${v('5 Nov')} · ${v('✓ Within cycle')}</dd><dt>Side-effect reports</dt><dd>FAERS (FDA) · quarterly · last ${v('4 Nov')} · ${v('✓ Within cycle')} · newest inside Jan–Jun 2026</dd></dl>
     ${rel('audit', 'faq-overdue', 'faq-phi', 'g-faers', 'g-openfda', 'g-dailymed', 'g-rxnorm')}` };
@@ -568,9 +571,9 @@
      FAQ (existing keys get the group; new ones added)
      ===================================================================================== */
   const faq = (t, body, ...r) => ({ g: 'FAQ', t, s: '', l: body + (r.length ? rel(...r) : '') });
-  G['faq-class'] = { g: 'FAQ', l: `<p>The FDA sorts recalls by risk.</p><dl class="hg-dl"><dt>● Class I</dt><dd>Could cause serious harm or death. Due today. Example: D-0788-2026, morphine syringes that may hold hydromorphone.</dd><dt>▲ Class II</dt><dd>Could cause temporary or reversible harm. Due ${v('3 Dec')} here. Example: buprenorphine vials with crystals.</dd><dt>Class III</dt><dd>Unlikely to cause harm. Due ${v('26 Dec')} here. Example: a carton size that does not match the bottle.</dd></dl>${rel('recalls', 'status')}` };
-  G['faq-times'] = { g: 'FAQ', l: `<p><b>Reports, not proof.</b> The number says how often a side effect is reported with the drug compared with all other drugs. It does not say the drug caused it: morphine is given for cancer pain, so a bone cancer shows up in its reports (marked ⓘ, ranked down on the Overview).</p><p>A cautious estimate of "how much more often than expected". ${v('≥ 29×')} (morphine, a bone cancer) means: even at the low end of its range, the reaction is reported at least 29 times more often with this drug than across all FDA reports.</p><p>For specialists: the lower 95% bound of the information component (IC025), a standard disproportionality measure.</p>${warn('Not a risk', 'It is not "29 times more likely to happen". It compares reports, not patients.')}${rel('faq-proof', 'caution', 'signals')}` };
-  G['faq-label'] = { g: 'FAQ', l: `<p>The reaction was not found in any current label of the drug, by word search and, where run, by the AI reader. A label update that adds it moves the item to "on label" at the next load.</p>${rel('label-check', 'faq-ai')}` };
+  G['faq-class'] = { g: 'FAQ', l: `<p>The FDA sorts recalls by risk.</p><dl class="hg-dl"><dt>● Class I</dt><dd>A reasonable chance of serious harm or death. Due today. Example: D-0788-2026, morphine syringes that may hold hydromorphone.</dd><dt>▲ Class II</dt><dd>May cause temporary or medically reversible harm; serious harm is unlikely. Due 7 days after the view date here. Example: buprenorphine vials with crystals.</dd><dt>Class III</dt><dd>Unlikely to cause harm. Due 30 days after the view date here. Example: a carton size that does not match the bottle.</dd></dl>${rel('recalls', 'status')}` };
+  G['faq-times'] = { g: 'FAQ', l: `<p><b>Reports, not proof.</b> The number says how often a side effect is reported with the drug compared with all other drugs. It does not say the drug caused it: morphine is given for cancer pain, so a bone cancer shows up in its reports (marked ⓘ, ranked down on the Overview).</p><p>A cautious estimate of "how much more often than expected". ${v('≥ 29×')} (morphine, a bone cancer) means: even at the cautious low end, this reaction is reported at least 29 times more often with this drug than expected if drug and reaction were unrelated, based on all FAERS reports received Jan–Jun 2026.</p><p>For specialists: 2^IC025 (BCPNN). The screening rule itself is PRR with Evans criteria (N ≥ 3, PRR ≥ 2, χ² ≥ 4).</p>${warn('Not a risk', 'It is not "29 times more likely to happen". It compares reports, not patients.')}${rel('faq-proof', 'caution', 'signals')}` };
+  G['faq-label'] = { g: 'FAQ', l: `<p>The reaction was not found in any current label of the drug, by word search and, where run, by the AI reader. A label update that adds it moves the item to "on label" at the next load.</p><p>Exenatide has ${v('{{exeN}}')} reports in total, too few to screen, so "none" there does not mean clean.</p>${rel('label-check', 'faq-ai')}` };
   G['faq-read'] = { g: 'FAQ', l: `<p>Opening the item: clicking it in a list or on a chip. ${ui('Mark all read')} clears a whole list. Badges count urgent items only: Class I recalls, side effects with an FDA action, and new changes.</p>${rel('rail', 'queue')}` };
   G['faq-load'] = { g: 'FAQ', l: `<p>In this pilot, loads are started by hand, so the chip says ${v('Schedule: Manual')}. Each source has its own cycle (labels daily, recalls weekly, names monthly, side-effect reports quarterly). When a source goes past its cycle, it shows as overdue.</p>${rel('sources', 'topbar')}` };
   G['faq-cost'] = { g: 'FAQ', l: `<p>It depends on what ran. The last load (18 Nov) cost ${v('≈ 155')} compute-s; the costliest (4 Nov 12:06) ${v('≈ 401')}; all 75 loads since 4 Nov ${v('≈ 8,343')}. Indexing, screen queries and Actions add about twice the pipeline cost (All project compute). Open Cost for every load.</p>${rel('cost-sum', 'loads')}` };
@@ -581,10 +584,10 @@
   G['faq-undo'] = faq('Can I change a decision?', `<p>Yes. Click a different button. In the full design the new decision is added to the history and the old one stays, so the trail shows both. In the prototype, decisions live only in this browser and the newest one is shown.</p>`, 'decision', 'audit');
   G['faq-overdue'] = faq('What does "overdue" mean?', `<p>A source's last load is older than its usual cycle. Drug labels update daily but were last loaded on 10 Nov, so they are ${v('16 d')} overdue. Overdue data is still shown; it may miss recent changes.</p>`, 'sources', 'topbar');
   G['faq-example'] = faq('What does the dashed "Example" tag mean?', `<p>The value is a made-up example to show how the screen works, not real activity. Examples: the closed case D-0094-2024 and the decision history rows. ${ui('Model')} works the same way for numbers that come from a model, not a measurement.</p>`, 'audit', 'savings');
-  G['faq-phi'] = faq('Does it use patient data?', `<p>No. All four sources are public: FDA recalls (openFDA), FDA side-effect reports (FAERS, already de-identified by the FDA), drug labels (DailyMed) and drug names (RxNorm). No patient records are loaded.</p>`, 'sources');
+  G['faq-phi'] = faq('Does it use patient data?', `<p>No. All sources are public: FDA recalls (openFDA), FDA side-effect reports (FAERS, already de-identified by the FDA), drug labels (DailyMed) and drug names (RxNorm). No patient records are loaded.</p>`, 'sources');
   G['faq-ai'] = faq('What does the AI do, and can it be wrong?', `<p>One AI step reads label text to check whether a reaction is mentioned in other words. Its answers are cached and shown next to the plain word search, never alone. It can be wrong, which is why the label check shows both results and links to the label itself. Highlights and screen text are not written by AI; they come from fixed rules.</p>`, 'label-check', 'ai-cost');
   G['faq-dollars'] = faq('Why is cost not in dollars?', `<p>The pilot runs on the platform's Developer Tier, which reports compute-seconds but no price. Type the contract rate into the Cost screen to convert.</p>`, 'cost-sum', 'g-cs');
-  G['faq-due'] = faq('Where do due dates come from?', `<p>A fixed rule per class in this prototype: Class I today, Class II ${v('3 Dec')}, Class III and side effects ${v('26 Dec')}. A real setup would follow the hospital's policy.</p>`, 'recalls', 'faq-class');
+  G['faq-due'] = faq('Where do due dates come from?', `<p>Hospital rules in this prototype, not FDA requirements: Class I today, Class II 7 days, Class III and the quarterly side-effect review 30 days, counted from the view date. An FDA action is due 7 days after the FDA date. The next step on the Overview is the earliest due item. A real setup would follow the hospital's policy.</p>`, 'recalls', 'faq-class');
   G['faq-spike'] = faq('A drug has a spike of reports. Is something wrong?', `<p>Not necessarily. Companies often send reports in batches. The biggest spike, semaglutide in the week of 20 Apr (${v('7,725')} reports, ${v('20.5×')}), came 97% from one company. Check the "Cause" column on Timeline.</p>`, 'tl-spikes', 'caution');
   G['faq-reset'] = faq('How do I reset the prototype?', `<p>Clear this site's data in the browser, or open the page in a private window. Badges, decisions and the contract rate are stored only in this browser.</p>`, 'start');
   G['faq-tour'] = faq('Is there a guided tour?', `<p>Yes. It walks the 5-minute demo on the real screens, highlighting one part at a time. Use the arrow keys to move and Esc to stop.</p><div class="hg-actions">${tourBtn}</div>`, 'start');
@@ -597,7 +600,7 @@
   G['g-opioid'] = { g: 'Glossary', l: `<p>Opioids: strong pain medicines, such as morphine and fentanyl. GLP-1 drugs: diabetes and weight-loss medicines, such as semaglutide (Wegovy, Ozempic) and tirzepatide.</p>` };
   G['g-cs'] = { g: 'Glossary', l: `<p>Seconds of computer time charged by the data platform. Here: job seconds × 1.53 for pipelines. The costliest load used ≈ 401.</p>${rel('cost-sum')}` };
   G['g-inc'] = { g: 'Glossary', l: `<p>Change-aware (↻) pipelines skip, cache or take only new data, so an unchanged day costs less. A full rebuild reprocesses everything every run. ${v('47 / 121')} runs so far were change-aware.</p>${rel('pipes', 'savings')}` };
-  G['g-nc'] = { g: 'Glossary', l: `<p>NAION, non-arteritic anterior ischaemic optic neuropathy: sudden loss of blood flow to the optic (eye) nerve, causing vision loss, usually in one eye. The FDA announced a label change for all GLP-1 drugs on 9 Nov 2026.</p>${rel('signals')}` };
+  G['g-nc'] = { g: 'Glossary', l: `<p>NAION, non-arteritic anterior ischaemic optic neuropathy: sudden loss of blood flow to the optic (eye) nerve, causing vision loss, usually in one eye. On 9 Nov 2026 the FDA required a safety label change for all GLP-1 drugs; labels are not updated yet.</p>${rel('signals')}` };
   G['g-fda'] = gl('FDA', '<p>U.S. Food and Drug Administration. Publishes recalls and collects side-effect reports.</p>', 'g-openfda', 'g-faers');
   G['g-openfda'] = gl('openFDA', '<p>The FDA\'s public data service. The tool reads drug recalls (the "enforcement" data) and product records from it.</p>', 'sources', 'fda-record');
   G['g-faers'] = gl('FAERS', '<p>FDA Adverse Event Reporting System: the FDA\'s database of side-effect reports from doctors, patients and companies. Released quarterly; the newest file here covers Jan–Jun 2026.</p>', 'signals', 'faq-proof');

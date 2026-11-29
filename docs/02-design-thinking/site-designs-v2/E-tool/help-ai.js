@@ -6,7 +6,7 @@
   'use strict';
   const G = window.HELP_GUIDE, EX = window.AI_EXAMPLES;
   if (!G || !EX) return;
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const BY = { ai_term_exact: 'AI term · same words', synonym_high: 'Synonym table · strong', synonym_medium: 'Synonym table · possible',
     text_exact: 'Word search', text: 'Word search', none: 'No match', not_on_label: 'No match' };
   const by = k => BY[k] || esc(String(k || '–').replace(/_/g, ' '));

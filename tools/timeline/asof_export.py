@@ -55,10 +55,11 @@ for r in rows('ontology_recall_recalls.jsonl'):
                  short(r['product_description']) if f else '',
                  r.get('event_id') or '', firm(r.get('recalling_firm')), reason_cat(r.get('reason_for_recall')),
                  clip(r.get('reason_for_recall'), 220) if f else '', clip(r.get('product_description'), 220) if f else ''])
-recs.sort(key=lambda x: x[5])
+recs.sort(key=lambda x: (x[5], x[0]))  # report date, then recall number A–Z (was file row order for ties; same as app_design_e_payload)
+no_end.sort()
 
 labels = sorted(([e['event_date'], e['ingredient_name'], clip(e['display_name'].split(' · ')[0], 52), e['new_value'], e['entity_key']]
-                 for e in rows('ontology_change_events.jsonl') if e['change'] == 'version_effective' and e.get('event_date')), key=lambda x: x[0])
+                 for e in rows('ontology_change_events.jsonl') if e['change'] == 'version_effective' and e.get('event_date')), key=lambda x: (x[0], x[4]))  # date, then setid A–Z
 
 pub = {}
 for q in ('2026q1', '2026q2'):

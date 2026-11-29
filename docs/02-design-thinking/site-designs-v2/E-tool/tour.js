@@ -6,21 +6,26 @@
 (function () {
   'use strict';
   const byText = (sel, re) => () => [...document.querySelectorAll(sel)].find(e => re.test(e.textContent));
-  const topLoad = () => { try { return window.LOADS.slice().sort((a, b) => b.cs - a.cs)[0].id; } catch (e) { return ''; } };
+  const topL = () => { try { const L = (typeof loadsTo === 'function' ? loadsTo(TODAY) : window.LOADS); return L.slice().sort((a, b) => b.cs - a.cs)[0] || null; } catch (e) { return null; } };
+  const topLoad = () => { const l = topL(); return l ? l.id : ''; };
+  // fix round 5 (Q5-19): step text is generated from the data at show time
+  const g = f => () => { try { return f(); } catch (e) { return ''; } };
+  const cost = cs => (typeof unitUsd === 'function' && unitUsd()) ? usdOf(cs) : fmt(cs) + ' compute-s';
+  const naion = () => S.find(s => s.key === NAION);
 
   const STEPS = [
-    { hash: '#overview', el: '#status', t: 'Start with the status block', b: 'Red means a Class I recall (the most serious kind) is open for a formulary product. Today: 2, each due today.' },
-    { hash: '#overview', el: '[data-nav="recalls"]', t: 'Red badges = unread urgent items', b: 'Recalls shows 2: the two Class I recalls nobody has opened. Overview adds up all badges.' },
+    { hash: '#overview', el: '#status', t: 'Start with the status block', b: g(() => { const n = R.filter(r => r.cls === 1).length; return `Red means a Class I recall (the most serious kind) is open for a formulary product. Today: ${n}${n ? ', each due today' : ''}.`; }) },
+    { hash: '#overview', el: '[data-nav="recalls"]', t: 'Red badges = unread urgent items', b: g(() => { const n = unread('recalls').length; return `Recalls shows ${n}: Class I recalls nobody has opened yet. Overview adds up all badges.`; }) },
     { hash: '#recalls', el: '#qbar-recalls', t: 'The recalls queue', b: 'Unread, reviewed today and decided. The list below is grouped by class, most serious first.' },
     { hash: '#recalls/D-0788-2026', el: '#r-detail dl.facts', t: 'Open D-0788-2026: the FDA record', b: 'Morphine syringes that may hold Dilaudid. The FDA’s own words, with a Source ↗ link.' },
     { hash: '#recalls/D-0788-2026', el: '#r-detail .decide', t: 'Record a decision', b: 'After the shelf check: Affects stock, No match or Can’t tell yet. It counts as reviewed today.' },
     { hash: '#signals', el: '#s-list .grp', t: 'Side effects not on the label', b: 'Items with an FDA action come first. The rest wait for the quarterly review.' },
-    { hash: '#signals/semaglutide-optic-ischaemic-neuropathy', el: '#s-detail .figs', t: 'NAION on semaglutide', b: 'Reported at least 24× more than expected, 394 reports. The FDA changed GLP-1 labels on 9 Nov.' },
-    { hash: '#signals/semaglutide-optic-ischaemic-neuropathy', el: byText('#s-detail .sec', /Read with care/), t: 'Read with care', b: '68% of the reports came from one company. A flag, not a verdict: it tells you how much weight the number can bear.' },
+    { hash: '#signals/semaglutide-optic-ischaemic-neuropathy', el: '#s-detail .figs', t: 'NAION on semaglutide', b: g(() => { const s = naion(); return `Reported at least ${s.x}× more than expected, ${fmt(s.n)} reports. On 9 Nov the FDA required a GLP-1 label change; the label is not updated yet.`; }) },
+    { hash: '#signals/semaglutide-optic-ischaemic-neuropathy', el: byText('#s-detail .sec', /Read with care/), t: 'Read with care', b: g(() => { const w = cautionWhy(naion()); return `${w.length} of 6 checks fire${w.length ? ': ' + esc(w.join(' · ')) : ''}. A flag, not a verdict: it tells you how much weight the number can bear.`; }) },
     { hash: '#drug/morphine', el: '#dans .card', t: 'One drug, one page', b: 'Morphine: its 4 recalls and 3 side effects not on the label. Rows open the full item.' },
-    { hash: '#cost', el: '#ctiles', t: 'What the data costs', b: 'Computer time in compute-seconds: ≈ 8,343 since 4 Nov over 75 loads, pipelines only.' },
-    { hash: '#cost', el: '#loads .mapbtn', t: 'Open a load’s pipeline map', b: 'The top row is the costliest load (4 Nov 12:06, ≈ 401). The map icon opens it.' },
-    { hash: () => '#cost/load/' + topLoad(), el: '#drawer .map', t: 'The pipeline map', b: 'Coloured = ran in this load; darker = cost more. Here only the AI label reader ran.' },
+    { hash: '#cost', el: '#ctiles', t: 'What the data costs', b: g(() => { const L = loadsTo(TODAY); return `Computer time: ≈ ${cost(L.reduce((a, l) => a + l.cs, 0))} since 4 Nov over ${L.length} loads, pipelines only.`; }) },
+    { hash: '#cost', el: '#loads .mapbtn', t: 'Open a load’s pipeline map', b: g(() => { const l = topL(); return `The top row is the costliest load (${dmy(l.day)} ${esc(l.start.slice(11))}, ≈ ${cost(l.cs)}). The map icon opens it.`; }) },
+    { hash: () => '#cost/load/' + topLoad(), el: '#drawer .map', t: 'The pipeline map', b: g(() => { const l = topL(), c = l.pipes.slice().sort((a, b) => b.cs - a.cs)[0]; return `Coloured = ran in this load; darker = cost more. Costliest step here: ${esc(c.name)} (${l.n} pipeline${l.n === 1 ? '' : 's'} ran).`; }) },
     { hash: '#help/start', el: '#hart', t: 'Help is always one click away', b: 'Every ? opens a short note with Learn more →. This guide has the full walkthrough with screenshots.' },
   ];
 
@@ -45,7 +50,7 @@
   .tour-arrow{position:absolute;width:14px;height:14px;background:#fff;transform:rotate(45deg)}
   @media (prefers-reduced-motion:reduce){.tour-hole,.tour-card{transition:none}}`;
 
-  let i = 0, nodes = null, cur = null, token = 0;
+  let i = 0, nodes = null, cur = null, token = 0, busy = false;
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function mount() {
@@ -62,7 +67,7 @@
   }
   function end() {
     if (!nodes) return;
-    Object.values(nodes).forEach(n => n.remove()); nodes = null; cur = null; token++;
+    Object.values(nodes).forEach(n => n.remove()); nodes = null; cur = null; token++; busy = false;
     document.removeEventListener('keydown', onKey, true);
     window.removeEventListener('resize', place); document.removeEventListener('scroll', place, true);
   }
@@ -72,8 +77,8 @@
     else if (e.key === 'ArrowRight' || (e.key === 'Enter' && !e.target.closest('.tour-card button'))) { e.preventDefault(); e.stopPropagation(); next(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); back(); }
   }
-  const next = () => (i < STEPS.length - 1 ? show(i + 1) : end());
-  const back = () => i > 0 && show(i - 1);
+  const next = () => { if (busy) return; return i < STEPS.length - 1 ? show(i + 1) : end(); };
+  const back = () => { if (busy) return; return i > 0 && show(i - 1); };
 
   function find(s) { return typeof s.el === 'function' ? s.el() : document.querySelector(s.el); }
   function waitFor(s, my) {
@@ -88,12 +93,19 @@
     // leaving a drawer/modal step: close them so the next screen is visible
     if (!hash.startsWith('#cost/load/') && typeof window.closeDrawer === 'function') { const d = document.getElementById('drawer'); if (d && !d.hidden) window.closeDrawer(); }
     if (typeof window.closeModal === 'function') { const m = document.getElementById('modal'); if (m && !m.hidden) window.closeModal(); }
-    if (location.hash !== hash) location.hash = hash;
-    const el = await waitFor(s, my); if (my !== token) return;
+    // Q5-07: steps on Recalls and Side effects need the Queue view (the view choice is remembered)
+    let forced = false;
+    if (hash.startsWith('#recalls') && window.AN && window.AN.setView) { window.AN.setView('recalls', 'queue'); forced = true; }
+    if (hash.startsWith('#signals') && typeof window.setSigView === 'function') { window.setSigView('queue'); forced = true; }
+    if (location.hash !== hash) location.hash = hash; else if (forced && typeof window.route === 'function') window.route();
+    const c = nodes.card, txt = typeof s.b === 'function' ? s.b() : s.b;
+    // show the new step at once, Next locked until the target is found (no skipping ahead while waiting)
+    c.innerHTML = `<button class="tour-x" aria-label="End tour">×</button><div class="tour-n">Step ${n + 1} of ${STEPS.length}</div><h2 id="tour-t">${s.t}</h2><p>${txt}</p><div class="tour-f"><span class="tour-dots"></span><button data-t="next" class="pri" disabled>Next</button></div>`;
+    c.querySelector('.tour-x').onclick = end;
+    busy = true; const el = await waitFor(s, my); busy = false; if (my !== token) return;
     cur = el;
     if (el) el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce() ? 'auto' : 'smooth' });
-    const c = nodes.card;
-    c.innerHTML = `<button class="tour-x" aria-label="End tour">×</button><div class="tour-n">Step ${n + 1} of ${STEPS.length}</div><h2 id="tour-t">${s.t}</h2><p>${el ? s.b : s.b + ' (This part is not on screen right now.)'}</p>
+    c.innerHTML = `<button class="tour-x" aria-label="End tour">×</button><div class="tour-n">Step ${n + 1} of ${STEPS.length}</div><h2 id="tour-t">${s.t}</h2><p>${el ? txt : txt + ' (This part is not on screen right now.)'}</p>
       <div class="tour-f"><span class="tour-dots" aria-hidden="true">${STEPS.map((_, k) => `<i class="${k === n ? 'on' : ''}"></i>`).join('')}</span>
       <button data-t="back" ${n === 0 ? 'disabled' : ''}>Back</button><button class="pri" data-t="next">${n === STEPS.length - 1 ? 'Finish' : 'Next'}</button></div><i class="tour-arrow" aria-hidden="true"></i>`;
     c.setAttribute('aria-labelledby', 'tour-t');

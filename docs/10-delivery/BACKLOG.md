@@ -44,6 +44,11 @@ Full plan with gates: [demo2-plan-v1.md](demo2-plan-v1.md). No fixed date; done 
 | T5.7 | Round 3 slice 3 (Side effects + Drugs analytics, PV fixes B5–B6) | Claude | 0.5 | 5 | M5 | ✅ done 2026-11-28 (est. 15 h) |
 | T5.8 | Round 3 persona test (manager + safety officer) + fix round | Claude | 0.5 | 3 | M5 | 🟡 test done 2026-11-28 (round 4 reports); quick fixes applied; rest → T5.11 |
 | T5.11 | Fix round 2 from persona round 4: $ as lead answer, one badge count, "since yesterday" line on Changes (loads out of feed), rank down likely-indication / one-company rows, source link per report line, recall lot + full NDC + class date, Timeline uses the top-bar date only | Claude | 0.5 | 4 | M5 | ✅ done 2026-11-28 (≈ 2 h; 4 items left as data/owner calls, see A045) |
+| T5.12 | Real app Drugs screen from Foundry FAERS analytics (`/drugs`, Datasets readTable) | Claude | 0.25 | 1.5 | M5 | ✅ done 2026-11-28 (≈ 1 h) |
+| T5.13 | Design E in the real app (`/app`) + Foundry payload transform + practice decisions (A046) | Claude (3 agents) | 0.5 | 6 | M5 | ✅ built 2026-11-28; ⏸️ you: payload paste + build |
+| T5.14 | Critical test round 5 (QA in browser, code review, PV SME, evaluator) + fix round | Claude (6 agents) | 0.25 | 6 | M5 | ✅ fixed 2026-11-28; re-test round 6: 3 new Majors (rate box, Help text, Help images in /app) fixed + 8 minors; 73 app tests |
+| T5.16 | Your decisions from round 5: real write-back from /app, fresh load + schedule, synonym rows (R5-04/06), old-events and FDA-due rules | You | 0.5 | — | M5 | ⏸️ |
+| T5.15 | Host on Foundry: request subdomain (you), redirect URL, build + `site deploy` | You + Claude | 1 | 1 | M5 | ⏸️ your click |
 | T6.1–T6.5 | **M6 Demo 2:** new narrative, cue card + skill + deck, red team + hard-question drill, 2 rehearsals, commit | Claude + you | 4.25 | 9 | M6 | ⚪ |
 | | **Total Demo 2** | | **~18** | **~80** | | |
 

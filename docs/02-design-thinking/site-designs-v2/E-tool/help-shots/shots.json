@@ -1,5 +1,5 @@
 {
- "made": "2026-11-29T01:05:49.377Z",
+ "made": "2026-11-29T03:31:27.353Z",
  "frame": {
   "w": 1440,
   "h": 900,
@@ -44,7 +44,7 @@
     },
     {
      "id": "kpis",
-     "sel": "#kgrid /Recalls on formulary 25 of 126 open · 13 drugs Not on label 36 12 of 13 drugs Reviewed today 0 Decided 1 / 61 Example Data pulled 16d ▲ 3 sources overdue/",
+     "sel": "#kgrid /Recalls on formulary 25 of 126 open · 13 drugs Not on label · to review 36 Top 3 per drug · 12 of 13 drugs Reviewed today 0 Decided 1 / 61 items Example Data pu/",
      "side": "top",
      "len": 18,
      "pos": 0.3,
@@ -52,9 +52,9 @@
       "x": 646.8,
       "y": 123,
       "w": 748.2,
-      "h": 97
+      "h": 110
      },
-     "text": "Recalls on formulary 25 of 126 open · 13 drugs Not on label 36 12 of 13 drugs Reviewed today 0 Decided 1 / 61 Example Data pulled 16d ▲ 3 sources overdue"
+     "text": "Recalls on formulary 25 of 126 open · 13 drugs Not on label · to review 36 Top 3 per drug · 12 of 13 drugs Reviewed today 0 Decided 1 / 61 items Example Data pu"
     },
     {
      "id": "kpi-age",
@@ -65,7 +65,7 @@
       "x": 1213.9,
       "y": 123,
       "w": 181.1,
-      "h": 97
+      "h": 110
      },
      "text": "Data pulled 16d ▲ 3 sources overdue"
     },
@@ -492,7 +492,7 @@
    "callouts": [
     {
      "id": "fdagroup",
-     "sel": "#s-list .grp /▲ FDA action 1 · Due 26 Dec/",
+     "sel": "#s-list .grp /▲ FDA action 1 · Past due 16 Nov/",
      "side": "right",
      "len": 20,
      "pos": 0.85,
@@ -502,7 +502,7 @@
       "w": 439,
       "h": 33
      },
-     "text": "▲ FDA action 1 · Due 26 Dec"
+     "text": "▲ FDA action 1 · Past due 16 Nov"
     },
     {
      "id": "row",
@@ -533,16 +533,16 @@
     },
     {
      "id": "tag",
-     "sel": "#s-detail .dhead .st /▲ FDA label change, all GLP-1 drugs · 9 Nov/",
+     "sel": "#s-detail .dhead .st /▲ FDA requires label change · 9 Nov/",
      "side": "top",
      "len": 16,
      "box": {
       "x": 544,
       "y": 145,
-      "w": 274.8,
+      "w": 227.4,
       "h": 22
      },
-     "text": "▲ FDA label change, all GLP-1 drugs · 9 Nov"
+     "text": "▲ FDA requires label change · 9 Nov"
     },
     {
      "id": "figs",
@@ -551,7 +551,7 @@
      "len": 24,
      "box": {
       "x": 544,
-      "y": 243,
+      "y": 259,
       "w": 868,
       "h": 88
      },
@@ -565,7 +565,7 @@
      "pos": 0.3,
      "box": {
       "x": 544,
-      "y": 355,
+      "y": 371,
       "w": 868,
       "h": 180
      },
@@ -578,7 +578,7 @@
      "len": 24,
      "box": {
       "x": 544,
-      "y": 767,
+      "y": 783,
       "w": 868,
       "h": 98
      },
@@ -586,17 +586,17 @@
     },
     {
      "id": "care",
-     "sel": "#s-detail .sec /? Read with care 1 of 4 ▲ 96% One company · 68% before merge ✓ 394 Report count ✓ Not flagged Illness treated Reviewer mark ✓ 98% unique Duplicates ▲ 638 d Even/",
+     "sel": "#s-detail .sec /? Read with care 1 of 6 checks ✓ 96% One company · usual 90% · 68% before merge ✓ 394 Report count ✓ Not flagged Illness or reason for use ✓ 4% Lawyer reports ✓/",
      "side": "right",
      "len": 24,
      "box": {
       "x": 544,
-      "y": 889,
+      "y": 905,
       "w": 868,
-      "h": 11
+      "h": -5
      },
      "clipped": true,
-     "text": "? Read with care 1 of 4 ▲ 96% One company · 68% before merge ✓ 394 Report count ✓ Not flagged Illness treated Reviewer mark ✓ 98% unique Duplicates ▲ 638 d Even"
+     "text": "? Read with care 1 of 6 checks ✓ 96% One company · usual 90% · 68% before merge ✓ 394 Report count ✓ Not flagged Illness or reason for use ✓ 4% Lawyer reports ✓"
     },
     {
      "id": "decide",
@@ -605,9 +605,9 @@
      "len": 22,
      "box": {
       "x": 544,
-      "y": 1065,
+      "y": 1153,
       "w": 868,
-      "h": -165
+      "h": -253
      },
      "clipped": true,
      "text": "No action Watch To committee"
@@ -650,7 +650,7 @@
     },
     {
      "id": "care",
-     "sel": "#s-detail .sec /? Read with care 1 of 4 ▲ 100% One company · 85% before merge ✓ 39 Report count ✓ Not flagged Illness treated Reviewer mark ✓ 100% unique Duplicates ▲ 1,504 d E/",
+     "sel": "#s-detail .sec /? Read with care 2 of 6 checks ✓ 100% One company · usual 85% · 85% before merge ✓ 39 Report count ✓ Not flagged Illness or reason for use ▲ 62% Lawyer reports /",
      "side": "right",
      "len": 24,
      "box": {
@@ -660,21 +660,21 @@
       "h": -73
      },
      "clipped": true,
-     "text": "? Read with care 1 of 4 ▲ 100% One company · 85% before merge ✓ 39 Report count ✓ Not flagged Illness treated Reviewer mark ✓ 100% unique Duplicates ▲ 1,504 d E"
+     "text": "? Read with care 2 of 6 checks ✓ 100% One company · usual 85% · 85% before merge ✓ 39 Report count ✓ Not flagged Illness or reason for use ▲ 62% Lawyer reports "
     },
     {
      "id": "company",
-     "sel": "#s-detail .sec .cks > div /▲ 100% One company · 85% before merge/",
+     "sel": "#s-detail .sec .cks > div /✓ 100% One company · usual 85% · 85% before merge/",
      "side": "bottom",
      "len": 22,
      "box": {
       "x": 544,
       "y": 1007,
-      "w": 167.2,
+      "w": 284,
       "h": -107
      },
      "clipped": true,
-     "text": "▲ 100% One company · 85% before merge"
+     "text": "✓ 100% One company · usual 85% · 85% before merge"
     }
    ]
   },
@@ -716,7 +716,7 @@
     },
     {
      "id": "timeline",
-     "sel": "#chg ul.tl /9 Nov FDA label change, all GLP-1 drugs ▲ FDA action 30 Oct Liraglutide · LIRAGLUTIDE INJECTION [LUPIN PHARMACEUTICALS, INC.] · v11 Label version/",
+     "sel": "#chg ul.tl /9 Nov FDA requires label change ▲ FDA action 30 Oct Liraglutide · LIRAGLUTIDE INJECTION [LUPIN PHARMACEUTICALS, INC.] · v11 Label version/",
      "side": "top",
      "len": 22,
      "pos": 0.3,
@@ -727,7 +727,7 @@
       "h": -9.4
      },
      "clipped": true,
-     "text": "9 Nov FDA label change, all GLP-1 drugs ▲ FDA action 30 Oct Liraglutide · LIRAGLUTIDE INJECTION [LUPIN PHARMACEUTICALS, INC.] · v11 Label version"
+     "text": "9 Nov FDA requires label change ▲ FDA action 30 Oct Liraglutide · LIRAGLUTIDE INJECTION [LUPIN PHARMACEUTICALS, INC.] · v11 Label version"
     }
    ]
   },
@@ -788,9 +788,9 @@
      "pos": 0.7,
      "box": {
       "x": 101,
-      "y": 913,
+      "y": 945,
       "w": 1314,
-      "h": -13
+      "h": -45
      },
      "clipped": true,
      "text": "Morphine Opioid · formulary ● Class I recall 3 not on label Labels ↗"
@@ -802,26 +802,26 @@
      "len": 22,
      "box": {
       "x": 101,
-      "y": 964,
+      "y": 996,
       "w": 657,
-      "h": -64
+      "h": -96
      },
      "clipped": true,
      "text": "Recall · open Class Problem Infumorph 20 mL ampule, preservative-free morphine (Hikma) ▲ Class II Filter in the carton expires before the product Morphine 100 m"
     },
     {
      "id": "effects",
-     "sel": "#dans .cols > div /Side effect ≥ N× Reports ≈ People A bone cancer ▲ duplicates ≥ 29× 26 13 Lack of oxygen, suffocation ≥ 10× 18 13 Stomach cancer ≥ 7× 14 14/ [1]",
+     "sel": "#dans .cols > div /Side effect ≥ N× Reports ≈ People A bone cancer ▲ duplicates ≥ 29× 26 13 Lack of oxygen, suffocation ≥ 10× 18 – Stomach cancer ≥ 7× 14 –/ [1]",
      "side": "bottom",
      "len": 22,
      "box": {
       "x": 758,
-      "y": 964,
+      "y": 996,
       "w": 657,
-      "h": -64
+      "h": -96
      },
      "clipped": true,
-     "text": "Side effect ≥ N× Reports ≈ People A bone cancer ▲ duplicates ≥ 29× 26 13 Lack of oxygen, suffocation ≥ 10× 18 13 Stomach cancer ≥ 7× 14 14"
+     "text": "Side effect ≥ N× Reports ≈ People A bone cancer ▲ duplicates ≥ 29× 26 13 Lack of oxygen, suffocation ≥ 10× 18 – Stomach cancer ≥ 7× 14 –"
     }
    ]
   },
@@ -924,7 +924,7 @@
    "callouts": [
     {
      "id": "asof",
-     "sel": "#tl-top /View date · same as top bar 26 Nov 26 Today Today 10 d ago 2 mo ago 6 mo ago ◀ 1 wk 1 wk ▶ Recalls open 25 2 Class I · exact FAERS reports received 74,580 to 30/",
+     "sel": "#tl-top /View date · same as top bar 26 Nov 2026 Today Today 10 d ago 2 mo ago 6 mo ago ◀ 1 wk 1 wk ▶ Recalls open 25 2 Class I · exact FAERS reports received 74,580 to /",
      "side": "bottom",
      "len": 18,
      "pos": 0.1,
@@ -934,7 +934,7 @@
       "w": 1314,
       "h": 203
      },
-     "text": "View date · same as top bar 26 Nov 26 Today Today 10 d ago 2 mo ago 6 mo ago ◀ 1 wk 1 wk ▶ Recalls open 25 2 Class I · exact FAERS reports received 74,580 to 30"
+     "text": "View date · same as top bar 26 Nov 2026 Today Today 10 d ago 2 mo ago 6 mo ago ◀ 1 wk 1 wk ▶ Recalls open 25 2 Class I · exact FAERS reports received 74,580 to "
     },
     {
      "id": "chart",
@@ -1007,7 +1007,7 @@
    "callouts": [
     {
      "id": "recalls",
-     "sel": "#rep-r /Open · 13 drugs 126 On formulary 25 ● Class I 2 ▲ Class II 19 Class III 4 Decided 1 / 25 Past due 0/",
+     "sel": "#rep-r /Open · 13 drugs 126 On formulary 25 ● Class I 2 ▲ Class II 19 Class III 4 Decided 1 / 25 Past due · recalls 0/",
      "side": "bottom",
      "len": 20,
      "pos": 0.3,
@@ -1017,11 +1017,11 @@
       "w": 648,
       "h": 257
      },
-     "text": "Open · 13 drugs 126 On formulary 25 ● Class I 2 ▲ Class II 19 Class III 4 Decided 1 / 25 Past due 0"
+     "text": "Open · 13 drugs 126 On formulary 25 ● Class I 2 ▲ Class II 19 Class III 4 Decided 1 / 25 Past due · recalls 0"
     },
     {
      "id": "effects",
-     "sel": "#rep-s /For review 36 FDA action 1 One company ≥ 50% 12 Possible duplicates 17 Few reports 2 To committee 0 FAERS data Q1 + Q2 2026 files/",
+     "sel": "#rep-s /For review 36 FDA action 1 One company far above usual 2 Past due · FDA action 1 Possible duplicates 17 Few reports 2 To committee 0 FAERS data Q1 + Q2 2026 fil/",
      "side": "bottom",
      "len": 20,
      "pos": 0.3,
@@ -1029,9 +1029,9 @@
       "x": 767,
       "y": 122,
       "w": 648,
-      "h": 245
+      "h": 280
      },
-     "text": "For review 36 FDA action 1 One company ≥ 50% 12 Possible duplicates 17 Few reports 2 To committee 0 FAERS data Q1 + Q2 2026 files"
+     "text": "For review 36 FDA action 1 One company far above usual 2 Past due · FDA action 1 Possible duplicates 17 Few reports 2 To committee 0 FAERS data Q1 + Q2 2026 fil"
     },
     {
      "id": "minutes",
@@ -1041,9 +1041,9 @@
      "pos": 0.3,
      "box": {
       "x": 101,
-      "y": 480.5,
+      "y": 503.5,
       "w": 1314,
-      "h": 156
+      "h": 188
      },
      "text": "Fentanyl 25 mcg/h patch (Alvogen) · Patches may be stuck together in one pouch ● Class I D-0245-2025 ↗ Morphine 2 mg/mL syringe (Simplist) · Labelled morphine, "
     },
@@ -1055,7 +1055,7 @@
      "pad": 3,
      "box": {
       "x": 1315.9,
-      "y": 409,
+      "y": 432,
       "w": 83.1,
       "h": 26
      },
@@ -1073,7 +1073,7 @@
    "callouts": [
     {
      "id": "unit",
-     "sel": ".ratebar .rb /Show cost as Compute-s $ 1 vCPU for 1 s ≈ 1 compute-s $ per compute-hour $ Use $0.05 Cloud floor · not a Foundry price Pipeline cost since 4 Nov ≈ $0.116 so far/",
+     "sel": ".ratebar .rb /Show cost as Compute-s $ 1 vCPU for 1 s ≈ 1 compute-s $ per compute-hour $ Use $0.05 Cloud floor · not a Foundry price Pipelines only · since 4 Nov ≈ $0.116 so /",
      "side": "left",
      "len": 26,
      "pos": 0.3,
@@ -1081,9 +1081,9 @@
       "x": 101,
       "y": 122,
       "w": 1314,
-      "h": 106
+      "h": 120
      },
-     "text": "Show cost as Compute-s $ 1 vCPU for 1 s ≈ 1 compute-s $ per compute-hour $ Use $0.05 Cloud floor · not a Foundry price Pipeline cost since 4 Nov ≈ $0.116 so far"
+     "text": "Show cost as Compute-s $ 1 vCPU for 1 s ≈ 1 compute-s $ per compute-hour $ Use $0.05 Cloud floor · not a Foundry price Pipelines only · since 4 Nov ≈ $0.116 so "
     },
     {
      "id": "last",
@@ -1093,7 +1093,7 @@
      "pos": 0.82,
      "box": {
       "x": 101,
-      "y": 299,
+      "y": 313,
       "w": 262.8,
       "h": 104
      },
@@ -1107,7 +1107,7 @@
      "pos": 0.82,
      "box": {
       "x": 363.8,
-      "y": 299,
+      "y": 313,
       "w": 262.8,
       "h": 104
      },
@@ -1121,7 +1121,7 @@
      "pos": 0.82,
      "box": {
       "x": 626.6,
-      "y": 299,
+      "y": 313,
       "w": 262.8,
       "h": 104
      },
@@ -1135,7 +1135,7 @@
      "pos": 0.82,
      "box": {
       "x": 889.4,
-      "y": 299,
+      "y": 313,
       "w": 262.8,
       "h": 104
      },
@@ -1143,17 +1143,17 @@
     },
     {
      "id": "nothing",
-     "sel": "#ctiles > div /Runs with no result 13of 121 8 failed · 5 no change · 5% of cost/ [4]",
+     "sel": "#ctiles > div /Runs with no result 13 of 121 8 failed · 5 no change · 5% of cost/ [4]",
      "side": "top",
      "len": 16,
      "pos": 0.82,
      "box": {
       "x": 1152.2,
-      "y": 299,
+      "y": 313,
       "w": 262.8,
       "h": 104
      },
-     "text": "Runs with no result 13of 121 8 failed · 5 no change · 5% of cost"
+     "text": "Runs with no result 13 of 121 8 failed · 5 no change · 5% of cost"
     },
     {
      "id": "all",
@@ -1163,7 +1163,7 @@
      "pos": 0.3,
      "box": {
       "x": 101,
-      "y": 474,
+      "y": 488,
       "w": 1314,
       "h": 108
      },
@@ -1176,9 +1176,9 @@
      "len": 20,
      "box": {
       "x": 569.1,
-      "y": 1063.5,
+      "y": 1077.5,
       "w": 126.4,
-      "h": -163.5
+      "h": -177.5
      },
      "clipped": true,
      "text": "Cost ↓ Newest"
@@ -1190,9 +1190,9 @@
      "len": 20,
      "box": {
       "x": 703.5,
-      "y": 1063.5,
+      "y": 1077.5,
       "w": 179.5,
-      "h": -163.5
+      "h": -177.5
      },
      "clipped": true,
      "text": "All New data By hand"
@@ -1205,9 +1205,9 @@
      "pad": 0,
      "box": {
       "x": 101,
-      "y": 1139,
+      "y": 1153,
       "w": 798,
-      "h": -239
+      "h": -253
      },
      "clipped": true,
      "text": "4 Nov 12:06 ▲ Top cost FDA side-effect reports 1 Side-effect reports: pull $0.0056"
@@ -1220,9 +1220,9 @@
      "pad": 2,
      "box": {
       "x": 669.8,
-      "y": 1155.5,
+      "y": 1169.5,
       "w": 165.2,
-      "h": -255.5
+      "h": -269.5
      },
      "clipped": true,
      "text": "$0.0056"
@@ -1235,9 +1235,9 @@
      "pad": 3,
      "box": {
       "x": 859,
-      "y": 1151.5,
+      "y": 1165.5,
       "w": 28,
-      "h": -251.5
+      "h": -265.5
      },
      "clipped": true,
      "text": ""
@@ -1250,27 +1250,27 @@
      "pos": 0.3,
      "box": {
       "x": 101,
-      "y": 925.5,
+      "y": 939.5,
       "w": 1314,
-      "h": -25.5
+      "h": -39.5
      },
      "clipped": true,
      "text": "Model Claude Sonnet 5.5 Reads label sections Pipeline runs ≈ $0.016 14% of pipeline cost Model tokens ≈ $0.032 3 fresh runs only AI reader total ≈ $0.049 33% of"
     },
     {
      "id": "savings",
-     "sel": "#savings /Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ $0.597 Month, write only changes Model ≈ $0.340/",
+     "sel": "#savings /Failed · no-change runs 8 · 5 · ≈ $0.0060 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ $0.597 Month, write only changes Model ≈ $0.340 /",
      "side": "left",
      "len": 26,
      "pos": 0.3,
      "box": {
       "x": 917,
-      "y": 1100.5,
+      "y": 1114.5,
       "w": 498,
-      "h": -200.5
+      "h": -214.5
      },
      "clipped": true,
-     "text": "Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ $0.597 Month, write only changes Model ≈ $0.340"
+     "text": "Failed · no-change runs 8 · 5 · ≈ $0.0060 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ $0.597 Month, write only changes Model ≈ $0.340 "
     },
     {
      "id": "rate",
@@ -1294,9 +1294,9 @@
      "pos": 0.2,
      "box": {
       "x": 917,
-      "y": 1342,
+      "y": 1356,
       "w": 498,
-      "h": -442
+      "h": -456
      },
      "clipped": true,
      "text": "Labels: AI reader ↻ Cached 9 $0.016 Labels: pull ↻ Skips if unchanged 5 $0.012 Signals: score Full rebuild 9 $0.0096 Side-effect reports: pull Full rebuild 1 $0"
@@ -1381,7 +1381,7 @@
     },
     {
      "id": "savings",
-     "sel": "#savings /Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ $0.597 Month, write only changes Model ≈ $0.340/",
+     "sel": "#savings /Failed · no-change runs 8 · 5 · ≈ $0.0060 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ $0.597 Month, write only changes Model ≈ $0.340 /",
      "side": "left",
      "len": 26,
      "pos": 0.3,
@@ -1391,7 +1391,7 @@
       "w": 498,
       "h": 142
      },
-     "text": "Failed runs · no-change runs 8 · 5 · ≈ 432 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ $0.597 Month, write only changes Model ≈ $0.340"
+     "text": "Failed · no-change runs 8 · 5 · ≈ $0.0060 Change-aware share of runs 47 / 121 Month, rewrite everything Model ≈ $0.597 Month, write only changes Model ≈ $0.340 "
     },
     {
      "id": "pipes",
@@ -1560,7 +1560,7 @@
       "x": 101,
       "y": 156.5,
       "w": 1314,
-      "h": 289
+      "h": 338
      },
      "text": "Drug labels DailyMed · National Library of Medicine (NIH) Label text Daily Label 3 Nov 10 Nov ▲ Overdue · 16 d 11 Nov ▲ Pull due Site ↗ ↻ Pull now Recalls openF"
     },
@@ -1586,7 +1586,7 @@
      "pos": 0.3,
      "box": {
       "x": 100,
-      "y": 463,
+      "y": 512,
       "w": 1316,
       "h": 277.3
      },

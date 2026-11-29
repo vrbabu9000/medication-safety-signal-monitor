@@ -3,13 +3,23 @@
 ## ⏩ Pick up here (always current)
 | | |
 |---|---|
-| **Last session** | 2026-11-28 (late) — ledger recalibrated; Cost $ + insight tiles; date field; Pull now; persona round 4; FAERS analytics live in Foundry (Compass v90) |
+| **Last session** | 2026-11-28 (night) — design E inside the real app on live Foundry data; payload transform; test + fix round 5 (Compass v94) |
 | **Where we are** | Demo 2, M5: [design E](docs/02-design-thinking/site-designs-v2/E-tool/index.html) round 3 must items built (all tabs follow the as-of date). Open with a local server: `python3 -m http.server 8765 --directory docs/02-design-thinking/site-designs-v2/E-tool` |
-| **Next 3 actions** | 1. (you) git commit · 2. (you) Look at Changes, Overview, a recall; D071 / D072 go · 3. (Claude) wire the real app Drugs screen to the new Foundry datasets |
+| **Next 3 actions** | 1. (you) Paste + build 3 files in Foundry (`ontology_faers_analytics.py` updated, `app_design_e_build.py`, `app_design_e_payload.py`) · 2. (you) Decide: real write-back, fresh load + schedule, synonym rows, hosting click · 3. (Claude) set the payload RID, re-test, commit message |
 | **Waiting on** | Next loads for the T1.8 ledger check · your review of slice 3 · check FAERS Q3 on FDA page · D065 · F1/F2 go · Foundry sender merge go · your commit |
 | **Say this to Claude to restart** | _"Read ACTIVITY-LOG; here is my feedback on design E"_ |
 
 ---
+
+## 2026-11-28 (night) — Design E in the real app + test/fix round 5
+- **Built (agents):** design E unchanged at `localhost:8080/app` ([A046](docs/05-approaches/A046-design-e-in-the-real-app.md), D073 proposed) — recalls/signals live from the Ontology, loads live from the ledger; Foundry transform `app_design_e_payload` (+ `app_design_e_build.py`) rebuilds faers/timeline/asof/recall-codes files from Foundry data, **4/4 strict equal** locally; exporters now break ties A–Z.
+- **Hosting:** Developer Console → Website hosting offers a subdomain; not requested (your click).
+- **Tested:** QA (20 defects), code review (21, 3 High incl. token reachable from the frame), PV SME (29, 8 must), evaluator (3.2/5).
+- **Fixed:** sandboxed frame + postMessage + CSP, escaping, PV must-fixes, QA majors, quarter-safe transforms (15/15 fake-quarter test), 70 app tests. Re-test round 6 ([report](docs/02-design-thinking/site-designs-v2/E-tool/qa-round6-retest.md)): 3 new Majors fixed + 8 minors; 73 app tests.
+- **Waiting on you:** Foundry paste + build of 3 files; decisions on write-back, fresh data/schedule, synonym rows, hosting.
+
+## 2026-11-28 (late, 9) — Real app Drugs screen
+- Morning Run `/drugs` ([Drugs.tsx](apps/morning-run/src/components/Drugs.tsx), [faers/](apps/morning-run/src/faers/)) reads the 2 F-A1 datasets with the public Datasets `readTable` (CSV); no Ontology change. Live: 351 + 26 rows in 1.1–2.4 s, numbers = prototype. Q1-view insight bug fixed. Tests 27 + 1, type check + lint clean.
 
 ## 2026-11-28 (late, 8) — Fix round 2
 - 9 fixes from persona round 4 (list in [A045](docs/05-approaches/A045-insight-tiles-and-date-control.md)): Since yesterday on Changes; loads out of the feed; ⓘ lawyers + reason for use, Overview top row skips ⓘ rows; reports-not-proof; $ default + monthly $; badge hovers; recall lots/NDC/class date (85/85, new [recall_codes_export.py](tools/timeline/recall_codes_export.py)); report source links; Timeline = top-bar date. D069 v2. Help shots re-taken (16/16). F-A3 still 286/286.

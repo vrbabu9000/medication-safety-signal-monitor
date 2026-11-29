@@ -3,6 +3,8 @@ import Home from "@/Home";
 import CaseCheck from "@/components/CaseCheck";
 import CaseLifecycle from "@/components/CaseLifecycle";
 import DesignData from "@/components/DesignData";
+import DesignE from "@/components/DesignE";
+import Drugs from "@/components/Drugs";
 import Ledger from "@/components/Ledger";
 import LedgerSpike from "@/components/LedgerSpike";
 import Spike from "@/components/Spike";
@@ -13,6 +15,11 @@ export const router = createBrowserRouter(
     {
       path: "/",
       element: <Home />,
+    },
+    {
+      // A046 design E (the tool) inside the app: live Foundry data, decisions checked in practice mode only
+      path: "/app",
+      element: <DesignE />,
     },
     {
       // T5.0 spike page (A025), kept as evidence
@@ -33,6 +40,11 @@ export const router = createBrowserRouter(
       // A034 site designs: read-only dump of the full recall + signal lists
       path: "/design-data",
       element: <DesignData />,
+    },
+    {
+      // F-A1 FAERS analytics per drug, read from Foundry datasets (read-only, D069 v2)
+      path: "/drugs",
+      element: <Drugs />,
     },
     {
       // A035 compute ledger: every load since the first, calibrated estimate (read-only)

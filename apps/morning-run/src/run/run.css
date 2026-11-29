@@ -18,6 +18,7 @@ body { background: #fcfcfd; color: var(--ink); }
 .top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .top input[type="text"], .top input:not([type]) { flex: 1; min-width: 180px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; }
 .top .toggle { color: var(--muted); font-size: 13px; }
+.top .open-tool { padding: 6px 12px; border-radius: 6px; background: #1849a9; color: #fff; font-weight: 600; text-decoration: none; }
 button { padding: 6px 12px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; font: inherit; }
 button.on, button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 button.ghost { color: var(--muted); }

@@ -3,10 +3,12 @@
 import type { Client } from "@osdk/client";
 import { Datasets, Orchestration } from "@osdk/foundry";
 import registry from "./registry.json";
-import { buildLedger, type DatasetInfo, type JobRecord, type TxRecord } from "./ledger";
+import { buildLedger, type DatasetInfo, type JobRecord, readable, type TxRecord } from "./ledger";
 
 export const DATASETS: DatasetInfo[] = registry.datasets as DatasetInfo[];
 export const WINDOW_END = registry.exact_window_end_utc;
+/** R7: datasets with no RID yet are listed (with a todo) but skipped here. */
+export const SKIPPED = DATASETS.filter((d) => !d.rid).map((d) => d.name);
 
 async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): Promise<R[]> {
   const out: R[] = [];
@@ -28,7 +30,7 @@ export async function loadReceipts(client: Client): Promise<{ jobs: JobRecord[];
   let calls = 0;
   const jobRids = new Set<string>();
   const txs: TxRecord[] = [];
-  await pool(DATASETS, 4, async (d) => {
+  await pool(readable(DATASETS), 4, async (d) => {
     try {
       let token: string | undefined;
       do {

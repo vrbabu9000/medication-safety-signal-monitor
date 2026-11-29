@@ -149,13 +149,18 @@ export async function openSignalCase(client: Client, s: Signal, reason: string, 
 }
 
 /** Record assessment. "Not us" / "Dismissed" then call Close (only Close stamps closed_at): 2 calls. */
-export async function assess(client: Client, c: CaseView, assessment: string, reason: string, dataVersion: string, m: Mode) {
+/** Record an assessment and, when the rule says so, close the case next. Returns both results (R21). */
+export async function assessSteps(client: Client, c: CaseView, assessment: string, reason: string, dataVersion: string, m: Mode) {
   const { state, thenClose } = stateAfterAssessment(assessment);
   const r = await track(label("record assessment", m), () =>
     client(recordMssmCaseAssessment).applyAction({ mssmCase: c.caseId, assessment, state, lastReason: reason, dataVersion }, opts(m)),
   );
-  if (thenClose) {await close(client, c, reason, m);}
-  return r;
+  const closed = thenClose ? await close(client, c, reason, m) : undefined;
+  return { r, closed };
+}
+
+export async function assess(client: Client, c: CaseView, assessment: string, reason: string, dataVersion: string, m: Mode) {
+  return (await assessSteps(client, c, assessment, reason, dataVersion, m)).r;
 }
 
 export async function tick(client: Client, c: CaseView, step: ChecklistStep, reason: string, m: Mode, at = new Date()) {

@@ -259,7 +259,7 @@ def main():
             if ov and ov / min(len(A), len(B)) >= 0.5:
                 lst.append([b, ov])
         if lst:
-            same[a] = sorted(lst, key=lambda x: -x[1])
+            same[a] = sorted(lst, key=lambda x: (-x[1], x[0]))
     for k, lst in same.items():
         signals[k]["sameAs"] = lst
     # case series: connected groups of shown side effects sharing >= 50% of reports
@@ -278,7 +278,9 @@ def main():
         u = set().union(*(pair_cases[g] for g in grp))
         series.append({"keys": sorted(grp), "reports": len(u), "people": len({case[c]["pk"] for c in u})})
 
-    merges = sorted(([m, sum(c.values()), [[r, v] for r, v in c.most_common()]] for m, c in merge_map.items() if len(c) > 1), key=lambda x: -x[1])
+    # ties A–Z (inner: count, then raw name; outer: total, then merged name), same as app_design_e_payload; most_common() kept row order
+    merges = sorted(([m, sum(c.values()), [[r, v] for r, v in sorted(c.items(), key=lambda kv: (-kv[1], kv[0]))]] for m, c in merge_map.items() if len(c) > 1),
+                    key=lambda x: (-x[1], x[0]))
     FA = {"weeks": weeks, "drugs": drugs, "signals": signals, "caseSeries": series,
           "rules": {"serious": "any OUTC code; worst wins: death > hospital or life-threat > other serious (disability, congenital, intervention, other)",
                     "reporter": "occp_cod MD/PH/HP/OT = health professional, CN = consumer, LW = lawyer, blank = not stated",
